@@ -287,12 +287,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-
 @media (min-width:761px) and (max-width:1100px){.loct{top:8px;bottom:auto;right:8px}.locsp.lpt{right:6px;bottom:6px}.npt.tpt{width:44px;height:44px}}
 @media (min-width:761px){.hub .loc:not(.on){filter:brightness(.62) saturate(.6)}.hub .loc:not(.on):hover{filter:none}.loc.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--brass);box-shadow:0 0 10px var(--brass)}.loc.on{transform:translateY(-3px)}}
 .chest{position:relative;width:120px;height:96px;display:flex;align-items:flex-end;justify-content:center}
-.chest svg{width:112px;height:91px;position:relative;z-index:1}
+.chest svg{width:112px;height:91px;position:relative;z-index:1;overflow:visible}
 .chest.closed svg{animation:cshake 1.6s ease-in-out infinite}
 @keyframes cshake{0%,70%,100%{transform:none}75%{transform:rotate(-4deg)}80%{transform:rotate(4deg)}85%{transform:rotate(-3deg)}90%{transform:rotate(2deg)}}
 .chest .lid{transform-box:fill-box;transform-origin:0 100%}
 .chest.open .lid{animation:lidopen .45s ease-out forwards}
-@keyframes lidopen{to{transform:translate(-3px,-5px) rotate(-28deg)}}
+@keyframes lidopen{60%{transform:translate(-1px,-11px) rotate(-16deg)}to{transform:translate(-1px,-9px) rotate(-13deg)}}
 .chest .rays{position:absolute;left:50%;top:50%;width:220px;height:220px;margin:-120px 0 0 -110px;border-radius:50%;
   background:repeating-conic-gradient(from 0deg,var(--rc) 0 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);
   animation:rays 6s linear infinite,raysin .6s ease-out both;opacity:.8}
@@ -610,6 +610,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-
  .hdr *{animation:none!important}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ic.ic3{border-radius:12%;overflow:hidden}
 </style>
 
 <div id="scr"><div class="wrap" id="app"></div></div>
@@ -1156,10 +1157,16 @@ const SIDE=[
  {id:'r4',lvl:22,title:'Проти Харлєїв',who:'Джаст',loc:'rivne',d:'Байкери Некроза пруться до нас на базу, як до себе, і ламають апаратуру. П’ять перемог у Рівному за сім раундів або швидше.',goal:{t:'win',n:5,fast:7,at:'rivne'},rw:{xp:2500,gold:600,item:SETI.rivneBelt}},
 ];
 
-const NAMES=['Толік','Вітьок','Славік','Юрчик','Дімон','Колян','Саньок','Женьок','Владік','Стьопа','Льоха','Ярік','Бодя','Назар','Ростік','Тарасік'];
-const FNAMES=['Даша','Віка','Настя','Оля','Юля','Кристіна','Аліна','Іра','Танюха','Свєтка','Яна','Катя'];
-const FNICKS=['Руда','Борза','Тиха','Мєлка','Кобра','Барбі','Цвях','Принцеса','Лиса','Зуб','Біла','Оса'];
-const NICKS=['Лисий','Шрам','Борзий','Тихий','Рудий','Мєлкий','Бетон','Шуруп','Кабанчик','Кульгавий','Батон','Цвях','Зуб','Сивий'];
+const NAMES=['Толік','Вітьок','Славік','Юрчик','Дімон','Колян','Саньок','Женьок','Владік','Стьопа','Льоха','Ярік','Бодя','Назар','Ростік','Тарасік','Валєра','Ігорьок','Васьок','Сірожа','Вовчик','Мишко','Андрюха','Петро','Степан','Олежка','Богдан','Максим','Остап','Віталік','Руслан','Гена','Жорик','Федя','Лёня','Артем'];
+const FNAMES=['Даша','Віка','Настя','Оля','Юля','Кристіна','Аліна','Іра','Танюха','Свєтка','Яна','Катя','Марічка','Соломія','Наталка','Люда','Оксана','Галя','Леся','Інна','Діана','Карина'];
+const FNICKS=['Руда','Борза','Тиха','Мєлка','Кобра','Барбі','Цвях','Принцеса','Лиса','Зуб','Біла','Оса','Пантера','Кнопка','Гроза','Шпилька','Блондя','Чорна','Мала','Відьма'];
+const NICKS=['Лисий','Шрам','Борзий','Тихий','Рудий','Мєлкий','Бетон','Шуруп','Кабанчик','Кульгавий','Батон','Цвях','Зуб','Сивий','Гвіздок','Мамонт','Бульба','Сало','Кірпіч','Шланг','Бобер','Ведмідь','Кріт','Гайка','Дизель','Карась','Шпала','Дрищ','Комар','Пузо','Клєщ','Вуглик','Пельмень','Танк','Шайба','Хмиз'];
+const SURN=['Ковальчук','Мельничук','Савчук','Ткачук','Поліщук','Кравчук','Ничипорук','Остапчук','Гнатюк','Дмитрук','Сидорук','Павлюк','Левчук','Мартинюк','Демчук','Романюк','Данилюк','Климчук','Бондарчук','Шевчук','Костюк','Литвинчук','Марчук','Федорчук','Гаврилюк','Семенюк','Пархомчук','Яковчук','Онищук','Філюк','Юхимчук','Сахнюк','Вознюк','Тарасюк','Кондратюк','Лук’янчук','Олексюк','Зінчук','Головатюк','Матвійчук','Нестерук','Пилипчук','Гордійчук','Степанюк','Лащук','Мисюк','Борисюк','Козлюк','Приходько','Шевченко','Бойко','Кушнір','Олійник','Мельник','Гончарук','Хомич','Прокопчук','Захарчук','Кучер','Римарчук'];
+const RECENT_N=[];
+function freshName(fem){for(let t=0;t<12;t++){const r=Math.random();
+  const n=fem?(r<.55?pick(FNAMES)+' '+pick(FNICKS):pick(FNAMES)+' '+pick(SURN))
+    :(r<.4?pick(NAMES)+' '+pick(NICKS):r<.78?pick(NAMES)+' '+pick(SURN):pick(NICKS)+' '+pick(SURN));
+  if(!RECENT_N.includes(n)||t===11){RECENT_N.push(n);if(RECENT_N.length>40)RECENT_N.shift();return n;}}}
 const ARCH={
   'Гопнік':{str:3,agi:1,int:1,end:2},
   'Мажор':{str:1,agi:3,int:1,end:1.2},
@@ -1367,7 +1374,7 @@ function makeLoot(lvl,minRar){
   const a=pick(sp);it[a[0]]=a[1];if(rar===2){let b2;do{b2=pick(sp)}while(b2===a);it[b2[0]]=b2[1];}
   it.name=rar===1?`${b.name} +${1+Math.floor(lvl/4)}`:`${b.name} ${pick(EPI)}`;
   it.price=Math.round(b.price*(1+rar*.9));ITEMS[it.id]=it;p.gen.push(it);return it.id;}
-const CHEST='<svg viewBox="0 0 32 26" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="12" width="26" height="12" fill="#6e4220"/><rect x="3" y="12" width="26" height="2" fill="#4a2a12"/><rect x="3" y="22" width="26" height="2" fill="#4a2a12"/><rect x="7" y="12" width="3" height="12" fill="#c9973e"/><rect x="22" y="12" width="3" height="12" fill="#c9973e"/><rect x="14" y="14" width="4" height="5" fill="#f0cc6a"/><rect x="15" y="16" width="2" height="2" fill="#4a2a12"/><g class="lid"><rect x="3" y="5" width="26" height="7" fill="#8a5428"/><rect x="4" y="4" width="24" height="1" fill="#8a5428"/><rect x="3" y="5" width="26" height="2" fill="#a86a34"/><rect x="7" y="4" width="3" height="8" fill="#d8a84a"/><rect x="22" y="4" width="3" height="8" fill="#d8a84a"/></g></svg>';
+const CHEST='<svg viewBox="0 0 32 26" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="12" width="26" height="12" fill="#6e4220"/><rect x="3" y="12" width="26" height="2" fill="#4a2a12"/><rect x="3" y="22" width="26" height="2" fill="#4a2a12"/><rect x="7" y="12" width="3" height="12" fill="#c9973e"/><rect x="22" y="12" width="3" height="12" fill="#c9973e"/><rect x="14" y="14" width="4" height="5" fill="#f0cc6a"/><rect x="15" y="16" width="2" height="2" fill="#4a2a12"/><rect x="4" y="9" width="24" height="3" fill="#1e1008"/><rect x="5" y="10" width="22" height="2" fill="var(--rc,#f0cc6a)" opacity=".8"/><g class="lid"><rect x="3" y="5" width="26" height="7" fill="#8a5428"/><rect x="4" y="4" width="24" height="1" fill="#8a5428"/><rect x="3" y="5" width="26" height="2" fill="#a86a34"/><rect x="7" y="4" width="3" height="8" fill="#d8a84a"/><rect x="22" y="4" width="3" height="8" fill="#d8a84a"/></g></svg>';
 function iname(it){return `<span class="${it.set?'rarS'+(it.st||1):'rar'+(it.rar||0)}">${esc(it.name)}${it.g?` +${it.g}`:''}</span>`;}
 function prepRound(F){F.next=aiChoose(F);const P=pDerive(F),E=derive(F.enemy);
   const ch=clamp(5+(P.s.int-E.s.int)*3+(hasT('hint')?20:0)+(p.cls==='Айтішнік'?15:0)+(setN('hacker')>=2?10:0)+(setN('horvat')>=2?15:0),8,p.cls==='Айтішнік'?70:50);F.hint=null;
@@ -1421,10 +1428,10 @@ function makeEnemy(lvl,boss,o={}){
     if(slot==='weapon'){const pref=c.filter(i=>(archName==='Мажор'||archName==='Айтішнік')?(i.bonus.agi||i.bonus.int):(i.bonus.str||i.bonus.end||!Object.keys(i.bonus).length));if(pref.length)c=pref;}
     equip[slot]=pick(c).id;
   }
-  const e={name:o.name||(boss?pick(BOSSES)+' '+pick(NICKS):pick(NAMES)+' '+pick(NICKS)),
+  const e={name:o.name||(boss?pick(BOSSES)+' '+pick(NICKS):freshName()),
     lvl,base,equip,boss:!!boss,arch:o.name?(o.mirror?'Дзеркало':'Сюжет'):boss?'Чемпіон':archName,hpMul:o.hpMul||(boss?1.2:1),
     hue:o.name==='Бос'?8:rndi(360),ai:o.ai||null,critB:o.critB||0,dodgeB:o.dodgeB||0,rage:!!o.rage,bond:!!o.bond,ally:o.ally||'',story:o.story||null,cls:o.mirror?null:archName,say:o.say||null,liar:!!o.liar,look:o.look||null,inst:o.inst||null};
-  if(!o.name&&FEM_SPR[e.arch]&&Math.random()<.2){e.fem=1;e.name=pick(FNAMES)+' '+pick(FNICKS);}
+  if(!o.name&&FEM_SPR[e.arch]&&Math.random()<.2){e.fem=1;e.name=freshName(1);}
   e.hp=derive(e).maxHp;return e;
 }
 function storyFoe(q){const o=q.foe();return makeEnemy(o.lvl,false,{...o,hpMul:1+(o.hpMul-1)*.3,pts:Math.round((o.pts||0)*.5),story:q.id});}
@@ -2654,7 +2661,7 @@ Object.assign(ICON,{'Кросівки Роміча, тікали від усіх
   'Панама з Восьмьорки':'h_kcap','Чоботи рибака':'f_berc','Респіратор з цеху':'h_hard','Роба зварювальника':'a_tsshk','Кувалда з РеМеЗе':'w_sledge','Ланцюг ГРМ від «Жигуля»':'w_chain',
   'Ремінь безпеки з «Опеля»':'b_biker','Ялинка-ароматизатор «Кокос»':'r_keys','Метелик «Під мостом»':'w_butterfly','Каптур «Нєгри»':'h_hood','Шкірянка «Вокзальна»':'a_leather','Кроси «Бігом від ментів»':'f_storm'});
 const IC3={"armor101": 0, "armor103": 1, "armor106": 2, "armor109": 3, "armor118": 4, "armor121": 5, "armor129": 6, "armor134": 7, "armor143": 8, "armor17": 9, "armor18": 10, "armor19": 11, "armor20": 12, "armor21": 13, "armor54": 14, "armor59": 15, "armor63": 16, "armor71": 17, "armor75": 18, "armor82": 19, "armor90": 20, "armor97": 21, "belt107": 22, "belt110": 23, "belt122": 24, "belt128": 25, "belt144": 26, "belt147": 27, "belt153": 28, "belt22": 29, "belt23": 30, "belt24": 31, "belt25": 32, "belt57": 33, "belt64": 34, "belt69": 35, "belt76": 36, "belt83": 37, "belt93": 38, "boots104": 39, "boots111": 40, "boots114": 41, "boots123": 42, "boots127": 43, "boots138": 44, "boots152": 45, "boots26": 46, "boots27": 47, "boots28": 48, "boots29": 49, "boots55": 50, "boots60": 51, "boots65": 52, "boots72": 53, "boots77": 54, "boots78": 55, "boots88": 56, "boots98": 57, "helmet105": 58, "helmet113": 59, "helmet117": 60, "helmet12": 61, "helmet125": 62, "helmet13": 63, "helmet130": 64, "helmet133": 65, "helmet136": 66, "helmet14": 67, "helmet141": 68, "helmet148": 69, "helmet15": 70, "helmet16": 71, "helmet53": 72, "helmet56": 73, "helmet58": 74, "helmet62": 75, "helmet68": 76, "helmet70": 77, "helmet74": 78, "helmet79": 79, "helmet87": 80, "helmet89": 81, "helmet96": 82, "helmet99": 83, "ring102": 84, "ring112": 85, "ring115": 86, "ring119": 87, "ring126": 88, "ring131": 89, "ring135": 90, "ring139": 91, "ring140": 92, "ring145": 93, "ring146": 94, "ring149": 95, "ring151": 96, "ring30": 97, "ring31": 98, "ring32": 99, "ring33": 100, "ring34": 101, "ring50": 102, "ring51": 103, "ring67": 104, "ring73": 105, "ring80": 106, "ring81": 107, "ring94": 108, "weapon0": 109, "weapon1": 110, "weapon10": 111, "weapon100": 112, "weapon108": 113, "weapon11": 114, "weapon116": 115, "weapon120": 116, "weapon124": 117, "weapon132": 118, "weapon137": 119, "weapon142": 120, "weapon150": 121, "weapon2": 122, "weapon3": 123, "weapon35": 124, "weapon36": 125, "weapon37": 126, "weapon38": 127, "weapon4": 128, "weapon49": 129, "weapon5": 130, "weapon52": 131, "weapon6": 132, "weapon61": 133, "weapon66": 134, "weapon7": 135, "weapon8": 136, "weapon84": 137, "weapon85": 138, "weapon86": 139, "weapon9": 140, "weapon91": 141, "weapon92": 142, "weapon95": 143,"armor41": 144,"armor42": 145,"belt43": 146,"belt44": 147,"boots45": 148,"boots46": 149,"helmet39": 150,"helmet40": 151,"ring47": 152,"ring48": 153,"charm158": 154,"charm155": 155,"charm154": 156,"charm159": 157,"charm156": 158,"charm157": 159,"charm160": 160},IC3C=16,IC3R=11;let N2ID=null;const ic3Of=it=>{if(!N2ID){N2ID={};for(const k in ITEMS){const x=ITEMS[k];if(!/^g/.test(x.id)&&!N2ID[x.name])N2ID[x.name]=x.id;}}const id=it.base?N2ID[it.base]:it.id;return id&&IC3[id]!=null?id:null;};
-function ic3Span(id,rc){const k=IC3[id],c=k%IC3C,r=Math.floor(k/IC3C);return `<span class="ic ic3 ${rc}" role="img" style="background-image:url(assets/ic3c.jpg)!important;background-size:${IC3C*100}% ${IC3R*100}%!important;background-position:${IC3C>1?c/(IC3C-1)*100:0}% ${IC3R>1?r/(IC3R-1)*100:0}%!important;background-repeat:no-repeat!important"></span>`;}
+const IZ=1.08;function ic3Span(id,rc){const k=IC3[id],c=k%IC3C,r=Math.floor(k/IC3C);return `<span class="ic ic3 ${rc}" role="img" style="background-image:url(assets/ic3c.jpg)!important;background-size:${IC3C*100*IZ}% ${IC3R*100*IZ}%!important;background-position:${(c*IZ+(IZ-1)/2)/(IC3C*IZ-1)*100}% ${(r*IZ+(IZ-1)/2)/(IC3R*IZ-1)*100}%!important;background-repeat:no-repeat!important"></span>`;}
 function icon(it,bare){if(!it)return '<span class="ic empty"></span>';const n=it.base||it.name,i3=ic3Of(it);const rc=it.set?'rS'+(it.st||1):'r'+(it.rar||0);return `<span class="icw" tabindex="0">${i3!=null?ic3Span(i3,rc):`<img class="ic ${rc}" src="assets/ic2/${ICON[n]||'c_coin'}.png" alt="" style="filter:${ICON_F[n]||'none'}">`}<i class="ilvl ${typeof p!=='undefined'&&p&&it.lvl>p.lvl?'hi':''}">${it.lvl}</i>${bare?'':tipBox(it)}</span>`;}
 function tipInfo(it){const wc=it.slot==='weapon'?wclass({equip:{weapon:it.id}}):null;
   return `<div class="thead">${icon(it,true).replace(' tabindex="0"','')}<div class="tipcol" style="gap:2px"><b>${iname(it)}</b><span class="muted">${slotN(it.slot)} · рів. ${it.lvl}${it.set?' · '+TIER_N[it.st||1].toLowerCase()+' сет'+(it.g?', гарт +'+it.g:''):it.rar?' · '+RAR_N[it.rar]:''}</span></div></div>
