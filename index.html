@@ -134,6 +134,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-
 .idetail .ic{width:56px;height:56px}
 .delta{margin-top:6px;font-size:12px;display:flex;flex-wrap:wrap;gap:2px 10px}.delta .up{color:#6fe08a}.delta .dn{color:#ff8a7a}
 .cstage{position:relative;height:236px;display:flex;align-items:flex-end;justify-content:center;margin:4px auto;width:100%;max-width:340px}
+.cstage.cl{height:auto;padding:18px 0 4px;margin:6px auto 0;align-items:center}
+.cstage.cl::before{content:'';position:absolute;left:50%;top:50%;width:200px;height:120px;transform:translate(-50%,-38%);background:radial-gradient(ellipse at center,var(--rc),transparent 68%);opacity:.65;pointer-events:none;animation:glowp2 2.4s ease-in-out infinite}
+.cstage.cl::after{content:'';position:absolute;left:50%;bottom:2px;width:110px;height:12px;transform:translateX(-50%);background:radial-gradient(ellipse,#000a,transparent 70%);z-index:1}
+.chgo2{display:block;margin:10px auto 4px;min-width:200px}
 .cstage.r0{--rc:rgba(230,220,200,.55)}.cstage.r1{--rc:rgba(124,184,255,.8)}.cstage.r2{--rc:rgba(255,161,74,.95)}
 .cstage .chest{z-index:2}
 .chest.charging svg{animation:charge .78s ease-in both}
@@ -290,8 +294,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-
 .chest svg{width:112px;height:91px;position:relative;z-index:1;overflow:visible}
 .chest.closed svg{animation:cshake 1.6s ease-in-out infinite}
 @keyframes cshake{0%,70%,100%{transform:none}75%{transform:rotate(-4deg)}80%{transform:rotate(4deg)}85%{transform:rotate(-3deg)}90%{transform:rotate(2deg)}}
-.chest .lid{transform-box:fill-box;transform-origin:0 100%}
-.chest.open .lid{animation:lidopen .45s ease-out forwards}
+.chest .lid,.chest .lidb{transform-box:fill-box;transform-origin:50% 100%}.chest .lidb{opacity:0}
+.chest.open .lidb{animation:lidb .3s .14s ease-out forwards}
+@keyframes lidb{0%{opacity:1;transform:scaleY(.1)}to{opacity:1;transform:none}}
+@keyframes lidup{to{transform:scaleY(.1);opacity:0}}
+.chov.r2 .chest .lid{transform-origin:50% 50%}.chov.r2 .chest.open .lid{animation:lidfly .8s cubic-bezier(.2,.7,.4,1) forwards}.chov.r2 .chest.open .lidb{animation:none}
+@keyframes lidfly{0%{transform:none;opacity:1}15%{transform:translate(2px,-6px) rotate(12deg);opacity:1}80%{opacity:1}to{transform:translate(30px,-26px) rotate(220deg);opacity:0}}
+.chbeam{position:absolute;left:50%;bottom:var(--bb,98px);width:var(--bw,150px);height:var(--bh,86px);transform:translateX(-50%);background:linear-gradient(to top,var(--rc),transparent);clip-path:polygon(0 100%,100% 100%,80% 0,20% 0);opacity:0;z-index:3;pointer-events:none;animation:beamin .5s .35s ease-out forwards}
+@keyframes beamin{to{opacity:.38}}
+.chov.done .chest .lid,.chov.done .chest .lidb{animation-duration:0s!important;animation-delay:0s!important}.chov.done .chbeam{animation:none;opacity:.38}
+.chest.open .lid{animation:lidup .16s ease-in forwards}
 @keyframes lidopen{60%{transform:translate(-1px,-11px) rotate(-16deg)}to{transform:translate(-1px,-9px) rotate(-13deg)}}
 .chest .rays{position:absolute;left:50%;top:50%;width:220px;height:220px;margin:-120px 0 0 -110px;border-radius:50%;
   background:repeating-conic-gradient(from 0deg,var(--rc) 0 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);
@@ -344,7 +356,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-
 .chov.done .chban.r2{animation:glowp3 1.2s ease-in-out infinite!important}
 .chov.done .chitem{animation:none!important;transform:translate(-50%,-92px)}
 .chov.done .chrays{animation:rays 9s linear infinite}.chov.done .chrays.b{animation:raysr 14s linear infinite}
-@media (max-height:700px){.chst{width:240px;height:230px}.chov .chest{width:170px;height:138px}.chov .chest svg{width:160px;height:130px}.chitem{bottom:70px}.chitem .ic{width:92px;height:92px}@keyframes rise2{to{transform:translate(-50%,-70px)}}.chov.done .chitem{transform:translate(-50%,-70px)}}
+@media (max-height:700px){.chst{width:240px;height:230px;--bb:75px;--bh:66px;--bw:115px}.chov .chest{width:170px;height:138px}.chov .chest svg{width:160px;height:130px}.chitem{bottom:70px}.chitem .ic{width:92px;height:92px}@keyframes rise2{to{transform:translate(-50%,-70px)}}.chov.done .chitem{transform:translate(-50%,-70px)}}
 .scene{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:#0a0806;animation:fadein .5s both}
 @keyframes fadein{from{opacity:0}}
 .scbg{position:absolute;inset:0;overflow:hidden}.scbg img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;animation:kb 18s ease-in-out infinite alternate}
@@ -1387,7 +1399,7 @@ function makeLoot(lvl,minRar){
   const a=pick(sp);it[a[0]]=a[1];if(rar===2){let b2;do{b2=pick(sp)}while(b2===a);it[b2[0]]=b2[1];}
   it.name=rar===1?`${b.name} +${1+Math.floor(lvl/4)}`:`${b.name} ${pick(EPI)}`;
   it.price=Math.round(b.price*(1+rar*.9));ITEMS[it.id]=it;p.gen.push(it);return it.id;}
-const CHEST='<svg viewBox="0 0 32 26" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="12" width="26" height="12" fill="#6e4220"/><rect x="3" y="12" width="26" height="2" fill="#4a2a12"/><rect x="3" y="22" width="26" height="2" fill="#4a2a12"/><rect x="7" y="12" width="3" height="12" fill="#c9973e"/><rect x="22" y="12" width="3" height="12" fill="#c9973e"/><rect x="14" y="14" width="4" height="5" fill="#f0cc6a"/><rect x="15" y="16" width="2" height="2" fill="#4a2a12"/><rect x="4" y="9" width="24" height="3" fill="#1e1008"/><rect x="5" y="10" width="22" height="2" fill="var(--rc,#f0cc6a)" opacity=".8"/><g class="lid"><rect x="3" y="5" width="26" height="7" fill="#8a5428"/><rect x="4" y="4" width="24" height="1" fill="#8a5428"/><rect x="3" y="5" width="26" height="2" fill="#a86a34"/><rect x="7" y="4" width="3" height="8" fill="#d8a84a"/><rect x="22" y="4" width="3" height="8" fill="#d8a84a"/></g></svg>';
+const CHEST='<svg viewBox="0 0 32 26" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="12" width="26" height="12" fill="#6e4220"/><rect x="3" y="12" width="26" height="2" fill="#4a2a12"/><rect x="3" y="22" width="26" height="2" fill="#4a2a12"/><rect x="7" y="12" width="3" height="12" fill="#c9973e"/><rect x="22" y="12" width="3" height="12" fill="#c9973e"/><rect x="14" y="14" width="4" height="5" fill="#f0cc6a"/><rect x="15" y="16" width="2" height="2" fill="#4a2a12"/><rect x="4" y="9" width="24" height="3" fill="#1e1008"/><g class="lidb"><rect x="3" y="3" width="26" height="8" fill="#8a5428"/><rect x="5" y="4" width="22" height="6" fill="#3a2010"/><rect x="7" y="3" width="3" height="8" fill="#d8a84a"/><rect x="22" y="3" width="3" height="8" fill="#d8a84a"/><rect x="3" y="10" width="26" height="1" fill="#a86a34"/></g><g class="lid"><rect x="3" y="5" width="26" height="7" fill="#8a5428"/><rect x="4" y="4" width="24" height="1" fill="#8a5428"/><rect x="3" y="5" width="26" height="2" fill="#a86a34"/><rect x="7" y="4" width="3" height="8" fill="#d8a84a"/><rect x="22" y="4" width="3" height="8" fill="#d8a84a"/></g></svg>';
 function iname(it){return `<span class="${it.set?'rarS'+(it.st||1):'rar'+(it.rar||0)}">${esc(it.name)}${it.g?` +${it.g}`:''}</span>`;}
 function prepRound(F){F.next=aiChoose(F);const P=pDerive(F),E=derive(F.enemy);
   const ch=clamp(5+(P.s.int-E.s.int)*3+(hasT('hint')?20:0)+(p.cls==='Айтішнік'?15:0)+(setN('hacker')>=2?10:0)+(setN('horvat')>=2?15:0),8,p.cls==='Айтішнік'?70:50);F.hint=null;
@@ -1887,7 +1899,7 @@ function chestOverlay(){const F=state.fight;if(!F||!F.over||!F.over.loot||!F.che
   if(F.chestOpen==='shake')return `<div class="chov r${r}"><div class="chbox"><div class="chst"><div class="chest closed charging">${CHEST}<i class="leak"></i></div></div><div class="chhint">відкриваємо…</div></div></div>`;
   const done=F.chestFx,n=[16,30,52][r],cols=['var(--rc)','#fff','var(--rc)','#ffe08a'];
   const fx=done?'':`<div class="chflash"></div><i class="chring"></i>${r?'<i class="chring" style="animation-delay:.12s"></i>':''}${Array.from({length:n},(_,i)=>`<i class="pt${i%3==1?' st':''}" style="--a:${Math.round(i*360/n+Math.random()*10)}deg;--d:${120+Math.round(Math.random()*(r?190:110))}px;--t:${(.6+Math.random()*.6).toFixed(2)}s;background:${cols[i%(r==2?4:3)]}"></i>`).join('')}${r==2?Array.from({length:26},()=>`<i class="chcoin" style="left:${Math.round(Math.random()*100)}%;--t:${(1.4+Math.random()*1.4).toFixed(2)}s;--dl:${(.5+Math.random()*1.4).toFixed(2)}s"></i>`).join(''):''}`;
-  return `<div class="chov r${r}${done?' done':''}"><div class="chrays"></div>${r?'<div class="chrays b"></div>':''}${fx}<div class="chbox"><div class="chst"><div class="chest open">${CHEST}</div><div class="chitem"><span>${icon(it)}</span></div></div>
+  return `<div class="chov r${r}${done?' done':''}"><div class="chrays"></div>${r?'<div class="chrays b"></div>':''}${fx}<div class="chbox"><div class="chst"><div class="chest open">${CHEST}</div><i class="chbeam"></i><div class="chitem"><span>${icon(it)}</span></div></div>
     <div class="chban r${r}">${['Звичайна','Рідкісна!','ЛЕГЕНДАРНА!!!'][r]}</div>
     <div class="loot chcard rar-bg${r}">${lootCardIn(o)}</div>
     <button class="btn main chgo" data-act="chestclose">Забрати</button></div></div>`;}
@@ -2780,7 +2792,7 @@ function viewFight(){
       ${o.matDrop?`<div class="loot"><img class="ic" src="assets/ic2/c_coin.png" alt="" style="filter:grayscale(1) brightness(1.3)"><div style="text-align:left"><div class="lbl">Знахідка</div><b>Сталева заготовка</b><div class="item-meta">${p.metK?'Заготовок у торбі: '+p.mat:'Важка, з клеймом «РеМеЗе». Комусь вона точно потрібна.'}</div></div></div>`:''}
       ${o.setDrop?`<div class="loot setdrop">${icon(ITEMS[o.setDrop])}<div style="text-align:left"><div class="lbl">Частина сету «${SETS[ITEMS[o.setDrop].set].n}»</div>${iname(ITEMS[o.setDrop])}<div class="item-meta">${bonusText(ITEMS[o.setDrop])}</div></div></div>`:''}
       ${o.loot?(F.chestOpen===true&&!F.chestShow?`<div class="loot rar-bg${ITEMS[o.loot].rar||0}">${lootCardIn(o)}</div>`
-        :`<div class="cstage r${ITEMS[o.loot].rar||0}"><div class="chest closed ${F.chestOpen==='shake'?'charging':''}">${CHEST}<i class="leak"></i></div></div>${F.chestOpen==='shake'?'<p class="muted" style="text-align:center">…</p>':'<button class="btn main" data-act="chest">Відкрити скриню</button>'}`):''}
+        :`<div class="cstage cl r${ITEMS[o.loot].rar||0}"><div class="chest closed ${F.chestOpen==='shake'?'charging':''}">${CHEST}<i class="leak"></i></div></div>${F.chestOpen==='shake'?'<p class="muted" style="text-align:center">…</p>':'<button class="btn main chgo2" data-act="chest">Відкрити скриню</button>'}`):''}
       ${o.ups?`<p class="pts">Новий рівень ${p.lvl}! +${o.ups*3} очок характеристик і талант на вибір</p>`:''}
       <button class="btn main" data-act="leave">До міста</button></div>`;
   }else{
