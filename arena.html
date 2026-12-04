@@ -2537,7 +2537,7 @@ const Stage={cv:null,c:null,t:0,last:0,q:[],parts:[],texts:[],stains:[],embers:[
   init(){this.cv=document.createElement('canvas');this.cv.className='stage';this.cv.setAttribute('aria-label','Арена: анімація бою');this.c=this.cv.getContext('2d');},
   reset(e){this.q=[];this.parts=[];this.texts=[];this.stains=[];this.embers=[];this.shake=0;this.zoom=1;this.zA=0;this.zT=0;this.slow=0;this.dim=0;this.wflash=0;this.excite=0;
     this.pose={p:mkPose(),e:mkPose()};this.L={p:look(p,'p'),e:look(e,'e')};this.onDone=null;
-    const q=e.story&&MAIN.find(x=>x.id===e.story);const pb=!q&&(PLACE_BG[p.loc+':'+e.place]||PLACE_BG[e.place]);this.bg=q?BGS[q.act]:bgPath(pb||dist().bg);this.bgk=q?String(BGS[q.act]).split('/').pop().replace(/\..*$/,''):(pb||dist().bg);this.bgf=((q?(ACT_F[q.act]||''):pb?'':(dist().flt==='none'?'':dist().flt))+TOD_F[todK()]).trim();img(this.bg);
+    const sq=e.story&&MAIN.find(x=>x.id===e.story),q=sq&&BGS[sq.act]?sq:null;const pb=!q&&(PLACE_BG[p.loc+':'+e.place]||PLACE_BG[e.place]);this.bg=q?BGS[q.act]:bgPath(pb||dist().bg);this.bgk=q?String(BGS[q.act]).split('/').pop().replace(/\..*$/,''):(pb||dist().bg);this.bgf=((q?(ACT_F[q.act]||''):pb?'':(dist().flt==='none'?'':dist().flt))+TOD_F[todK()]).trim();img(this.bg);
     this.crowd=[];
     for(const s of ['p','e']){ANIMS.forEach(a=>sheet(this.L[s].spr,a));[...(this.L[s].ov||[]),...(this.L[s].ovb||[])].forEach(o=>img(`assets/lpc/ov_${o}.png`));}},
   busy(){return this.q.length>0},
