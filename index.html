@@ -1012,8 +1012,13 @@ const MAIN=[
   intro:'Коли ми удвох, «Баракі» тануть швидше. П’ять бійок, і ми біля офісу.',
   goal:{t:'win',n:5},rw:{xp:900,gold:300},outro:'«Ось двері. Але біля Боса завжди стоять Алік і Пася».'},
  {id:'m22',act:6,lvl:19,title:'Алік і Пася',who:'Тоха',
-  intro:'Алік і Пася ухиляються, як дим. Удвох вони майже непереможні.',
-  goal:{t:'story'},foe:()=>{const v=FL().knight==='spared',t=FL().toha==='with';return {name:'Алік і Пася',lvl:19,arch:'Мажор',hpMul:v?1.25:t?1.5:1.7,pts:8,ai:'smart',dodgeB:8,ally:v?'Вампір перехоплює Пасю. Тобі лишається тільки Алік.':t?'Тоха бере на себе Пасю, хоч і ледве тримається.':''};},
+  intro:'Алік і Пася ухиляються, як дим. Виходять по черзі: спершу Алік, потім Пася.',
+  goal:{t:'story'},foes:()=>{const v=FL().knight==='spared',t=FL().toha==='with';
+   const A={name:'Алік',lvl:19,arch:'Мажор',hpMul:v?1.25:1.15,pts:6,ai:'smart',dodgeB:8,say:['Пася, глянь, ще один герой.','Не махай так, спітнієш.','Ми тут стоїмо не для краси.']};
+   if(v)return[{...A,ally:'Вампір перехоплює Пасю. Тобі лишається тільки Алік.'}];
+   return[{...A,ally:t?'Тоха бере на себе Пасю, хоч і ледве тримається. Спершу Алік.':'Спершу виходить Алік. Пася стоїть збоку й чекає своєї черги.'},
+     {name:'Пася',lvl:19,arch:'Гопнік',hpMul:t?.85:1.1,pts:6,ai:'smart',dodgeB:5,critB:4,say:['За Аліка ти мені зараз відповіси.','Шо, видихся?','Я не Алік, я не ухиляюсь. Я б’ю.'],
+      ally:t?'Тоха встиг добряче пом’яти Пасю, поки ти бився з Аліком.':'Пася виходить слідом за Аліком, злий за друга.'}];},
   rw:{xp:1000,item:U.twinBelt},outro:'Алік і Пася лежать. Але перед дверима кабінету стоїть ще один: Кум, права рука Боса.'},
  {id:'m22r',act:6,lvl:19,title:'Права рука',who:'Кум',
   intro:'Кум вирішує все, до чого в Боса не доходять руки. Кумом його кличуть, бо він у Боса хрестив півміста, а друга половина йому винна. «Бос не любить, коли його відволікають. А я не люблю, коли Бос не в настрої». Він б’є розважливо, думає наперед і не поспішає.',
@@ -1157,15 +1162,17 @@ const SIDE=[
  {id:'r4',lvl:22,title:'Проти Харлєїв',who:'Джаст',loc:'rivne',d:'Байкери Некроза пруться до нас на базу, як до себе, і ламають апаратуру. П’ять перемог у Рівному за сім раундів або швидше.',goal:{t:'win',n:5,fast:7,at:'rivne'},rw:{xp:2500,gold:600,item:SETI.rivneBelt}},
 ];
 
-const NAMES=['Толік','Вітьок','Славік','Юрчик','Дімон','Колян','Саньок','Женьок','Владік','Стьопа','Льоха','Ярік','Бодя','Назар','Ростік','Тарасік','Валєра','Ігорьок','Васьок','Сірожа','Вовчик','Мишко','Андрюха','Петро','Степан','Олежка','Богдан','Максим','Остап','Віталік','Руслан','Гена','Жорик','Федя','Лёня','Артем'];
+const NAMES=['Толік','Вітьок','Славік','Юрчик','Дімон','Колян','Саньок','Женьок','Владік','Стьопа','Льоха','Ярік','Бодя','Назар','Ростік','Тарасік','Валєра','Ігорьок','Васьок','Сірожа','Вовчик','Мишко','Андрюха','Петро','Степан','Олежка','Богдан','Максим','Остап','Віталік','Руслан','Гена','Жорик','Федя','Льоня','Артем'];
 const FNAMES=['Даша','Віка','Настя','Оля','Юля','Кристіна','Аліна','Іра','Танюха','Свєтка','Яна','Катя','Марічка','Соломія','Наталка','Люда','Оксана','Галя','Леся','Інна','Діана','Карина'];
 const FNICKS=['Руда','Борза','Тиха','Мєлка','Кобра','Барбі','Цвях','Принцеса','Лиса','Зуб','Біла','Оса','Пантера','Кнопка','Гроза','Шпилька','Блондя','Чорна','Мала','Відьма'];
 const NICKS=['Лисий','Шрам','Борзий','Тихий','Рудий','Мєлкий','Бетон','Шуруп','Кабанчик','Кульгавий','Батон','Цвях','Зуб','Сивий','Гвіздок','Мамонт','Бульба','Сало','Кірпіч','Шланг','Бобер','Ведмідь','Кріт','Гайка','Дизель','Карась','Шпала','Дрищ','Комар','Пузо','Клєщ','Вуглик','Пельмень','Танк','Шайба','Хмиз'];
 const SURN=['Ковальчук','Мельничук','Савчук','Ткачук','Поліщук','Кравчук','Ничипорук','Остапчук','Гнатюк','Дмитрук','Сидорук','Павлюк','Левчук','Мартинюк','Демчук','Романюк','Данилюк','Климчук','Бондарчук','Шевчук','Костюк','Литвинчук','Марчук','Федорчук','Гаврилюк','Семенюк','Пархомчук','Яковчук','Онищук','Філюк','Юхимчук','Сахнюк','Вознюк','Тарасюк','Кондратюк','Лук’янчук','Олексюк','Зінчук','Головатюк','Матвійчук','Нестерук','Пилипчук','Гордійчук','Степанюк','Лащук','Мисюк','Борисюк','Козлюк','Приходько','Шевченко','Бойко','Кушнір','Олійник','Мельник','Гончарук','Хомич','Прокопчук','Захарчук','Кучер','Римарчук'];
 const RECENT_N=[];
-function freshName(fem){for(let t=0;t<12;t++){const r=Math.random();
-  const n=fem?(r<.55?pick(FNAMES)+' '+pick(FNICKS):pick(FNAMES)+' '+pick(SURN))
-    :(r<.4?pick(NAMES)+' '+pick(NICKS):r<.78?pick(NAMES)+' '+pick(SURN):pick(NICKS)+' '+pick(SURN));
+const FIXED_N=['Юра Карась'];
+function freshName(fem){if(!fem&&Math.random()<.06){const f=pick(FIXED_N);if(!RECENT_N.includes(f)){RECENT_N.push(f);if(RECENT_N.length>40)RECENT_N.shift();return f;}}
+  for(let t=0;t<12;t++){const r=Math.random();
+  const n=fem?(r<.1?pick(FNICKS):r<.55?pick(FNAMES)+' '+pick(FNICKS):pick(FNAMES)+' '+pick(SURN))
+    :(r<.1?pick(NICKS):r<.55?pick(NAMES)+' '+pick(NICKS):pick(NAMES)+' '+pick(SURN));
   if(!RECENT_N.includes(n)||t===11){RECENT_N.push(n);if(RECENT_N.length>40)RECENT_N.shift();return n;}}}
 const ARCH={
   'Гопнік':{str:3,agi:1,int:1,end:2},
@@ -1428,13 +1435,15 @@ function makeEnemy(lvl,boss,o={}){
     if(slot==='weapon'){const pref=c.filter(i=>(archName==='Мажор'||archName==='Айтішнік')?(i.bonus.agi||i.bonus.int):(i.bonus.str||i.bonus.end||!Object.keys(i.bonus).length));if(pref.length)c=pref;}
     equip[slot]=pick(c).id;
   }
-  const e={name:o.name||(boss?pick(BOSSES)+' '+pick(NICKS):freshName()),
+  const e={name:o.name||(boss?pick(NAMES)+' '+pick(BOSSES):freshName()),
     lvl,base,equip,boss:!!boss,arch:o.name?(o.mirror?'Дзеркало':'Сюжет'):boss?'Чемпіон':archName,hpMul:o.hpMul||(boss?1.2:1),
     hue:o.name==='Бос'?8:rndi(360),ai:o.ai||null,critB:o.critB||0,dodgeB:o.dodgeB||0,rage:!!o.rage,bond:!!o.bond,ally:o.ally||'',story:o.story||null,cls:o.mirror?null:archName,say:o.say||null,liar:!!o.liar,look:o.look||null,inst:o.inst||null};
   if(!o.name&&FEM_SPR[e.arch]&&Math.random()<.2){e.fem=1;e.name=freshName(1);}
   e.hp=derive(e).maxHp;return e;
 }
-function storyFoe(q){const o=q.foe();return makeEnemy(o.lvl,false,{...o,hpMul:1+(o.hpMul-1)*.3,pts:Math.round((o.pts||0)*.5),story:q.id});}
+const qFi=q=>(p.q.fi=p.q.fi||{})[q.id]||0;
+function qFoe(q){if(!q.foes)return q.foe();const L=q.foes();return L[Math.min(qFi(q),L.length-1)];}
+function storyFoe(q){const o=qFoe(q);return makeEnemy(o.lvl,false,{...o,hpMul:1+(o.hpMul-1)*.3,pts:Math.round((o.pts||0)*.5),story:q.id});}
 
 // ---------- Завдання ----------
 // ---------- Чужі в місті: ДРГ і шеврони ----------
@@ -1461,7 +1470,7 @@ const SAB=[
   outro:'Телефон «Туриста» тепер у РЕБівців. Їхній старший мовчки чіпляє тобі на долоню шеврон: «Заглушили. Дякую, шо не пройшов мимо».'},
  {id:'z2',lvl:6,loc:'zdovbytsia',who:'Едік',title:'Пральки не літають',place:'Хати',patch:'tro',rw:{xp:400,gold:200},
   intro:'Слухай, у Здовбиці хтось виносить із хат пральки й унітази. Не мої хлопці, клянусь. Мої хоч розетки лишають. А цей ще й питає, «где здєсь Мєжигор’є». Тероборона його шукає, але ти швидший.',
-  foes:[{name:'Мародер «Пралька»',arch:'Гопнік',spr:'gopx4',say:['Это всё тєпєрь наше!']}],
+  foes:[{name:'Мародер «Пралька»',arch:'Гопнік',spr:'gopx4',say:['Ета всьо тєпєрь наше!']}],
   outro:'Пральки повертаються до хазяйок. Хлопці з ТрО везуть Мародера куди треба, а тобі лишають шеврон 104-ї: «Будеш нашим позаштатним».'},
  {id:'z3',lvl:7,loc:'bogdashiv',who:'Сєрий',title:'Грибники',place:'Восьмьорка (озеро)',patch:'horyn',rw:{xp:600,gold:260,potions:2},
   intro:'Під Богдашевом у лісосмузі двоє «грибників». Без кошиків, зате з рацією. Мій знайомий з «Горині» просив глянути, поки вони не дійшли до траси. Їх двоє, тож бережи здоров’я.',
@@ -1485,7 +1494,7 @@ const SAB=[
   outro:'«Шаман» сидить у наручниках на лавці біля Горині й більше нічого не пророкує. Бійці 14-ї віддають тобі шеврон: «Від князя Романа. Заслужив».'},
  {id:'z8',lvl:22,loc:'rivne',who:'Сєрий',title:'Куратор',place:'Басів Кут',patch:'oshb3',boss:1,rw:{xp:5000,gold:2500,potions:3},
   intro:'Останній. «Куратор». Той, хто роздавав їм гроші, телефони й адреси. Сидить біля Басового Кута і думає, шо його ніхто не знайде. Штурмовики вже поруч. Перший удар за тобою.',
-  foes:[{name:'«Куратор»',arch:'Мажор',spr:'majx5',say:['Ви всё равно ничего не докажете.']}],
+  foes:[{name:'«Куратор»',arch:'Мажор',spr:'majx5',say:['Ви всьо равно нічєво нє докажетє.']}],
   outro:'«Куратор» нарешті замовкає. Штурмовик 3-ї знімає з рукава свій шеврон і віддає тобі: «Тут, у тилу, теж фронт. І ти його тримав». Здолбунів спить спокійно. Принаймні сьогодні.'},
 ];
 function sabSt(){return p.sab=p.sab||{i:0,f:0,st:0,got:[],act:null};}
@@ -1584,7 +1593,9 @@ function choose(i){const q=curMain();if(!q||q.goal.t!=='choice')return;const c=q
   p.q.flags[c.flag[0]]=c.flag[1];giveRw(c.rw);advanceMain();p.q.msg={title:q.title,text:c.text,rw:rwText(c.rw)};cutAfter(q);save();render();}
 function questEvents(F,res){
   const e=F.enemy,before=activeQuests().filter(qDone).map(q=>q.id);
-  if(res==='win'&&e.story)p.q.won[e.story]=true;
+  if(e.story){const sq=[...MAIN,...SIDE].find(x=>x.id===e.story),fi=p.q.fi=p.q.fi||{};
+    if(sq&&sq.foes){const L=sq.foes();if(res!=='win')fi[sq.id]=0;else if((fi[sq.id]||0)<L.length-1){fi[sq.id]=(fi[sq.id]||0)+1;toast(`Далі: ${L[fi[sq.id]].name}`);}else{fi[sq.id]=0;p.q.won[e.story]=true;}}
+    else if(res==='win')p.q.won[e.story]=true;}
   for(const q of activeQuests()){const g=q.goal;let add=0;if(g.at&&g.at!==p.loc)continue;
     if(g.t==='win'&&res==='win'){
       if(g.arch&&e.arch!==g.arch)continue;if(g.higher&&e.lvl<F.pLvl)continue;if(g.nopot&&F.stats.pots)continue;
@@ -1733,7 +1744,7 @@ function viewStory(){
       h+=`<div><div class="row" style="gap:8px;margin-bottom:6px"><span class="grow">${goalText(m.goal)}</span>${m.goal.t!=='story'?`<span class="num">${pr} / ${n}</span>`:''}</div>
         ${m.goal.t!=='story'?`<div class="bar xp"><i style="width:${pr/n*100}%"></i></div>`:''}</div>
         <div class="row"><span class="muted grow">Нагорода: ${rwText(m.rw)}</span>
-        ${qDone(m)?`<button class="btn main" data-act="claim" data-k="${m.id}">Завершити завдання</button>`:m.goal.t==='story'?`<button class="btn main" data-act="sfight">До бою: ${esc(m.foe().name)}, рів. ${m.foe().lvl}</button>`:''}</div>`;}
+        ${qDone(m)?`<button class="btn main" data-act="claim" data-k="${m.id}">Завершити завдання</button>`:m.goal.t==='story'?`<button class="btn main" data-act="sfight">До бою: ${esc(qFoe(m).name)}, рів. ${qFoe(m).lvl}${m.foes&&m.foes().length>1?` · бій ${qFi(m)+1} з ${m.foes().length}`:''}</button>`:''}</div>`;}
     h+='</div>';}
   const here=p.loc||'center',look=w=>{const q=ptKey(w);if(q)return ptImg(q,'mqpt');const k=Object.keys(NPC_LOOK).find(x=>w.includes(x));return sprBox(k?NPC_LOOK[k]:{spr:'gop',filter:'none'},44);};
   const mine=SIDE.filter(s=>p.q.taken.includes(s.id)&&!p.q.done.includes(s.id));
