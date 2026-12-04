@@ -1140,7 +1140,7 @@ const SIDE=[
  {id:'b1',lvl:1,title:'Посилка для Ваді',who:'Піндра',loc:'bazar',d:'Віднеси Ваді в гаражі на Посьолку пакунок. Шо там — не твоє діло. Повернешся, заплачу.',goal:{t:'visit',to:'posyolok'},rw:{xp:40,gold:40}},
  {id:'b2',lvl:4,title:'Риба на чебуреки',who:'Тамара',loc:'bazar',d:'Фарш скінчився, а люди чебуреків хочуть. Дід Степан під Богдашевом карасів продає. Принеси, зроблю з рибою.',goal:{t:'fetch',k:'ryba'},rw:{xp:80,gold:90,potions:1}},
  {id:'p1',lvl:2,title:'Гаражні розборки',who:'Вадя',loc:'posyolok',d:'Гопота з Алєйки лазить по гаражах. Поклади трьох, хай знають.',goal:{t:'win',n:3,arch:'Гопнік',at:'posyolok'},rw:{xp:50,gold:70}},
- {id:'p2',lvl:6,title:'Карбюратор',who:'Вадя',loc:'posyolok',d:'Клієнтська «Тойота» стоїть без карбюратора. Толік на переїзді в Здовбиці має. Привези.',goal:{t:'fetch',k:'zapchast'},rw:{xp:200,gold:120}},
+ {id:'p2',lvl:6,title:'Карбюратор',who:'Вадя',loc:'posyolok',d:'Моя «Пежо 308» стоїть без карбюратора. Толік на переїзді в Здовбиці має. Привези.',goal:{t:'fetch',k:'zapchast'},rw:{xp:200,gold:120}},
  {id:'p3',lvl:10,title:'Син у Нєграх',who:'Алла',loc:'posyolok',d:'Мій малий у Нєграх живе, два тижні не дзвонить. Віднеси йому передачку: сємки, сігарєти, пиріжки. І хай мамі подзвонить, паразит!',goal:{t:'visit',to:'negry'},rw:{xp:300,potions:3}},
  {id:'g1',lvl:4,title:'Браконьєри',who:'Степан',loc:'bogdashiv',d:'Знову сітками рибу гребуть на Восьмьорці. Розжени цю шайку.',goal:{t:'win',n:3,at:'bogdashiv'},rw:{xp:100,gold:120}},
  {id:'g2',lvl:5,title:'Блешня «Мепс»',who:'Степан',loc:'bogdashiv',d:'Мені б блешню нормальну. У «Чемпіоні» на Центрі є, а я туди вже не доїду, ноги не ті.',goal:{t:'fetch',k:'bleshnia'},rw:{xp:150,potions:2}},
@@ -1160,7 +1160,7 @@ const SIDE=[
  {id:'p5',lvl:20,title:'Ромічь зав’язав',who:'Ромічь',loc:'posyolok',d:'Ромічь сидить на лавці біля гаражів, худий, але з ясними очима. «Таблеток більше нема, Бос впав. Тиждень чистий, уявляєш? Ляжу в центр у Центрі, хочу до кінця. Проведеш? Сам боюсь, шо зверну по дорозі».',goal:{t:'visit',to:'center'},rw:{xp:1200,potions:5}},
  {id:'d1',lvl:6,title:'Айтішнік з Посьолку',who:'Вада',loc:'posyolok',d:'Я айтішнік, на Посьолку мене кожна собака знає. Тут думають, шо айтішніки тільки по клаві б’ють. Покажи, шо з Посьолку не тільки гопніки б’ються: п’ять перемог тут, жодної аптечки. Кастет віддам, мені він тільки клаву дряпає.',goal:{t:'win',n:5,nopot:1,at:'posyolok'},rw:{xp:300,gold:120,item:NPCI.debKnux}},
  {id:'d2',lvl:14,title:'Посьолок за своїх',who:'Вада',loc:'posyolok',d:'У Центрі думають, шо на Посьолку самі нарики й один айтішник. Поклади трьох сильніших за себе тут, на Посьолку, і я віддам тобі своє худі. Хай знають, шо Посьолок своїх не здає.',goal:{t:'win',n:3,boss:1,higher:1,at:'posyolok'},rw:{xp:1200,gold:400,item:NPCI.debJacket}},
- {id:'a2',lvl:21,title:'Карбюратор під себе',who:'Джаст',loc:'rivne',d:'Зюзік мене в Здолбунові Сашею Підсебестьяновичем дражнить. Бо я, бачиш, усе під себе гребу. А я просто своє не віддаю. Ну то й погребу: Толік у Здовбиці має карбюратор для мого «Опеля». Привези — пояс свій віддам. Чесно. Ну, майже.',goal:{t:'fetch',k:'zapchast'},rw:{xp:1500,gold:300,item:NPCI.sashaBelt}},
+ {id:'a2',lvl:21,title:'Карбюратор під себе',who:'Джаст',loc:'rivne',get d(){return p&&p.q&&p.q.a2step?'Ну шо ти так дивишся? Так, я переплутав. «Сітроен С4», не «Кіа». Толік у Здовбиці і до нього має. Привези — і пояс твій. Тепер точно чесно.':'Зюзік мене в Здолбунові Сашею Підсебестьяновичем дражнить. Бо я, бачиш, усе під себе гребу. А я просто своє не віддаю. Ну то й погребу: Толік у Здовбиці має карбюратор для моєї «Кіа Спортедж». Привези — пояс свій віддам. Чесно. Ну, майже.';},get goal(){return{t:'fetch',k:p&&p.q&&p.q.a2step?'karbcit':'karbkia'};},rw:{xp:1500,gold:300,item:NPCI.sashaBelt}},
  {id:'z4',lvl:9,title:'Качалка на переїзді',who:'Толік',loc:'zdovbytsia',d:'Хлопці в гаражі на переїзді зробили качалку. Покажи їм, шо залізо — не головне: відбий двадцять ударів на нашій арені.',goal:{t:'blocks',n:20,at:'zdovbytsia'},rw:{xp:300,gold:150,item:SETI.kachBoots}},
  {id:'r1',lvl:20,title:'Прослуховування у Джаста',who:'Джаст',loc:'rivne',d:'Байкери Некроза ходять до нас на базу, як на роботу. Хто тричі вистоїть проти сильнішого, тому мої старі студійні навушники. Барабанщик однаково з дому не виходить, йому не треба.',goal:{t:'win',n:3,higher:1,at:'rivne'},rw:{xp:1500,gold:400,item:SETI.rivneHelm}},
  {id:'r2',lvl:21,title:'Відкотити назад',who:'Бекспейс',loc:'rivne',d:'Некрозові хлопці зламали мені пів району, а в Епіцентрі вже питають, куди дівся склад роутерів. Двадцять п’ять критів на арені в Рівному, і я поверну все, як було. А тобі дам щось на пам’ять.',goal:{t:'crits',n:25,at:'rivne'},rw:{xp:1800,item:SETI.rivneRing}},
@@ -1395,8 +1395,9 @@ function prepRound(F){F.next=aiChoose(F);const P=pDerive(F),E=derive(F.enemy);
     const z=honest?F.next.atk:pick([0,1,2,3,4].filter(x=>x!==F.next.atk));F.hint={z,txt:pick(HINTS).replace('%',ZWHERE[z])};}}
 const ZWHERE=['на твою голову','на твої груди','на твій живіт','на твій пояс','на твої ноги'];
 const HINTS=['косить оком %','переносить вагу, цілячись %','стискає руків’я й дивиться %','ледь помітно опускає плече, схоже, цілиться %','примружується, поглядаючи %'];
-const dodgeCh=(D,A)=>clamp(Math.round(5+(D.s.agi-A.s.agi)*2.5+D.dodgeB),2,50);
-const critCh=(A,D)=>clamp(Math.round(5+(A.s.int-D.s.int)*2.5+A.critB),2,50);
+const sideCh=(a,d,b,cap)=>{const st=clamp(10+30*(a-d)/Math.max(1,a+d),2,40);return clamp(Math.round(100*(1-(1-st/100)*(1-(b||0)/100))),2,cap);};
+const dodgeCh=(D,A)=>sideCh(D.s.agi,A.s.agi,D.dodgeB,60);
+const critCh=(A,D)=>sideCh(A.s.int,D.s.int,A.critB,75);
 function pDerive(F){const d=derive(p);if(hasT('last')&&p.hp<d.maxHp*.3)d.dodgeB+=15;{const L=LOC_FX[p.loc],c=p.equip.charm&&ITEMS[p.equip.charm];if(F&&hasT('auto')&&L&&c&&c.ward===L.w){d.dmgMin=Math.round(d.dmgMin*1.1);d.dmgMax=Math.round(d.dmgMax*1.1);}}if(F&&F.enemy.bond)d.critB+=8;if(F&&F.lfx&&F.lfx.crit)d.critB+=F.lfx.crit;
   if(F&&F.buff){if(F.buff.whet){d.dmgMin=Math.round(d.dmgMin*1.15);d.dmgMax=Math.round(d.dmgMax*1.15);}if(F.buff.agil)d.dodgeB+=8;if(F.buff.iron)d.arm=d.arm.map(a=>a+3);}return d;}
 
@@ -1612,7 +1613,8 @@ function rwText(rw){const a=[];if(rw.xp)a.push(`+${rw.xp} досвіду`);if(rw
 function gainXp(x){p.xp+=x;let ups=0;while(p.xp>=xpNeed(p.lvl)){p.xp-=xpNeed(p.lvl);p.lvl++;p.free+=3;ups++;}if(ups&&p.talents)talSync();if(ups)p.hp=maxHp();return ups;}
 function giveRw(rw){let ups=0;if(rw.xp)ups=gainXp(rw.xp);if(rw.gold)p.gold+=rw.gold;if(rw.potions)p.potions+=rw.potions;if(rw.item)p.bag.push(rw.item);
   if(rw.stat)for(const k in rw.stat)p.base[k]+=rw.stat[k];if(ups)toast(`Новий рівень ${p.lvl}! +${ups*3} очок характеристик`);}
-function claim(id){const q=MAIN.find(x=>x.id===id)||SIDE.find(x=>x.id===id);if(!q||!qReady(q))return;if(q.goal.t==='fetch')delete p.qi[q.goal.k];
+function claim(id){const q=MAIN.find(x=>x.id===id)||SIDE.find(x=>x.id===id);if(!q||!qReady(q))return;
+  if(q.id==='a2'&&!p.q.a2step){delete p.qi.karbkia;p.q.a2step=1;p.q.msg={title:q.title,lbl:q.title,text:'Джаст довго дивиться на карбюратор. Дзеркальні окуляри запотівають, по щоці котиться сльоза. «Це… це до «Кіа». А в мене… «Сітроен С4». Я переплутав. Я завжди все плутаю». Він шмигає носом і все одно ховає карбюратор під себе: своє не віддає. «Привези до «Сітроена», і пояс твій. Чесно».',rw:''};save();render();return;}if(q.goal.t==='fetch')delete p.qi[q.goal.k];
   giveRw(hasT('talk')&&q.id[0]!=='m'?{...q.rw,gold:q.rw.gold&&Math.round(q.rw.gold*1.2),xp:q.rw.xp&&Math.round(q.rw.xp*1.2)}:q.rw);
   if(q.id[0]==='m'){advanceMain();p.q.msg={title:q.title,text:tx(q.outro),rw:rwText(q.rw)};cutAfter(q);}
   else{p.q.done.push(q.id);toast(`Завдання «${q.title}» виконано: ${rwText(q.rw)}`);}
@@ -1757,7 +1759,7 @@ function viewNpc(w,here){const [role,hi]=npcTalk(w),qs=SIDE.filter(s=>s.who===w&
 function viewStory(){
   let h='';
   if(p.q.msg){const m=p.q.msg;
-    return `<div class="panel pop" style="display:flex;flex-direction:column;gap:12px"><div class="lbl">Завершено: ${esc(m.title)}</div>
+    return `<div class="panel pop" style="display:flex;flex-direction:column;gap:12px"><div class="lbl">${m.lbl?esc(m.lbl):'Завершено: '+esc(m.title)}</div>
       <p class="say">${m.text}</p>${m.rw?`<p class="coin">${m.rw}</p>`:''}<button class="btn main" data-act="msgok" style="align-self:flex-start">Далі</button></div>`;}
   const m=curMain();
   if(!m){h+=`<div class="actban">${actImg(9)}<div class="actt"><span class="lbl">Епілог</span><h2>Нова легенда Здолбунова</h2></div></div>
@@ -1845,7 +1847,7 @@ function bonusSummary(d){const dm=(setN('ash')>=2?18:0)+(setN('adidas')>=2?15:0)
   const row=(t,v)=>`<dt>${t}</dt><dd class="num">${v}</dd>`;
   const sets=Object.keys(SETS).map(k=>[k,setN(k)]).filter(x=>x[1]>=2);
   return `<h3 style="margin:16px 0 4px">Бонуси від речей, сетів і талантів</h3>
-  <dl class="kv bsum">${row('Шанс криту','+'+d.critB+'%')}${row('Ухил','+'+d.dodgeB+'%')}${row('Вампіризм',d.vamp+'%','лікує частку завданої шкоди')}${row('Шипи',d.thorns+'%','повертає частку отриманої шкоди')}
+  <dl class="kv bsum">${row('Бонус до криту','+'+d.critB+'%')}${row('Крит проти рівного','≈'+sideCh(1,1,d.critB,75)+'%')}${row('Бонус до ухилу','+'+d.dodgeB+'%')}${row('Ухил проти рівного','≈'+sideCh(1,1,d.dodgeB,60)+'%')}${row('Вампіризм',d.vamp+'%','лікує частку завданої шкоди')}${row('Шипи',d.thorns+'%','повертає частку отриманої шкоди')}
   ${dm?row('Шкода','+'+dm+'%'):''}${row('Блок','2 зони з 5','≈40% випадкових ударів')}${wall?row('Удари крізь блок','−'+wall+'%'):''}${d.wc?row('Зброя',WC[d.wc].name,WC[d.wc].desc):''}
   ${p.cls?row('Клас',p.cls,PERK_P[p.cls].d):''}${(p.eggs||[]).length?row('Великодки',`${p.eggs.length} з ${EGGS}`):''}</dl>
   ${sets.length?`<div style="margin-top:8px">${sets.map(([k,n])=>`<div class="item-meta"><b class="rarS${sTier(k)}">${SETS[k].n}</b> ${n}/4: ${SETS[k].b2}${n>=4?'; '+SETS[k].b4:''}</div>`).join('')}</div>`:''}`;}
@@ -2043,8 +2045,12 @@ const QI={trava:{n:'Трав’яний збір',m:'nina',pr:25,drop:'bogdashiv
     rum:{loc:['center','posyolok'],t:'Бабці з Центру п’ють тільки той збір, шо тьотя Алла на Базарчіку з-під прилавка продає. Хоча кажуть, по лісосмугах біля траси того зілля повно, тільки там б’ються щоночі.'}},
   ryba:{n:'Свіжі карасі',m:'stepan',pr:40,drop:'bogdashiv',found:'Переможений рибалка-браконьєр мовчки віддає тобі відро з карасями. «Забирай, тільки Степану не кажи».',
     rum:{loc:['bazar','bogdashiv'],t:'Карасі на Базарі не ловляться, ясно. Їх або в діда на ставку купують, або в браконьєрів відбирають. Браконьєри, правда, б’ються.'}},
-  zapchast:{n:'Карбюратор з «Тойоти»',m:'tolik',pr:120,drop:'zdovbytsia',found:'За ареною стоїть розібрана «Тойота». Переможений власник махає рукою: «Бери вже той карбюратор, мені не жалко».',
-    rum:{loc:['posyolok','zdovbytsia'],t:'Запчастини до японців у нас тільки за переїздом. Або в гаражі, де дорого, або з машин, власники яких програли бійку.'}},
+  zapchast:{n:'Карбюратор до «Пежо 308»',m:'tolik',pr:120,drop:'zdovbytsia',found:'За ареною стоїть розібрана «Пежо 308». Переможений власник махає рукою: «Бери вже той карбюратор, мені не жалко».',
+    rum:{loc:['posyolok','zdovbytsia'],t:'Запчастини до французів у нас тільки за переїздом. Або в гаражі, де дорого, або з машин, власники яких програли бійку.'}},
+  karbkia:{n:'Карбюратор до «Кіа Спортедж»',m:'tolik',pr:300,drop:'zdovbytsia',found:'За ареною стоїть розібрана «Кіа Спортедж». Переможений власник махає рукою: «Бери той карбюратор, вона однаково на інжекторі їздить».',
+    rum:{loc:['rivne','zdovbytsia'],t:'Толік за переїздом тримає запчастини навіть до корейців. Карбюратор до «Спортеджа», уяви собі. Хто таке шукає, той або дуже хитрий, або Джаст.'}},
+  karbcit:{n:'Карбюратор до «Сітроена С4»',m:'tolik',pr:350,drop:'zdovbytsia',found:'За ареною стоїть «Сітроен С4» без коліс. Переможений власник зітхає: «Бери карбюратор. Все одно вона вже нікуди не поїде».',
+    rum:{loc:['rivne','zdovbytsia'],t:'Кажуть, Джаст у Рівному плакав над карбюратором. Тепер шукає такий самий, тільки до «Сітроена». Толік за переїздом уже потирає руки.'}},
   bleshnia:{n:'Блешня «Мепс»',m:'sport',pr:50,drop:'bogdashiv',found:'У кишені переможеного рибалки — блешня «Мепс», ще в коробочці.',
     rum:{loc:['bogdashiv','center'],t:'Нормальну блешню продають у фірмовому магазині, де все з чеками. А ще в рибалок на Восьмьорці по кишенях. Тільки хто ж віддасть.'}},
   chebureky:{n:'Пакет чебуреків',m:'cheburek',pr:60,drop:'bazar',found:'Переможений вантажник з Базару віддає тобі пакет чебуреків: «На, тільки відчепись. Ще теплі».',
@@ -2721,7 +2727,7 @@ function tipBox(it){const cur=p&&p.equip&&p.equip[it.slot]&&ITEMS[p.equip[it.slo
 const QI_IC='<span class="ic qic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#c9b48a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span>';
 const OWN_IC='<span class="ownic" title="Вже є в тебе" aria-label="Вже є в тебе"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.5 14.5l2 2 3.5-4"/></svg></span>';
 const POTION_IC='<img class="ic ic4" src="assets/ic4/potion.jpg" alt="">';
-const qiIc=k=>QI4.includes(k)?`<img class="ic ic4" src="assets/ic4/${k}.jpg" alt="">`:QI_IC,QI4=['trava','ryba','zapchast','bleshnia','chebureky','fleshka'];
+const qiIc=k=>{const f=k==='karbkia'||k==='karbcit'?'zapchast':k;return QI4.includes(f)?`<img class="ic ic4" src="assets/ic4/${f}.jpg" alt="">`:QI_IC;},QI4=['trava','ryba','zapchast','bleshnia','chebureky','fleshka'];
 for(const k of ['rage','whet','agil','iron','cheburek','uzvar','yushka','semki','sigi','kompot','hotdog','nichnyi','kava'])if(CONS[k])CONS[k].i4=k;
 function actImg(n){return `<img src="${BANNER[n]}" alt="" class="${BANNER[n].endsWith('.png')?'pix':''}">`;}
 
