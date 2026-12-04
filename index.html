@@ -611,6 +611,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .ic.ic3{border-radius:12%;overflow:hidden}
+.clock{font:500 12px var(--f-mono);color:var(--muted);display:flex;align-items:center;gap:8px;margin-top:2px}.clock .btn{padding:2px 8px;font-size:11px;font-family:var(--f-body)}
+.tod-night .loc,.tod-night .mthumb{background-color:#2c3658!important;background-blend-mode:multiply}.tod-evening .loc,.tod-evening .mthumb{background-color:#c98a5e!important;background-blend-mode:multiply}
+.tod-morning .loc,.tod-morning .mthumb{background-color:#dfe3f0!important;background-blend-mode:multiply}
+.tod-night .scbg{background:#2c3658}.tod-evening .scbg{background:#c98a5e}.tod-morning .scbg{background:#dfe3f0}.tod-night .scbg img,.tod-evening .scbg img,.tod-morning .scbg img{mix-blend-mode:multiply}
+.tod-day .scbg img{filter:brightness(1.1) saturate(1.08)}.tod-day .loc::before{background:linear-gradient(0deg,rgba(10,8,6,.85) 8%,rgba(10,8,6,.08) 60%,rgba(10,8,6,.25))}
 </style>
 
 <div id="scr"><div class="wrap" id="app"></div></div>
@@ -699,7 +704,7 @@ const RUMOR={
   horvatHelm:{loc:['negry'],t:'Бійці Нічної ліги кажуть: хто високо залізе, тому перепаде щось у червоно-білу клітинку.'},
   ashRing:{loc:['center','posyolok','negry'],t:'Гайку з Бараків Бос не знімає ніколи. Ну, хіба шо з ним самим шось трапиться.'},
 };
-function rumorNow(loc,salt){if(p.lvl>=1){const q=Object.keys(QI).filter(k=>qiWanted(k)&&QI[k].rum.loc.includes(loc));if(q.length&&(salt+Math.floor(Date.now()/60000))%2===0)return QI[q[0]].rum.t;}const a=Object.entries(RUMOR).filter(([k,r])=>r.loc.includes(loc)&&!owned(SETI[k])&&p.lvl>=ITEMS[SETI[k]].lvl-3).map(([k,r])=>r.t).concat(XRUMOR.filter(r=>r.loc.includes(loc)&&r.c()).map(r=>r.t));
+function rumorNow(loc,salt){{const Z=sabSt(),S=SAB[Z.i];if(S&&S.tclue&&Z.i>0&&Z.heard!==S.id&&p.lvl>=S.lvl&&(salt+Math.floor(Date.now()/60000))%3!==2)return S.tclue;}if(p.lvl>=1){const q=Object.keys(QI).filter(k=>qiWanted(k)&&QI[k].rum.loc.includes(loc));if(q.length&&(salt+Math.floor(Date.now()/60000))%2===0)return QI[q[0]].rum.t;}const a=Object.entries(RUMOR).filter(([k,r])=>r.loc.includes(loc)&&!owned(SETI[k])&&p.lvl>=ITEMS[SETI[k]].lvl-3).map(([k,r])=>r.t).concat(XRUMOR.filter(r=>r.loc.includes(loc)&&r.c()).map(r=>r.t));
   if(!a.length)return null;return a[(Math.floor(Date.now()/120000)+salt)%a.length];}
 function setInfo(it){if(!it||!it.set)return '';const S=SETS[it.set],pcs=Object.values(ITEMS).filter(i=>i.set===it.set),n=setN(it.set);
   return `<div class="setinfo"><b class="rarS${sTier(it.set)}">${TIER_N[sTier(it.set)]} сет «${S.n}»${sGrade(it.set)?' +'+sGrade(it.set):''}</b> <span class="muted num">${n}/4</span><div>${pcs.map(i=>{const eq=Object.values(p.equip).includes(i.id),own=owned(i.id);
@@ -1310,7 +1315,7 @@ function derive(f){
   for(const k in f.equip){const id=f.equip[k];if(!id||!ITEMS[id])continue;const it=ITEMS[id],q=me?effQ(it):1,Q=v=>Math.round((v||0)*q);
     for(const b in it.bonus)s[b]+=Q(it.bonus[b]);if(it.dmg)dmg=q<1?[Math.max(1,Q(it.dmg[0])),Math.max(2,Q(it.dmg[1]))]:it.dmg;(SLOT_ZONES[k]||[]).forEach(z=>arm[z]+=Q(it.armor));
     critB+=Q(it.critB);dodgeB+=Q(it.dodgeB);vamp+=Q(it.vamp);thorns+=Q(it.thorns);}
-  if(me&&setN('rivne')>=2)for(const k in s)s[k]+=4;if(f===p){const tp=tiredPen();if(tp){s.str=Math.max(1,s.str-tp);s.agi=Math.max(1,s.agi-tp);}}const PA=me&&f.sab?f.sab.act:null,PG=me&&f.sab?f.sab.got.length:0;if(PA==='reb')s.int+=4;if(PA==='omb14')s.str+=4;if(PA==='dshv80')s.agi+=4;if(PA==='azov')s.str+=5;if(me&&setN('wolf')>=4)s.agi+=5;
+  if(me&&setN('rivne')>=2)for(const k in s)s[k]+=4;if(f===p){const tp=tiredPen();if(tp){s.str=Math.max(1,s.str-tp);s.agi=Math.max(1,s.agi-tp);}}const PA=me&&f.sab?f.sab.act:null,PG=me&&f.sab?f.sab.got.length:0;if(PA==='reb')s.int+=4;if(PA==='dpsu')s.end+=3;if(PA==='omb14')s.str+=4;if(PA==='dshv80')s.agi+=4;if(PA==='azov')s.str+=5;if(me&&setN('wolf')>=4)s.agi+=5;
   let maxHp=Math.round((40+s.end*8+(f.lvl-1)*6)*(f.hpMul||1));
   const wc=wclass(f);if(wc==='sword')critB+=4;
   let dmul=1,critM=2;
@@ -1318,7 +1323,7 @@ function derive(f){
     if(setN('adidas')>=2)dmul+=.15;if(setN('kach')>=2)maxHp=Math.round(maxHp*1.22);if(setN('disco')>=2){dodgeB+=9;critB+=5;}if(setN('hacker')>=2)critB+=9;if(setN('harley')>=2)vamp+=12;if(setN('horvat')>=2)critB+=8;
     if(setN('hacker')>=4)critM=2.6;
     if(f.equip.armor&&ITEMS[f.equip.armor]&&ITEMS[f.equip.armor].name==='Кожанка Равновєсія'&&f.equip.boots&&ITEMS[f.equip.boots]&&ITEMS[f.equip.boots].name==='Ковбойські сапогі'){dodgeB+=3;critB+=3;}
-    if(PA==='tro')for(let z=0;z<arm.length;z++)arm[z]+=2;if(PA==='inzh')dodgeB+=6;if(PA==='rozvid')critB+=6;if(PA==='ng5')thorns+=8;if(PA==='horyn')maxHp=Math.round(maxHp*1.1);if(PA==='kraken')dmul+=.06;if(PG>=3)maxHp=Math.round(maxHp*1.05);if(PG>=6)dmul+=.05;if(PG>=9)critB+=5;
+    if(PA==='tro')for(let z=0;z<arm.length;z++)arm[z]+=2;if(PA==='inzh')dodgeB+=6;if(PA==='sbs'){critB+=3;dodgeB+=3;}if(PA==='rozvid')critB+=6;if(PA==='ng5')thorns+=8;if(PA==='horyn')maxHp=Math.round(maxHp*1.1);if(PA==='kraken')dmul+=.06;if(PG>=3)maxHp=Math.round(maxHp*1.05);if(PG>=6)dmul+=.05;if(PG>=9)critB+=5;
     if(hasT('thick'))maxHp=Math.round(maxHp*1.2);if(hasT('wall'))for(let i=0;i<5;i++)arm[i]+=3;if(hasT('keen'))critB+=6;if(hasT('evasive'))dodgeB+=6;if(hasT('vamp'))vamp+=15;}
   return {s,maxHp,arm,lvl:f.lvl,critB,dodgeB,vamp,thorns,wc,critM,dmgMin:Math.round((dmg[0]+Math.floor(s.str*.85))*dmul),dmgMax:Math.round((dmg[1]+Math.floor(s.str*1.25))*dmul)};
 }
@@ -1458,9 +1463,11 @@ const PATCH={
  dshv80:{n:'80-та ОДШБр',sh:'80',c:['#6b1830','#f0e6d0'],sym:'wings',t:'+4 спритності',d:'Десантно-штурмові зі Львова.'},
  oshb3:{n:'3-тя ОШБр',sh:'III',c:['#141414','#e8c33a'],sym:'blade',t:'+30 люті на старті бою',d:'Штурмовики.'},
  azov:{n:'«Азов»',sh:'АЗОВ',c:['#17284f','#f0cf3a'],sym:'star',t:'+5 сили',d:'Знають, як тримати позицію до кінця.'},
+ sbs:{n:'Сили безпілотних систем',sh:'СБС',c:['#22262e','#e07a2e'],sym:'eye',t:'+3 до криту і +3 до ухилу',d:'Бачать згори, б’ють точно.'},
+ dpsu:{n:'Рівненський прикордонний загін',sh:'ДПСУ',c:['#25402c','#d9d2b0'],sym:'shield',t:'+3 витривалості',d:'Тримають кордон і того, хто лізе через нього.'},
  kraken:{n:'ГУР «Кракен»',sh:'КРАКЕН',c:['#0d0f14','#7fd3d8'],sym:'tent',t:'+6% шкоди',d:'Про них мало говорять. І правильно.'},
 };
-const PATCH_ORDER=['reb','tro','horyn','inzh','rozvid','ng5','omb14','dshv80','oshb3','azov','kraken'];
+const PATCH_ORDER=['reb','tro','horyn','inzh','rozvid','ng5','sbs','dpsu','omb14','dshv80','oshb3','azov','kraken'];
 const PATCH_HOW={dshv80:'Командира ДРГ узяти без жодної аптечки',azov:'Три бої з ДРГ поспіль без поразки',kraken:'Зібрати всі інші шеврони'};
 const SAB_LOOK=(spr)=>({spr,filter:/^drg|^itx|^majx|^gopx/.test(spr)?'none':'saturate(.45) hue-rotate(35deg) brightness(.82)',k:spr==='drg4'?1.05:1});
 const SAB=[
@@ -1468,36 +1475,56 @@ const SAB=[
   intro:'Біля Бараків третій день крутиться тип. Каже «сєводня», ходить у новеньких кросах і фоткає кожен потяг, шо йде на ЖД. Хлопці з РЕБ кажуть, шо такі «фотографи» потім наводять ракети. Поговори з ним. По-нашому.',
   foes:[{name:'Коригувальник «Турист»',arch:'Айтішнік',spr:'itx3',say:['Я просто турист! Фотографую архітектуру!']}],
   outro:'Телефон «Туриста» тепер у РЕБівців. Їхній старший мовчки чіпляє тобі на долоню шеврон: «Заглушили. Дякую, шо не пройшов мимо».'},
- {id:'z2',lvl:6,loc:'zdovbytsia',who:'Едік',title:'Пральки не літають',place:'Хати',patch:'tro',rw:{xp:400,gold:200},
+ {id:'z2',when:'ранок',hook:'«Турист» переписувався з «Пралькою». Номер «Пральки» хтось уже бачив: той, хто на Базарі знає всіх, хто краде.',tclue:'Едіка можна застати, тільки поки торговці ще розкладають товар. Потім він «на справах».',lvl:6,loc:'zdovbytsia',who:'Едік',title:'Пральки не літають',place:'Хати',patch:'tro',rw:{xp:400,gold:200},
   intro:'Слухай, у Здовбиці хтось виносить із хат пральки й унітази. Не мої хлопці, клянусь. Мої хоч розетки лишають. А цей ще й питає, «где здєсь Мєжигор’є». Тероборона його шукає, але ти швидший.',
   foes:[{name:'Мародер «Пралька»',arch:'Гопнік',spr:'gopx4',say:['Ета всьо тєпєрь наше!']}],
   outro:'Пральки повертаються до хазяйок. Хлопці з ТрО везуть Мародера куди треба, а тобі лишають шеврон 104-ї: «Будеш нашим позаштатним».'},
- {id:'z3',lvl:7,loc:'bogdashiv',who:'Сєрий',title:'Грибники',place:'Восьмьорка (озеро)',patch:'horyn',rw:{xp:600,gold:260,potions:2},
+ {id:'z3',when:'вечір',hook:'У «Пральки» в кишені записка: «Богдашів, грибники, рація». Про стежки під Богдашевом краще за всіх знає Сєрий. Він живе в Центрі.',tclue:'Сєрий цілий день десь бігає, а як загоряються ліхтарі, сідає на свою лавку.',lvl:7,loc:'bogdashiv',who:'Сєрий',title:'Грибники',place:'Восьмьорка (озеро)',patch:'horyn',rw:{xp:600,gold:260,potions:2},
   intro:'Під Богдашевом у лісосмузі двоє «грибників». Без кошиків, зате з рацією. Мій знайомий з «Горині» просив глянути, поки вони не дійшли до траси. Їх двоє, тож бережи здоров’я.',
   foes:[{name:'Диверсант «Лісник»',arch:'Качок',spr:'drg',say:['Тихо. Ми тут гриби збираєм.']},{name:'Диверсант «Грибник»',arch:'Гопнік',spr:'drg2',say:['Лісника не чіпай!']}],
   outro:'Рація диверсантів ще шипить, коли під’їжджає пікап «Горині». Боєць кидає тобі шеврон з річкою: «Наш берег — наші правила».'},
- {id:'z4',lvl:8,loc:'tsshk',who:'Булат',title:'Закладка',place:'Завод',patch:'inzh',rw:{xp:800,gold:320},
+ {id:'z4',when:'ранок',hook:'У «грибників» мапа заводу з хрестиком на цеху. Про завод знає той, хто там колись зміни тягав, а тепер вчить битись у Центрі.',tclue:'Булат приходить у качалку, коли на траві ще роса, і до обіду його вже нема.',lvl:8,loc:'tsshk',who:'Булат',title:'Закладка',place:'Завод',patch:'inzh',rw:{xp:800,gold:320},
   intro:'Біля ЦШК бачили типа з лопатою. Не з комбінату. Інженери кажуть, шо там може бути «закладка». Поки сапери їдуть, затримай його. Тільки без дурниць: він знає, де вона.',
   foes:[{name:'Сапер ДРГ «Кріт»',arch:'Качок',spr:'drg3',say:['Ще крок, і полетимо разом.']}],
   outro:'Інженери 47-ї знаходять закладку за дві хвилини після того, як «Кріт» розповідає, де вона. Командир розписується на касці мелом і дає тобі шеврон із баштою.'},
- {id:'z5',lvl:10,loc:'negry',who:'Зюзік',title:'Хто зливає',place:'ЖД Вокзал',patch:'rozvid',rw:{xp:1100,gold:420},
+ {id:'z5',when:'ніч',hook:'У закладці телефон, а в ньому номер «З.». Хто в Нєграх підписується однією літерою, знають усі.',tclue:'У Нєграх кажуть: удень Зюзіка не шукай. Він виходить, коли нормальні люди сплять.',lvl:10,loc:'negry',who:'Зюзік',title:'Хто зливає',place:'ЖД Вокзал',patch:'rozvid',rw:{xp:1100,gold:420},
   intro:'Я покопав чати. Хтось із місцевих скидає коригувальнику, коли йдуть ешелони. Ник «Сусід», пише з Нєгрів. Сам коригувальник сидить біля вокзалу. Спершу він, потім «Сусід». Розвідники вже чекають.',
   foes:[{name:'Коригувальник «Машиніст»',arch:'Айтішнік',spr:'itx5',say:['Ешелон о 3:40. Ой. Це не тобі.']},{name:'Ждун «Сусід»',arch:'Мажор',spr:'majx2',say:['Та я ж свій! Я просто… чекав.']}],
   outro:'Розвідники забирають обох. «Сусід» до останнього каже, шо «просто чекав». Командир 14-го дає тобі шеврон: «Очі в тебе є. Не закривай їх».'},
- {id:'z6',lvl:12,loc:'zdovbytsia',who:'Гуцал',title:'Переїзд',place:'Переїзд',patch:'ng5',rw:{xp:1500,gold:550,potions:2},
+ {id:'z6',when:'вечір',hook:'«Сусід» зізнався: наступні підуть на переїзд. У Нєграх є свій старий боєць, він той переїзд знає з дитинства.',tclue:'Гуцал щодня після роботи, коли сонце сідає, курить під мостом.',lvl:12,loc:'zdovbytsia',who:'Гуцал',title:'Переїзд',place:'Переїзд',patch:'ng5',rw:{xp:1500,gold:550,potions:2},
   intro:'Біля переїзду знову чужі. Цього разу хочуть рвонути колію, поки йде паливо. Нацгвардія охороняє вузол, але їм не завадить ще один кулак. Мій кулак старий. Твій — ні.',
   foes:[{name:'Диверсант «Стрілочник»',arch:'Качок',spr:'drg1',say:['Цей потяг нікуди не доїде.']},{name:'Підривник «Бікфорд»',arch:'Гопнік',spr:'drg5',say:['У мене таймер, а в тебе нема часу.']}],
   outro:'Шлагбаум піднімається, і цистерни повільно проходять переїзд. Гвардієць прибиває тобі шеврон просто на куртку: «Вузол стоїть. І ти стоїш».'},
- {id:'z7',lvl:20,loc:'rivne',who:'Зюзік',title:'Командир «Шаман»',place:'Гідропарк',patch:'omb14',rare:{patch:'dshv80',ok:F=>!F.stats.pots},boss:1,rw:{xp:3000,gold:1200},
+ {id:'z6b',when:'ніч',hook:'Цистерни пройшли, але з переїзду видно трубу біля Кірпічного, і на ній щось блимає. З гаражів у Посьолку ту трубу видно найкраще.',tclue:'Назарчік у гаражах наливає й розказує тільки тоді, коли вже за північ.',lvl:15,loc:'tsshk',who:'Назарчік',title:'Ретранслятор',place:'Кірпічне',patch:'sbs',rw:{xp:1900,gold:650},
+  intro:'На старій трубі біля Кірпічного хтось прикрутив антену. Хлопці з безпілотників кажуть, шо по ній шахеди звіряються, куди летіти. Монтажник ще там, крутить свої дроти, а внизу його охороняє здоровило. Зніми обох.',
+  foes:[{name:'Охоронник «Глухий»',arch:'Качок',spr:'drg2',say:['Шо? Не чую. Підійди ближче.']},{name:'Монтажник «Антена»',arch:'Айтішнік',spr:'itx5',say:['Ти хоч знаєш, скільки коштує цей ретранслятор?']}],
+  outro:'Антену знімають з труби й везуть на експертизу. Оператор із СБС тисне тобі руку: «Ти нам ціле небо над Здолбуновом почистив». І віддає свій шеврон.'},
+ {id:'z6c',when:'день',hook:'Монтажник купував сім-карти пачками. Той, хто на Базарі знає всіх, знає і продавця.',tclue:'Едік у розпал базарного дня завжди в рядах: рахує, хто скільки продав.',lvl:17,loc:'negry',who:'Едік',title:'Склад під мостом',place:'Під мостом',patch:'dpsu',rw:{xp:2400,gold:850,potions:2},
+  intro:'Під мостом у Нєграх хтось складає ящики. Не мої, клянусь мамою. Там рації, сім-карти й форма без шевронів, все це тягнуть через кордон. Прикордонники йдуть по сліду, але ти до мосту ближче.',
+  foes:[{name:'Кур’єр «Самокат»',arch:'Мажор',spr:'drg3',say:['Я просто доставку привіз, нічо не знаю!']},{name:'Контрабандист «Тюлень»',arch:'Мажор',spr:'majx2',say:['Давай домовимось. Скільки ти хочеш?']}],
+  outro:'Ящики опечатують, «Тюленя» везуть туди, звідки не виїжджають. Прикордонник віддає тобі шеврон загону: «На кордоні такі, як ти, теж знадобились би».'},
+ {id:'z7',when:'ніч',hook:'На всіх сім-картках один рівненський номер. Пробити його може тільки той, хто в Нєграх підписується однією літерою.',tclue:'У Нєграх одне вікно світиться, коли все місто темне. Зюзік знову не спить.',lvl:20,loc:'rivne',who:'Зюзік',title:'Командир «Шаман»',place:'Гідропарк',patch:'omb14',rare:{patch:'dshv80',ok:F=>!F.stats.pots},boss:1,rw:{xp:3000,gold:1200},
   intro:'Усі ниточки ведуть у Рівне. На Гідропарку сидить їхній командир, позивний «Шаман». Хлопці з 14-ї кажуть, шо він верткий. А десантура з 80-ї має свою ставку: якщо візьмеш його без жодної аптечки, з них подарунок.',
   foes:[{name:'Командир ДРГ «Шаман»',arch:'Качок',spr:'drg4',say:['Ти не знаєш, з ким зв’язався.']}],
   outro:'«Шаман» сидить у наручниках на лавці біля Горині й більше нічого не пророкує. Бійці 14-ї віддають тобі шеврон: «Від князя Романа. Заслужив».'},
- {id:'z8',lvl:22,loc:'rivne',who:'Сєрий',title:'Куратор',place:'Басів Кут',patch:'oshb3',boss:1,rw:{xp:5000,gold:2500,potions:3},
+ {id:'z8',when:'ранок',hook:'«Шаман» перед арештом встиг набрати одне ім’я. Впізнати його може старий, який у Центрі знає кожного.',tclue:'Сєрий тепер виходить на лавку рано-вранці. Кажуть, безсоння.',lvl:22,loc:'rivne',who:'Сєрий',title:'Куратор',place:'Басів Кут',patch:'oshb3',boss:1,rw:{xp:5000,gold:2500,potions:3},
   intro:'Останній. «Куратор». Той, хто роздавав їм гроші, телефони й адреси. Сидить біля Басового Кута і думає, шо його ніхто не знайде. Штурмовики вже поруч. Перший удар за тобою.',
   foes:[{name:'«Куратор»',arch:'Мажор',spr:'majx5',say:['Ви всьо равно нічєво нє докажетє.']}],
   outro:'«Куратор» нарешті замовкає. Штурмовик 3-ї знімає з рукава свій шеврон і віддає тобі: «Тут, у тилу, теж фронт. І ти його тримав». Здолбунів спить спокійно. Принаймні сьогодні.'},
 ];
-function sabSt(){return p.sab=p.sab||{i:0,f:0,st:0,got:[],act:null};}
+const PERIODS=[['ніч',23,6],['ранок',6,12],['день',12,18],['вечір',18,23]];
+const TOD_K={'ніч':'night','ранок':'morning','день':'day','вечір':'evening'};
+const TOD_F={night:' brightness(.5) saturate(.65) hue-rotate(15deg)',morning:' brightness(1.02) saturate(.95)',day:' brightness(1.12) saturate(1.08)',evening:' sepia(.35) brightness(.82) saturate(1.1)'};
+const gHour=()=>Math.floor(((p.tm??600)%1440)/60);
+const periodOf=h=>PERIODS.find(([n,a,b])=>a<b?h>=a&&h<b:h>=a||h<b)[0];
+const curPeriod=()=>periodOf(gHour());
+const todK=()=>TOD_K[curPeriod()];
+const ROUTE_POS={zdovbytsia:0,bogdashiv:5,bazar:15,center:20,negry:25,tsshk:35,posyolok:40,rivne:60};
+const tripMin=(a,b)=>Math.max(5,Math.abs((ROUTE_POS[a]??20)-(ROUTE_POS[b]??20)));
+function advT(m){p.tm=(p.tm??600)+m;}
+function clockTxt(){const t=(p.tm??600)%1440;return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}, ${curPeriod()}`;}
+function waitNext(){const h=gHour(),i=PERIODS.findIndex(x=>x[0]===curPeriod()),nx=PERIODS[(i+1)%4][1];let d=((nx-h+24)%24)*60-((p.tm??600)%60);if(d<=0)d+=1440;advT(d);}
+function sabSt(){const Z=p.sab=p.sab||{i:0,f:0,st:0,got:[],act:null,v:2};if(!Z.v){if(Z.i>=7){Z.i+=2;Z.old=1;}Z.v=2;}return Z;}
 function sabFoe(S,i){const D=S.foes[i],L=Math.max(S.lvl,p.lvl)+(S.boss?2:1);
   const e=makeEnemy(L,false,{name:D.name,arch:D.arch,say:D.say,look:SAB_LOOK(D.spr),hpMul:S.boss?1.35:1.1,pts:S.boss?Math.round(L*.8):Math.round(L*.3)});
   e.sab=S.id;e.place=S.place;return e;}
@@ -1507,8 +1534,8 @@ function sabAfter(F,res){const Z=sabSt(),S=SAB[Z.i];if(!S||S.id!==F.enemy.sab)re
   Z.st++;const out={pt:[]};const add=k=>{const g=givePatch(k);if(g)out.pt.push(g);};
   if(Z.st>=3)add('azov');
   if(Z.f<S.foes.length-1){Z.f++;out.next=S.foes[Z.f].name;}
-  else{Z.f=0;Z.i++;out.done=S.title;out.text=S.outro;add(S.patch);if(S.rare&&S.rare.ok(F))add(S.rare.patch);giveRw(S.rw);out.rw=rwText(S.rw);}
-  if(PATCH_ORDER.filter(k=>k!=='kraken').every(k=>Z.got.includes(k)))add('kraken');
+  else{Z.f=0;Z.i++;out.done=S.title;out.text=S.outro;if(SAB[Z.i]&&SAB[Z.i].hook)out.lead=SAB[Z.i].hook;add(S.patch);if(S.rare&&S.rare.ok(F))add(S.rare.patch);giveRw(S.rw);out.rw=rwText(S.rw);}
+  if(PATCH_ORDER.filter(k=>k!=='kraken'&&!(Z.old&&(k==='sbs'||k==='dpsu'))).every(k=>Z.got.includes(k)))add('kraken');
   return out;}
 const PSYM={
  zap:'<path d="M27 12 L18 30 L25 30 L21 44 L32 24 L25 24 L29 12 Z" fill="F"/>',
@@ -1541,7 +1568,7 @@ function sabPanel(){if(p.lvl<SAB[0].lvl)return '';const Z=sabSt(),S=SAB[Z.i];
   return h+'</div>';}
 function zsHtml(z){if(z.lost)return `<p class="muted" style="font-size:15px">Чужий пішов. Але далеко він не дінеться: спробуй ще раз.</p>`;
   let h='';if(z.next)h+=`<p class="pts" style="font-size:15px">Один є. Далі: ${esc(z.next)}.</p>`;
-  if(z.done)h+=`<p class="say" style="font-size:15px">${z.text}</p><p class="coin">${z.rw}</p>`;
+  if(z.done)h+=`<p class="say" style="font-size:15px">${z.text}</p>${z.lead?`<p class="muted" style="font-size:14px">${z.lead}</p>`:''}<p class="coin">${z.rw}</p>`;
   if(z.pt.length)h+=`<div class="pgot">${z.pt.map(k=>`<div><span class="psv">${patchSvg(k)}</span><small>Новий шеврон: <b>${esc(PATCH[k].n)}</b></small></div>`).join('')}</div>`;
   return h;}
 function initQ(){return{v2:1,main:0,prog:{},done:[],flags:{},won:{},msg:null,taken:[]};}
@@ -1640,7 +1667,7 @@ const NAME_EGG={'тоха':['Двійник','Сєрий примружуєть�
 function checkEggs(){if(!p||state.egg||state.scene||state.travel||!p.cls)return;const nm=p.name.toLowerCase();for(const k in NAME_EGG)if(nm.includes(k)){const E=NAME_EGG[k];if(egg('name',E[0],E[1],E[2]))return;}
   if(p.equip.armor&&ITEMS[p.equip.armor]&&ITEMS[p.equip.armor].name==='Кожанка Равновєсія'&&p.equip.boots&&ITEMS[p.equip.boots]&&ITEMS[p.equip.boots].name==='Ковбойські сапогі')
     egg('cowboy','Ковбой Равновєсія','Кожанка і сапогі разом. Десь грає губна гармошка, вітер котить перекотиполе через Базар. Поки вони обоє на тобі: +3% ухилу і +3% криту.');}
-function render(){applySetGrades(p&&p.sg);syncWorld();if(state.sel)setTimeout(placePop,0);
+function render(){applySetGrades(p&&p.sg);if(p)document.documentElement.className=document.documentElement.className.replace(/\btod-\w+/g,'').trim()+' tod-'+todK();syncWorld();if(state.sel)setTimeout(placePop,0);
   const a=$('app');
   if(state.screen==='create')a.innerHTML=viewCreate();
   else if(state.screen==='fight'){a.innerHTML=viewHeader(true)+viewFight()+chestOverlay();Stage.attach($('stageHost'));}
@@ -1672,7 +1699,7 @@ function viewCreate(){
 function viewHeader(inFight){
   const d=derive(p);const need=xpNeed(p.lvl);
   return `<div class="hdr ${inFight?'infight':''}">
-    <div class="who"><span class="lbl">Рівень ${p.lvl}${p.cls?' · '+clsTag(p.cls,p.cls,1):''} · Здолбунів, ${dist().n}</span><b>${esc(p.name)}</b></div>
+    <div class="who"><span class="lbl">Рівень ${p.lvl}${p.cls?' · '+clsTag(p.cls,p.cls,1):''} · Здолбунів, ${dist().n}</span><b>${esc(p.name)}</b><span class="clock">${clockTxt()}${inFight?'':' <button class="btn sm" data-act="wait">Перечекати</button>'}</span></div>
     <div class="bars">
       <div class="row"><span class="lbl" style="width:38px">HP</span><div class="bar hp"><i id="hpFill" style="width:${p.hp/d.maxHp*100}%"></i></div><span class="num" id="hpText">${Math.floor(p.hp)} / ${d.maxHp}</span></div>
       <div class="row"><span class="lbl" style="width:38px">Досв.</span><div class="bar xp"><i style="width:${p.xp/need*100}%"></i></div><span class="num">${p.xp} / ${need}</span></div>
@@ -1700,7 +1727,7 @@ const npcTalk=w=>{const k=Object.keys(NPC_TALK).find(x=>w.includes(x));return k?
 function merchFace(M,cls,size){if(M.rpt!=null)return rptImg(M.rpt,cls);const q=ptKey(M.who);return q?ptImg(q,cls):sprBox(M.look,size);}
 function npcFace(w,big){const q=ptKey(w);if(q)return ptImg(q,big?'qpt npbig':'qpt');const k=Object.keys(NPC_LOOK).find(x=>w.includes(x));return sprBox(k?NPC_LOOK[k]:{spr:'gop',filter:'none'},big?96:72);}
 const SAB_HOME={'Назарчік':'posyolok','Едік':'bazar','Сєрий':'center','Булат':'center','Зюзік':'negry','Гуцал':'negry'};
-function sabOffer(w,here){const Z=sabSt(),S=SAB[Z.i];return S&&S.who===w&&SAB_HOME[w]===here&&p.lvl>=S.lvl?S:null;}
+function sabOffer(w,here){const Z=sabSt(),S=SAB[Z.i];return S&&S.who===w&&SAB_HOME[w]===here&&p.lvl>=S.lvl&&(!S.when||S.when===curPeriod())?S:null;}
 function npcState(w,here){{const S=sabOffer(w,here);if(S&&sabSt().heard!==S.id)return 'new';}const qs=SIDE.filter(s=>s.who===w&&s.loc===here);
   if(qs.some(s=>p.q.taken.includes(s.id)&&!p.q.done.includes(s.id)&&p.lvl>=s.lvl&&qDone(s)))return 'ready';
   if(qs.some(s=>!p.q.taken.includes(s.id)&&!p.q.done.includes(s.id)&&p.lvl>=s.lvl))return 'new';
@@ -1755,9 +1782,10 @@ function viewStory(){
   else h+=`<div class="panel" style="margin-top:16px"><div class="row" style="margin-bottom:8px"><h2 class="grow">Хто тут є: ${DIST[here].n}</h2><span class="muted">виконано ${p.q.done.length} з ${SIDE.length}</span></div>
     ${folk.length?`<div class="npcs">${folk.map(w=>{const st=npcState(w,here),[role]=npcTalk(w);return `<button class="npc ${st?'':'dim'}" data-act="npc" data-k="${esc(w)}">${npcFace(w)}<b>${esc(w)}</b><small>${role}</small>${st==='new'?'<i class="mk">!</i>':st==='ready'?'<i class="mk ok">✓</i>':st==='wip'?'<i class="mk wip">…</i>':''}</button>`;}).join('')}</div>`:'<p class="muted">Тут ніхто не шукає помічника.</p>'}
     ${elsewhere.length?`<p class="help" style="margin:10px 0 0">Ще роботу пропонують: ${elsewhere.map(([d,n])=>`${DIST[d].n} (${n})`).join(', ')}.</p>`:''}</div>`;
-  const Zs=sabSt(),SS=SAB[Zs.i],sabOn=SS&&Zs.heard===SS.id&&p.lvl>=SS.lvl;
-  if(mine.length||sabOn)h+=`<div class="panel" style="margin-top:16px"><h2 style="margin-bottom:4px">Мої завдання</h2>
+  const Zs=sabSt(),SS=SAB[Zs.i],sabOn=SS&&Zs.heard===SS.id&&p.lvl>=SS.lvl,sabLead=SS&&!sabOn&&SS.hook&&p.lvl>=SS.lvl&&Zs.i>0;
+  if(mine.length||sabOn||sabLead)h+=`<div class="panel" style="margin-top:16px"><h2 style="margin-bottom:4px">Мої завдання</h2>
     ${sabOn?`<div class="item qrow"><div class="irow">${look(SS.who)}<div style="min-width:0"><div class="item-name">${SS.title} <span class="muted">· ${SS.who}</span></div><div class="item-meta">${DIST[SS.loc].n}, ${SS.place}${SS.foes.length>1?` · бій ${Zs.f+1} з ${SS.foes.length}`:''}</div></div></div>${p.loc===SS.loc?`<button class="btn sm main" data-act="zfight">До бою</button>`:'<span></span>'}</div>`:''}
+    ${sabLead?`<div class="item qrow"><div class="irow">${look(SS.who)}<div style="min-width:0"><div class="item-name">Зачіпка <span class="muted">· чужі в місті</span></div><div class="item-meta">${SS.hook}</div></div></div><span></span></div>`:''}
     ${mine.map(s=>{const on=p.lvl>=s.lvl,pr=on?qProg(s):0,n=qNeed(s),dn=on&&qDone(s),ok=dn&&s.loc===here;
       return `<div class="item qrow"><div class="irow">${look(s.who)}<div style="min-width:0"><div class="item-name">${s.title} <span class="muted">· ${s.who}, ${DIST[s.loc].n}</span></div>
         <div class="item-meta">${goalText(s.goal)} · <span class="num">${pr}/${n}</span> · ${rwText(s.rw)}</div>
@@ -1959,9 +1987,9 @@ function startTravel(to){const D=DIST[to];if(!D||p.lvl<D.lvl||to===p.loc||state.
     save();render();},REDUCED?300:1700);}
 function autoCharm(){if(!hasT('auto'))return null;const L=LOC_FX[p.loc];if(!L)return null;const cur=p.equip.charm&&ITEMS[p.equip.charm];if(cur&&cur.ward===L.w)return null;
   const i=p.bag.findIndex(id=>ITEMS[id]&&ITEMS[id].slot==='charm'&&ITEMS[id].ward===L.w);if(i<0)return null;const id=p.bag[i];p.bag.splice(i,1);if(p.equip.charm)p.bag.push(p.equip.charm);p.equip.charm=id;return ITEMS[id].name;}
-function arrive(){const T=state.travel;if(!T)return;p.loc=T.to;state.travel=null;state.mapSel=null;state.boss=null;rollOpps();state.tev=null;const ac=autoCharm();toast(`${DIST[p.loc].n}: ${pick(DIST[p.loc].places)}${ac?` · вдягнуто: ${ac}`:''}`);markVisit();save();render();}
+function arrive(){const T=state.travel;if(!T)return;advT(tripMin(p.loc,T.to));p.loc=T.to;state.travel=null;state.mapSel=null;state.boss=null;rollOpps();state.tev=null;const ac=autoCharm();toast(`${DIST[p.loc].n}: ${pick(DIST[p.loc].places)}${ac?` · вдягнуто: ${ac}`:''}`);markVisit();save();render();}
 function travelAct(i){const T=state.travel,ev=T&&T.ev;if(!ev||ev.res)return;
-  if(ev.k==='ambush'){if(i===0){p.loc=T.to;autoCharm();state.travel=null;rollOpps();markVisit();startFight(ev.e);if(state.screen!=='fight'){toast('Ти надто поранений, тож доводиться тікати');render();}return;}
+  if(ev.k==='ambush'){if(i===0){advT(tripMin(p.loc,T.to));p.loc=T.to;autoCharm();state.travel=null;rollOpps();markVisit();startFight(ev.e);if(state.screen!=='fight'){toast('Ти надто поранений, тож доводиться тікати');render();}return;}
     if(i===1&&p.gold>=10*p.lvl){p.gold-=10*p.lvl;ev.res=`Ти віддаєш ${10*p.lvl} грн і йдеш далі.`;}
     else{const ok=Math.random()<clamp(.4+derive(p).s.agi*.015,.4,.85);if(ok)ev.res='Ти зриваєшся з місця й губишся в дворах.';else{const d=Math.round(maxHp()*.15);p.hp=Math.max(1,p.hp-d);ev.res=`Не встигаєш: удар у спину, −${d} здоров’я. Але ти вириваєшся.`;}}}
   else if(ev.k==='peddler'){if(i===0&&p.gold>=ev.pr){p.gold-=ev.pr;p.bag.push(ev.id);ev.res='Річ уже в торбі.';}else{arrive();return;}}
@@ -2398,7 +2426,7 @@ function finish(res){
   const zs=e.sab?sabAfter(F,res):null;
   if(hasT('scholar'))xp=Math.round(xp*1.15);if(hasT('gold'))gold=Math.round(gold*1.25);if(hasT('local')&&p.loc!=='center'&&!e.inst)gold=Math.round(gold*1.2);
   let stolen=0;if(res==='win'&&F.lfx&&F.lfx.steal&&gold>0){stolen=Math.max(1,Math.round(gold*F.lfx.steal));gold-=stolen;}
-  addTired(7);p.hp=Math.max(0,p.hp);p.gold+=gold;
+  addTired(7);advT(30);p.hp=Math.max(0,p.hp);p.gold+=gold;
   const qs=questEvents(F,res);
   const ups=gainXp(xp);
   F.over={res,xp,gold,stolen,ups,qs,loot,setDrop,forged,matDrop,lg,ins,qiF,del,zs,trialLost:res!=='win'&&!!e.trial};
@@ -2489,7 +2517,7 @@ const Stage={cv:null,c:null,t:0,last:0,q:[],parts:[],texts:[],stains:[],embers:[
   init(){this.cv=document.createElement('canvas');this.cv.className='stage';this.cv.setAttribute('aria-label','Арена: анімація бою');this.c=this.cv.getContext('2d');},
   reset(e){this.q=[];this.parts=[];this.texts=[];this.stains=[];this.embers=[];this.shake=0;this.zoom=1;this.zA=0;this.zT=0;this.slow=0;this.dim=0;this.wflash=0;this.excite=0;
     this.pose={p:mkPose(),e:mkPose()};this.L={p:look(p,'p'),e:look(e,'e')};this.onDone=null;
-    const q=e.story&&MAIN.find(x=>x.id===e.story);const pb=!q&&(PLACE_BG[p.loc+':'+e.place]||PLACE_BG[e.place]);this.bg=q?BGS[q.act]:bgPath(pb||dist().bg);this.bgk=q?String(BGS[q.act]).split('/').pop().replace(/\..*$/,''):(pb||dist().bg);this.bgf=q?(ACT_F[q.act]||'none'):pb?'none':dist().flt;img(this.bg);
+    const q=e.story&&MAIN.find(x=>x.id===e.story);const pb=!q&&(PLACE_BG[p.loc+':'+e.place]||PLACE_BG[e.place]);this.bg=q?BGS[q.act]:bgPath(pb||dist().bg);this.bgk=q?String(BGS[q.act]).split('/').pop().replace(/\..*$/,''):(pb||dist().bg);this.bgf=((q?(ACT_F[q.act]||''):pb?'':(dist().flt==='none'?'':dist().flt))+TOD_F[todK()]).trim();img(this.bg);
     this.crowd=[];
     for(const s of ['p','e']){ANIMS.forEach(a=>sheet(this.L[s].spr,a));[...(this.L[s].ov||[]),...(this.L[s].ovb||[])].forEach(o=>img(`assets/lpc/ov_${o}.png`));}},
   busy(){return this.q.length>0},
@@ -2804,6 +2832,7 @@ document.addEventListener('click',ev=>{
     case'ppt':p.pt=+k;save();render();break;
     case'pcls':if(PERK_P[k]&&!p.cls){p.cls=k;save();toast(`Тепер ти ${k}: «${PERK_P[k].n}»`);render();}break;
     case'choose':choose(+i);break;
+    case'wait':waitNext();state.tev=null;save();render();toast(`Перечекав: ${clockTxt()}`);break;
     case'msgok':p.q.msg=null;save();render();break;
     case'sabok':{const Z=sabSt(),S=SAB[Z.i];if(S&&p.lvl>=S.lvl){Z.heard=S.id;save();toast('Домовились');}render();break;}
     case'zfight':{const Z=sabSt(),S=SAB[Z.i];if(S&&p.lvl>=S.lvl&&p.loc===S.loc&&Z.heard===S.id)startFight(sabFoe(S,Z.f));break;}
