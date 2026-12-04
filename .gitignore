@@ -1,3 +1,14 @@
 .claude/
 *.tmp
 Thumbs.db
+# робочі файли (промпти, референси, превʼю) — тільки локально
+*.md
+!README.md
+icons_order.json
+icon_style_ref.png
+fix_icons.png
+style_reference.png
+portrait_style.png
+*_portrait.png
+*_preview.gif
+puppet.html
