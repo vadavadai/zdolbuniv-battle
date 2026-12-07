@@ -58,8 +58,8 @@ function viewHeader(inFight){
 }
 function flagsPanel(){const f=p.q.flags,a=Object.keys(FLAG_TXT).filter(k=>f[k]&&FLAG_TXT[k][f[k]]).map(k=>FLAG_TXT[k][f[k]]);if(!a.length)return '';
   return `<details class="panel flags" style="margin-top:12px;max-width:720px"><summary class="lbl">Твої рішення (${a.length})</summary><ul>${a.map(t=>`<li>${t}</li>`).join('')}</ul></details>`;}
-const NPC_TALK={'Сєрий':['бармен «Бандерштабу»','О, заходь. Пиво потім, спочатку справа.'],'Булат':['тренер з Центру','Стійку тримай. Руки вище. Шо, поговорить прийшов?'],
- 'Едік':['букмекер з Базару','Тсс. Маю для тебе одну ставочку.'],'Назарчік':['бармен «Мальви»','Посьолок слабких не любить. А ти ніби нічо.'],
+const NPC_TALK={'Старий боксер':['колись ходив у зал Булата','Булата нема, а бити ще є кого. Шо треба?'],'Сєрий':['бармен «Бандерштабу»','О, заходь. Пиво потім, спочатку справа.'],'Булат':['тренер з Центру','Стійку тримай. Руки вище. Шо, поговорить прийшов?'],
+ 'Едік':['букмекер з Базару','Тсс. Маю для тебе одну ставочку.'],get 'Жора'(){return ['Едіків брат, тримає його ларьок',zhoraBeat()?'Тільки не по морді, я ще з минулого разу не відійшов. Шо треба?':'Ти здав мого брата. Ще поговоримо, і не тут.'];},'Назарчік':['бармен «Мальви»','Посьолок слабких не любить. А ти ніби нічо.'],
  'Гуцал':['наливайка на вокзалі','В Нєграх просто так не балакають. Шо треба?'],'Люда':['сусідка з п’ятого під’їзду','Ой, синочку, добре, шо ти тут. Поможеш?'],
  'Піндра':['свій чоловік на Базарі','Ти мене не бачив. Але раз уже бачиш — є діло.'],'Тамара':['чебуречна на Базарі','Чебурек хочеш? Тоді поможи спочатку.'],
  'Вадя':['гаражі на Посьолку','Здоров. Руки в мазуті, тож не обіймаємось.'],'Алла':['продає сємки на Базарчіку','Ой, який хлопчик гарний. Сємок насипати?'],
@@ -71,8 +71,8 @@ const NPC_TALK={'Сєрий':['бармен «Бандерштабу»','О, з�
  'Богуш':['майстер з Рівнегазу','Газ я перекрив, а діло лишилось. Підходь, хлопче.']};
 const npcTalk=w=>{const k=Object.keys(NPC_TALK).find(x=>w.includes(x));return k?NPC_TALK[k]:['місцевий','Шо, по ділу?'];};
 function merchFace(M,cls,size){if(M.rpt!=null)return rptImg(M.rpt,cls);const q=ptKey(M.who);return q?ptImg(q,cls):sprBox(M.look,size);}
-function npcFace(w,big){const q=ptKey(w);if(q)return ptImg(q,big?'qpt npbig':'qpt');const k=Object.keys(NPC_LOOK).find(x=>w.includes(x));return sprBox(k?NPC_LOOK[k]:{spr:'gop',filter:'none'},big?96:72);}
-const SAB_HOME={'Назарчік':'posyolok','Едік':'bazar','Сєрий':'center','Булат':'center','Зюзік':'negry','Гуцал':'negry'};
+function npcFace(w,big){if(/Старий боксер/.test(w))return rptImg(EV_PT.veteran,big?'qpt npbig':'qpt');const q=ptKey(w);if(q)return ptImg(q,big?'qpt npbig':'qpt');const k=Object.keys(NPC_LOOK).find(x=>w.includes(x));return sprBox(k?NPC_LOOK[k]:{spr:'gop',filter:'none'},big?96:72);}
+const SAB_HOME={'Назарчік':'posyolok','Едік':'bazar','Жора':'bazar','Старий боксер':'center','Сєрий':'center','Булат':'center','Зюзік':'negry','Гуцал':'negry'};
 function sabOffer(w,here){const Z=sabSt(),S=SAB[Z.i];return S&&S.who===w&&SAB_HOME[w]===here&&p.lvl>=S.lvl&&(!S.when||S.when===curPeriod())?S:null;}
 function npcState(w,here){{const S=sabOffer(w,here);if(S&&sabSt().heard!==S.id)return 'new';}const qs=SIDE.filter(s=>s.who===w&&s.loc===here);
   if(qs.some(s=>p.q.taken.includes(s.id)&&!p.q.done.includes(s.id)&&p.lvl>=s.lvl&&qDone(s)))return 'ready';
@@ -370,10 +370,10 @@ const MERCH={
   apteka:{n:'Аптека на Центрі',who:'фармацевтка Люда',sub:'аптечки й енергетики',t:'Без рецепта? Ну, тобі можна. Тільки не кажи нікому.',look:{spr:'majf3',filter:'none'},pot:1,cons:['rage','whet','agil','iron']},
   stefa:{n:'Секонд Піндри',who:'Піндра',sub:'одяг дешево',t:'Куртки, каски, берці. Все з Європи, майже нове! А кожанку он ту без правильних чобіт не носи, бо не та рівновага.',look:{spr:'n_pindra',filter:'none'},slots:ARM,lo:1,hi:9,pm:.85},
   cheburek:{n:'Чебуречна Тамари',who:'тьотя Тамара',sub:'їжа й аптечки',t:'Чебурек з’їв, і можна знов битися. Аптечки теж є, під прилавком.',look:{spr:'majf1',filter:'none'},pot:1,cons:['cheburek']},
-  barakholka:{n:'Барахолка Едіка',who:'Едік',sub:'вживане й рідкісне',t:'Все б/у, але живе. Звідки — не питай.',look:{spr:'n_edik',filter:'none'},junk:1},
+  barakholka:{get n(){return edikOut()?'Барахолка Жори':'Барахолка Едіка';},get who(){return edikOut()?'Жора Базарний':'Едік';},sub:'вживане й рідкісне',get t(){return edikOut()&&!zhoraBeat()?'Чого витріщився? Брат через тебе сидить. Купуй і йди, поки я добрий. Все б/у, але живе.':edikOut()?'Знов ти? Фінгал ще світить, а ти вже по товар. Ну, купуй. Брат сидить, а ларьок сам себе не втримає. Все б/у, але живе.':'Все б/у, але живе. Звідки — не питай.';},get look(){return edikOut()?{spr:'b_zhora',filter:'none'}:{spr:'n_edik',filter:'none'};},junk:1},
   vadia:{n:'Гараж Ваді',who:'Вадя',sub:'зброя дешево',t:'Бити, ланцюги, ножі. Для спорту, звісно. Своїм знижка.',look:{spr:'n_vadia',filter:'none'},slots:['weapon'],lo:1,hi:8,pm:.9},
   nina:{n:'Тьотя Алла на Базарчіку',who:'тьотя Алла',sub:'сємки й сигарети',t:'Сємки жарені, сігарєти поштучно. Шо, малий, на бій зібрався? Бери пачку, нерви ж треба чимось лікувати.',look:{spr:'gopf',filter:'none'},pot:.85,cons:['semki','sigi']},
-  stepan:{n:'Ятка діда Степана',who:'дід Степан, рибак',sub:'зброя, взуття, юшка',t:'Сокири, чоботи, ремні. Все, шо треба мужику в лісі й на ставку.',look:{spr:'n_pezdyur',filter:'hue-rotate(80deg)'},slots:['weapon','boots','belt'],lo:3,hi:12,pm:1,pot:1.2,cons:['yushka']},
+  stepan:{n:'Ларьок діда Степана',who:'дід Степан, рибак',sub:'зброя, взуття, юшка',t:'Сокири, чоботи, ремні. Все, шо треба мужику в лісі й на ставку.',look:{spr:'n_pezdyur',filter:'hue-rotate(80deg)'},slots:['weapon','boots','belt'],lo:3,hi:12,pm:1,pot:1.2,cons:['yushka']},
   sklad:{n:'Склад ЦШК',who:'комірник Петрович',sub:'важкий захист і зброя',t:'Списане, але міцне. Як і я. Броня тут дешевша, ніж деінде.',look:{spr:'kachok3',filter:'none'},slots:['weapon',...ARM],lo:7,hi:16,pm:.9,pot:1,cons:['kompot']},
   tolik:{n:'Гараж на переїзді',who:'Толік-метал',sub:'зброя й ремені',t:'З кожної машини щось можна зняти. І цим щось можна вдарити.',look:{spr:'gop3',filter:'none'},slots:['weapon','belt'],lo:3,hi:14,pm:1.05},
   sveta:{n:'Заправка на трасі',who:'операторка Свєта',sub:'аксесуари, хот-доги',t:'Ароматизатори, брелоки, хот-доги. Кава автоматна, але б’є в голову.',look:{spr:'majf',filter:'none'},slots:['ring'],lo:1,hi:16,pm:1,pot:1.1,cons:['kava','hotdog','rage','agil']},

@@ -38,7 +38,7 @@ function instPanel(){const S=p.inst;
     <p class="say" style="font-size:15px;margin:6px 0">${I.d}</p><div class="foes">${I.foes.map((x,i)=>`<span class="foe">${i===2?'👑 ':''}${esc(x.n)}</span>`).join('')}</div>
     
     ${lock?`<p class="lockmsg">${lock}</p>`:`<button class="btn main" data-act="inst" data-k="${k}" ${p.gold<c?'disabled':''}>Зайти (<span class="coin">${c}</span> грн)</button>`}</div>`;}).join('');}
-const merchOf=d=>DIST[d=DIST[d]?d:'center'].merch.concat(d==='tsshk'&&p&&(p.mat>0||p.metK)?['kuzia']:[]);
+const merchOf=d=>DIST[d=DIST[d]?d:'center'].merch.filter(m=>!(m==='just'&&rivneCold())).concat(d==='tsshk'&&p&&(p.mat>0||p.metK)?['kuzia']:[]);
 function forgeView(){p.metK=1;const sets=Object.keys(SETS).filter(k=>Object.keys(SBASE).some(id=>ITEMS[id].set===k&&owned(id)));
   return `<p class="help" style="margin:0 0 8px">«Повний комплект на собі, заготовки на стіл, гроші в руку. А потім вийдеш зі мною на кулачки. Програєш — гроші за науку мої».</p>
   <div class="muted" style="margin-bottom:8px">Сталевих заготовок: <b class="num">${p.mat||0}</b> <span style="font-size:12px">· «Заготовки з клеймом РеМеЗе в чемпіонів по кишенях валяються. Буває, і в звичайних бійців на важких районах»</span></div>
@@ -97,7 +97,8 @@ function viewShop(){const D={...dist(),merch:merchOf(p.loc)};if(!D.merch.include
   return nav+(side?`<div class="cols">${main}<div style="display:flex;flex-direction:column;gap:16px">${side}</div></div>`:`<div style="max-width:760px">${main}</div>`);
 }
 
-const sleepCost=()=>Math.round((20+p.lvl*8+p.lvl*p.lvl)*(hasT('night')?.5:1));
+const sleepFree=()=>{const d=new Date().toDateString();return !p.fs||p.fs.d!==d||p.fs.n<2;};
+const sleepCost=()=>sleepFree()?0:Math.round((20+p.lvl*8+p.lvl*p.lvl)*(hasT('night')?.5:1));
 const healCost=miss=>Math.ceil(Math.max(0,miss)*(.35+p.lvl*.025));
 function viewTavern(){
   const m=maxHp(),miss=Math.ceil(m-p.hp),cost=healCost(miss),bet=Math.min(state.bet||25,Math.max(p.gold,0));
@@ -105,7 +106,7 @@ function viewTavern(){
   const betRow=`<div class="row" style="gap:6px"><span class="lbl">Ставка</span>${[10,25,50,100,250].map(v=>`<button class="btn sm ${(state.bet||25)===v?'on':''}" data-act="bet" data-k="${v}" ${p.gold<v?'disabled':''}>${v}</button>`).join('')}</div>`;
   const ev=state.tev;
   return `${ev?`<div class="panel pop event">${EV_PT[ev.k]!=null?rptImg(EV_PT[ev.k],'qpt'+(ev.k==='thief'?' shade':'')):sprBox(ev.look,72)}<div class="grow" style="display:flex;flex-direction:column;gap:10px"><div class="lbl">Подія в барі</div><p class="say">${ev.text}</p>
-      ${ev.res?`<p>${ev.res}</p><div class="row"><button class="btn" data-act="evok">Гаразд</button></div>`:`<div class="row">${ev.opts.map((o,i)=>`<button class="btn ${i?'':'main'}" data-act="ev" data-i="${i}" ${o.dis?'disabled':''}>${o.label}</button>`).join('')}</div>`}</div></div>`:''}
+      ${ev.res?`<p>${ev.res}</p><div class="row"><button class="btn" data-act="evok">Гаразд</button></div>`:`<div class="row">${ev.opts.map((o,i)=>`<button class="btn ${i?'':'main'}" data-act="ev" data-i="${i}" ${o.cost&&p.gold<o.cost?'disabled':''}>${o.label}</button>`).join('')}</div>`}</div></div>`:''}
   <div class="cols" style="margin-top:${ev?16:0}px">
   <div style="display:flex;flex-direction:column;gap:16px">
    <div class="panel" style="display:flex;flex-direction:column;gap:12px">
@@ -113,7 +114,7 @@ function viewTavern(){
     <p class="muted">Синці загояться самі приблизно за півтори хвилини. Або медсестра Люба підлатає одразу, за гроші.</p>
     <button class="btn main" data-act="heal" ${miss<=0||p.gold<cost?'disabled':''}>${miss<=0?'Ти цілий':`Вилікуватись за ${cost} грн`}</button>
     <p class="muted" style="margin:0">${p.tired>=1?`Ти ${TIRED_W[tiredPen()]}. ${esc(dist().host)} може постелити в підсобці: виспишся, і синці заодно загояться.`:'Спати поки не хочеться.'}</p>
-    <button class="btn" data-act="sleep" ${p.tired<1||p.gold<sleepCost()?'disabled':''}>Переночувати за ${sleepCost()} грн</button>
+    <button class="btn" data-act="sleep" ${p.tired<1||p.gold<sleepCost()?'disabled':''}>${sleepCost()?`Переночувати за ${sleepCost()} грн`:'Переночувати безкоштовно'}</button>
    </div>
    <div class="panel" style="display:flex;flex-direction:column;gap:12px">
     <h2>Кості з господарем</h2>
@@ -155,10 +156,10 @@ function maybeEvent(){if(state.tev||Date.now()-(p.evT||0)<90000||Math.random()>.
   const lk=pick(Object.values(NPC_LOOK));
   if(k==='brawl')state.tev={k,look:{spr:'gop1',filter:'saturate(.7)'},text:`П’яний ${nmz} із сусіднього столика штовхає тебе плечем: «Шо ти на мене дивишся?»`,opts:[{label:'Битися'},{label:'Піти геть'}]};
   else if(k==='merchant'){const sp=[SETI.wolfBoots,SETI.guardBelt].filter(x=>p.lvl>=ITEMS[x].lvl-1&&!owned(x));const id=sp.length&&Math.random()<.5?pick(sp):makeLoot(p.lvl,1),it=ITEMS[id],price=Math.round(it.price*1.3);
-    state.tev={k,id,price,look:{spr:'major',filter:'grayscale(.6) sepia(.5)'},text:`Тип у шкірянці відкриває багажник «дев’ятки»: «${esc(it.name)}. ${bonusText(it)}. Лише для тебе — ${price} грн».`,opts:[{label:`Купити за ${price}`,dis:p.gold<price},{label:'Ні, дякую'}]};}
+    state.tev={k,id,price,look:{spr:'major',filter:'grayscale(.6) sepia(.5)'},text:`Тип у шкірянці відкриває багажник «дев’ятки»: «${esc(it.name)}. ${bonusText(it)}. Лише для тебе — ${price} грн».`,opts:[{label:`Купити за ${price}`,cost:price},{label:'Ні, дякую'}]};}
   else if(k==='healer')state.tev={k,look:{spr:'neformal2',filter:'none'},text:'Медсестра Люба підсідає до тебе: «Бачила твій останній бій. Тримай аптечку, знадобиться».',opts:[{label:'Подякувати'}]};
   else if(k==='thief')state.tev={k,look:{spr:'neformal',filter:'brightness(.5)'},text:'Чиясь рука тихо тягнеться до твого гаманця.',opts:[{label:'Схопити злодія'},{label:'Вдати, що не помітив'}]};
-  else{const c=30*p.lvl;state.tev={k,c,look:lk,text:`Старий боксер із залу Булата пропонує показати кілька прийомів. Каже, що бере ${c} грн і не торгується.`,opts:[{label:`Заплатити ${c}`,dis:p.gold<c},{label:'Відмовитись'}]};}}
+  else{const c=30*p.lvl;state.tev={k,c,look:lk,text:`${bulatOut()?'Старий боксер, який колись ходив до Булата,':'Старий боксер із залу Булата'} пропонує показати кілька прийомів. Каже, що бере ${c} грн і не торгується.`,opts:[{label:`Заплатити ${c}`,cost:c},{label:'Відмовитись'}]};}}
 function evAct(i){const ev=state.tev;if(!ev||ev.res)return;p.evT=Date.now();
   if(ev.k==='brawl'){if(i===0){const e=makeEnemy(p.lvl+1);e.name='П’яний '+e.name.split(' ')[0];e.drunk=true;state.tev=null;startFight(e);return;}state.tev=null;}
   else if(ev.k==='merchant'){if(i===0&&p.gold>=ev.price){p.gold-=ev.price;p.bag.push(ev.id);ev.res=`Ти забираєш ${iname(ITEMS[ev.id])}. Річ уже в торбі.`;}else state.tev=null;}

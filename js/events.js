@@ -63,7 +63,7 @@ document.addEventListener('click',ev=>{
     case'league':{if(!leagueOn()||p.loc!=='negry')return;p.league=p.league||{rank:0,best:0,season:0};startFight(leagueFoe());break;}
     case'forge':{const Rq=forgeReq(k);if(!Rq||!Rq.full||!Rq.mat||!Rq.gold||!Rq.lvl)return;const e=kuzmich(Rq.g);e.trial=k;
       startFight(e);if(state.screen==='fight'){p.gold-=Rq.C.gold;save();}break;}
-    case'sleep':{if(p.inst){toast('Ти у вилазці. Тут не сплять');break;}const c=sleepCost();if(p.tired>=1&&p.gold>=c){p.gold-=c;p.tired=0;p.hp=maxHp();toast('Виспався. Можна знов битися');save();render();}break;}
+    case'sleep':{if(p.inst){toast('Ти у вилазці. Тут не сплять');break;}const c=sleepCost();if(p.tired>=1&&p.gold>=c){if(!c){const d=new Date().toDateString();if(!p.fs||p.fs.d!==d)p.fs={d,n:0};p.fs.n++;}p.gold-=c;p.tired=0;p.hp=maxHp();toast('Виспався. Можна знов битися');save();render();}break;}
     case'heal':{if(p.inst){toast('Ти у вилазці. Тут не лікують');break;}const m=maxHp(),cost=healCost(m-p.hp);if(p.gold>=cost){p.gold-=cost;p.hp=m;toast('Медсестра підлатала рани');save();render();}break;}
     case'reset1':state.confirmReset=true;render();break;
     case'reset0':state.confirmReset=false;render();break;
