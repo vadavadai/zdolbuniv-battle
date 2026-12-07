@@ -1,4 +1,5 @@
 // ---------- Події ----------
+addEventListener('error',e=>{try{toast('Помилка: '+(e.message||'?')+' ('+String(e.filename||'').split('/').pop()+':'+e.lineno+')')}catch(_){}});
 document.addEventListener('input',ev=>{if(ev.target.id==='nm')draft.name=ev.target.value;});
 document.addEventListener('click',ev=>{
   const z=ev.target.closest('[data-zone]');
@@ -8,7 +9,7 @@ document.addEventListener('click',ev=>{
   const a=b.dataset.act,k=b.dataset.k,i=b.dataset.i;if(a==='equip'||a==='sell'||a==='unequip')state.sel=null;
   if(a==='skipanim'){Stage.skip();return;}
   if(a==='speed'){p.speed=+k;save();if(p.speed===3)Stage.skip();if(state.fight&&!Stage.busy())render();else document.querySelectorAll('.spd .chip').forEach(b=>b.classList.toggle('on',+b.dataset.k===p.speed));return;}
-  if(state.screen==='fight'&&Stage.busy()&&a!=='leave'&&a!=='chest'&&a!=='chestclose'&&!(state.fight&&state.fight.chestShow))return;
+  if(state.screen==='fight'&&Stage.busy()&&a!=='leave'&&a!=='chest'&&a!=='chestclose'&&!(state.fight&&(state.fight.chestShow||state.fight.over&&state.fight.shown)))return;
   switch(a){
     case'cinc':if(draft.free>0){draft.base[k]++;draft.free--;}render();break;
     case'cdec':if(draft.base[k]>3){draft.base[k]--;draft.free++;}render();break;
@@ -42,7 +43,7 @@ document.addEventListener('click',ev=>{
     case'respecno':state.confirmRespec=false;render();break;
     case'respecok':{const n=respecRefund(),c=respecCost();if(!n||p.gold<c)return;p.gold-=c;const B=respecBase();for(const k in B)p.base[k]=Math.min(p.base[k],B[k]);p.free+=n;p.respec=(p.respec||0)+1;state.alloc=null;state.confirmRespec=false;p.hp=Math.min(p.hp,maxHp());toast(`Повернуто ${n} очок. Розклади їх і натисни «Застосувати»`);save();render();break;}
     case'applyst':{const A=alloc(),n=Object.values(A).reduce((a,b)=>a+b,0);if(!n||n>p.free)return;const before=maxHp();for(const s in A)p.base[s]+=A[s];p.free-=n;p.hp+=Math.max(0,maxHp()-before);state.alloc=null;toast(`Характеристики оновлено (+${n})`);save();render();break;}
-    case'equip':{const id=p.bag[+i],it=ITEMS[id];if(!it)return;const before=maxHp();p.bag.splice(+i,1);bagBack(p.equip[it.slot]);p.equip[it.slot]=id;p.hp=Math.min(maxHp(),p.hp+Math.max(0,maxHp()-before));save();render();break;}
+    case'equip':{const id=k&&p.bag.includes(k)?k:p.bag[+i],it=ITEMS[id];if(!it)return;const before=maxHp();p.bag.splice(p.bag.lastIndexOf(id),1);bagBack(p.equip[it.slot]);p.equip[it.slot]=id;p.hp=Math.min(maxHp(),p.hp+Math.max(0,maxHp()-before));save();render();break;}
     case'unequip':bagBack(p.equip[k]);p.equip[k]=null;p.hp=Math.min(p.hp,maxHp());save();render();break;
     case'sell':{const id=p.bag[+i];p.gold+=Math.floor(ITEMS[id].price/2);p.bag.splice(+i,1);toast(`Продано: ${ITEMS[id].name}`);
       if(id[0]==='g'&&!p.bag.includes(id)&&!Object.values(p.equip).includes(id))p.gen=p.gen.filter(g=>g.id!==id);save();render();break;}
@@ -109,7 +110,7 @@ function placeTip(row){const t=row&&row.querySelector('.tipbox');if(!t)return;t.
     if(b.bottom>innerHeight-8&&rr.top-b.height-6>8)t.classList.add('up');
     const b2=t.getBoundingClientRect(),vw=document.documentElement.clientWidth;if(b2.right>vw-8)t.style.left=Math.round(vw-8-b2.right)+'px';
     if(b2.left<8)t.style.left=Math.round(8-b2.left+parseFloat(t.style.left||0))+'px';});}
-document.addEventListener('mouseover',ev=>{const r=ev.target.closest&&ev.target.closest('.irow');if(r&&!r.contains(ev.relatedTarget))placeTip(r);});
+document.addEventListener('mouseover',ev=>{if(matchMedia('(hover:none)').matches)return;const r=ev.target.closest&&ev.target.closest('.irow');if(r&&!r.contains(ev.relatedTarget))placeTip(r);});
 document.addEventListener('click',ev=>{if(!matchMedia('(hover:none)').matches)return;const r=ev.target.closest&&ev.target.closest('.irow');const was=r&&r.classList.contains('tipon');document.querySelectorAll('.irow.tipon').forEach(x=>x.classList.remove('tipon'));if(!r||was||r.matches('.etile,.btile')||!r.querySelector('.tipbox')||ev.target.closest('button,[data-act]:not(.irow)'))return;r.classList.add('tipon');placeTip(r);});
 document.addEventListener('focusin',ev=>{const w=ev.target.closest&&ev.target.closest('.icw');if(w)placeTip(w.closest('.irow'));});
 document.addEventListener('keydown',ev=>{

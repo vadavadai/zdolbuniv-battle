@@ -148,7 +148,7 @@ function makeEnemy(lvl,boss,o={}){
     if(slot==='weapon'){const pref=c.filter(i=>(archName==='Мажор'||archName==='Айтішнік')?(i.bonus.agi||i.bonus.int):(i.bonus.str||i.bonus.end||!Object.keys(i.bonus).length));if(pref.length)c=pref;}
     equip[slot]=pick(c).id;
   }
-  const e={name:o.name||(boss?pick(NAMES)+' '+pick(BOSSES):freshName()),
+  const e={name:o.name||(boss?bossName():freshName()),
     lvl,base,equip,boss:!!boss,arch:o.name?(o.mirror?'Дзеркало':'Сюжет'):boss?'Чемпіон':archName,hpMul:o.hpMul||(boss?1.2:1),
     hue:o.name==='Бос'?8:rndi(360),ai:o.ai||null,critB:o.critB||0,dodgeB:o.dodgeB||0,rage:!!o.rage,bond:!!o.bond,ally:o.ally||'',story:o.story||null,cls:o.mirror?null:archName,say:o.say||null,liar:!!o.liar,look:o.look||null,inst:o.inst||null};
   if(!o.name&&FEM_SPR[e.arch]&&Math.random()<.2){e.fem=1;e.name=freshName(1);}

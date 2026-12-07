@@ -52,7 +52,7 @@ function setBuyPanel(){const ids=Object.keys(SET_BUY).filter(k=>SET_BUY[k]===p.l
   return `<div class="panel" style="border-color:#2f8a46"><h2 style="margin-bottom:6px">Під замовлення</h2>
    ${ids.map(id=>{const it=ITEMS[id],pr=Math.round(it.price*2.5),own=owned(id);return `<div class="item "><div class="irow">${icon(it)}<div style="min-width:0"><div class="item-name">${iname(it)}</div><div class="item-meta">${bonusText(it)} · рів. ${it.lvl}</div></div></div>
    ${own?'<span class="tag">є</span>':`<button class="btn sm" data-act="buyset" data-k="${id}" ${p.gold<pr?'disabled':''}><span class="coin">${pr}</span></button>`}</div>`}).join('')}</div>`;}
-function shopSells(M,it){return !!M.slots&&!it.u&&(it.ex?it.ex===Object.keys(MERCH).find(k=>MERCH[k]===M):M.slots.includes(it.slot)&&it.lvl>=M.lo&&it.lvl<=M.hi);}
+function shopSells(M,it){return !!M.slots&&!it.u&&(it.ex?it.ex===Object.keys(MERCH).find(k=>MERCH[k]===M):M.slots.includes(it.slot)&&it.lvl>=M.lo&&it.lvl<=(it.slot==='weapon'&&M.whi||M.hi));}
 const shopPrice=(M,it)=>Math.round(it.price*(M.pm||1));
 const potBase=()=>{const l=(p&&p.lvl)||1;return 15+l*5+Math.round(l*l*.4);};
 const potPrice=M=>Math.round(potBase()*(M.pot||1));
