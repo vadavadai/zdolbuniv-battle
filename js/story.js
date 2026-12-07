@@ -346,7 +346,7 @@ function endingCut(){const f=p.q.flags,boss=f.horvat==='stayed',a=[{t:'Здол�
 function cutAfter(q){let fr=CUTS[q.id]?CUTS[q.id]():[];const fin=storyDone()&&!p.endSeen;if(fin){fr=fr.concat(endingCut());p.endSeen=1;p.seenAct=9;}
   if(fr.length)state.scene={cut:q.id,i:0,frames:fr,act:fin?9:q.act,ending:fin};}
 function creditsView(){const a=Object.keys(FLAG_TXT).filter(k=>p.q.flags[k]&&FLAG_TXT[k][p.q.flags[k]]).map(k=>FLAG_TXT[k][p.q.flags[k]]);
-  return `<div class="scene cine credits" role="dialog" aria-label="Кінець"><div class="scbg">${actImg(9)}</div><div class="crin">
+  return `<div class="scene cine credits${state.scene&&state.scene.sh?' still':''}" role="dialog" aria-label="Кінець"><div class="scbg">${actImg(9)}</div><div class="crin">
     <div class="lbl">Битва за Здолбунів</div><h1>Кінець</h1><p class="say">${esc(p.name)}, рівень ${p.lvl}. Перемог: ${p.wins}, поразок: ${p.losses}.${(p.eggs||[]).length?` Великодок: ${p.eggs.length} з ${EGGS}.`:''}</p>
     ${a.length?`<div class="crroll"><div class="lbl">Твій шлях</div>${a.map(t=>`<p>${t}</p>`).join('')}</div>`:''}
     <p class="muted">Інша кінцівка чекає на тих, хто вирішить інакше.</p>
@@ -365,7 +365,7 @@ function viewScene(){const sc=state.scene,frs=scFr(sc),fr=frs[sc.i];if(fr.end)re
   const PG=(()=>{const n=Math.ceil(LP/MX),b=Math.floor(LP/n),x=LP%n,a=[];let st=0;for(let i=0;i<n;i++){const z=b+(i<x?1:0);a.push([st,z]);st+=z;}return a;})(),pi=PG.findIndex(([st,z])=>sc.i>=st&&sc.i<st+z),[from,sz]=PG[pi],last=sc.i>=L-1,lbl=sc.ending?'Фінал':sc.act<=8?`Дія ${sc.act}: ${ACTS[sc.act]}`:'Епілог';
   const vs=(mob?CLAYM:CLAY)[sz],lay=vs[(pi+(sc.act||0))%vs.length],rows=Math.max(...lay.map(a=>a[3]))-1;
   const cells=lay.map((ar,j)=>{const n=from+j;return cPanel(n<=sc.i?frs[n]:null,n,n===sc.i,sc,ar);}).join('');
-  return `<div class="scene comicw" role="dialog" aria-label="Сцена"><div class="cpage">
+  return `<div class="scene comicw${sc.sh?' still':''}" role="dialog" aria-label="Сцена"><div class="cpage">
     <div class="ctitle">${lbl}</div><div class="cgrid r${rows}">${cells}</div>
     <div class="row cbtns"><button class="btn main" data-act="scnext">${last?(sc.frames?'Далі':'До справи'):'Далі'}</button><button class="btn sm" data-act="scskip">Пропустити</button><span class="cpg">${sc.i+1} / ${L}</span></div></div></div>`;}
 let typeT=null;

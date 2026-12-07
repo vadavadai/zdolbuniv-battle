@@ -18,7 +18,7 @@ function render(){applySetGrades(p&&p.sg);if(p)document.documentElement.classNam
   if(state.screen==='create')a.innerHTML=viewCreate();
   else if(state.screen==='fight'){a.innerHTML=viewHeader(true)+viewFight()+chestOverlay();Stage.attach($('stageHost'));}
   else{if(!state.scene&&!p.q.msg&&sceneAct()>(p.seenAct||0))state.scene={act:sceneAct(),i:0};
-    checkEggs();a.innerHTML=viewHeader(false)+viewTabs()+`<div class="citybody">${viewCity()}</div>`+(state.travel?viewTravel():state.scene?viewScene():'')+(!p.cls&&!state.scene&&!state.travel?viewClassModal():'')+(state.egg&&!state.scene&&!state.travel?viewEgg():'');if($('doll'))ensureLoop();if(state.scene)typeScene();}
+    checkEggs();a.innerHTML=viewHeader(false)+viewTabs()+`<div class="citybody">${viewCity()}</div>`+(state.travel?viewTravel():state.scene?viewScene():'')+(!p.cls&&!state.scene&&!state.travel?viewClassModal():'')+(state.egg&&!state.scene&&!state.travel?viewEgg():'');if($('doll'))ensureLoop();if(state.scene){typeScene();state.scene.sh=1;}}
 }
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600);}
 
