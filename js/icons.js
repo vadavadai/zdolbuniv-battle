@@ -105,7 +105,7 @@ function viewFight(){
       ${o.loot?(F.chestOpen===true&&!F.chestShow?`<div class="loot rar-bg${ITEMS[o.loot].rar||0}">${lootCardIn(o)}</div>`
         :`<div class="cstage cl r${ITEMS[o.loot].rar||0}"><div class="chest closed ${F.chestOpen==='shake'?'charging':''}">${CHEST}<i class="leak"></i></div></div>${F.chestOpen==='shake'?'<p class="muted" style="text-align:center">…</p>':'<button class="btn main chgo2" data-act="chest">Відкрити скриню</button>'}`):''}
       ${o.ups?`<p class="pts">Новий рівень ${p.lvl}! +${o.ups*3} очок характеристик і талант на вибір</p>`:''}
-      <button class="btn main" data-act="leave">До міста</button></div>`;
+      ${(o.zs&&o.zs.next)||(o.ins&&o.ins.next)?`<div class="row" style="gap:8px;justify-content:center"><button class="btn main" data-act="fnext">До бою: ${esc((o.zs&&o.zs.next)||o.ins.next)}</button><button class="btn" data-act="leave">До міста</button></div>`:'<button class="btn main" data-act="leave">До міста</button>'}</div>`;
   }else{
     const cost=k=>MOVES[k].cost();
     center=`<div class="panel" style="display:flex;flex-direction:column;gap:14px">

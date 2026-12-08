@@ -102,6 +102,9 @@ document.addEventListener('click',ev=>{
     case'ev':evAct(+i);break;
     case'evok':state.tev=null;render();break;
     case'flee':if(!state.fight.over){finish('lose');Stage.q=[];Stage.onDone=null;state.fight.shown=true;render();save();}break;
+    case'fnext':{const F=state.fight;if(!F||!F.over)break;const o=F.over;let e=null;
+      if(o.ins&&o.ins.next&&p.inst)e=instFoe(p.inst.k,p.inst.stage);else if(o.zs&&o.zs.next){const Z=sabSt(),S=SAB[Z.i];if(S)e=sabFoe(S,Z.f);}
+      if(!e)break;if(p.hp<maxHp()*.3&&!e.inst){toast('Спершу підлікуйся — потрібно 30% здоров’я');break;}state.fight=null;save();startFight(e);break;}
     case'leave':{const F=state.fight;if(F.enemy.story||F.over.qs.length)state.tab='story';if(F.enemy.inst)state.tab='arena';state.screen='city';state.fight=null;rollOpps();state.boss=null;save();render();SCR().scrollTo(0,0);break;}
   }
 });

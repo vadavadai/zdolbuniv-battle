@@ -98,6 +98,12 @@ function viewNpc(w,here){const [role,hi]=npcTalk(w),qs=SIDE.filter(s=>s.who===w&
   if(!b)b=`<div class="dline"><p class="say">«${qs.length?'Ти й так мені багато поміг. Заходь, як будеш поруч.':'Поки роботи нема. Заходь пізніше.'}»</p></div>`;
   return `<div class="panel pop" style="margin-top:16px"><div class="dlg">${npcFace(w,1)}<div class="grow" style="min-width:0"><div class="row"><div class="grow"><h2 style="margin:0">${esc(w)}</h2><div class="muted">${role}</div></div>
     <button class="btn sm" data-act="npc" data-k="">Відійти</button></div><p class="say hi">«${hi}»</p>${b}</div></div></div>`;}
+function doneLine(m){const h=[...m.id].reduce((a,c)=>a+c.charCodeAt(0),0);
+  if(m.who==='Ти')return {self:1,t:['Ось ти й тут. Лишилось підбити підсумки.','Зроблено. Тепер можна видихнути й подумати, шо далі.'][h%2]};
+  const L=m.goal.t==='story'?['Бачив я той бій. Ну, розказуй, як було.','Живий? Ну, значить, твоя взяла. Розказуй.','Кажуть, ти його поклав. Правда?']
+    :m.goal.t==='go'||m.goal.t==='visit'?['Дійшов? Ну, розказуй, шо там.','О, вже на місці? Швидко ти.']
+    :['Ну як там? Впорався?','О, вже? Швидко ти. Розказуй.','Бачу по очах, шо зроблено. Ну?','Ну шо, є новини?'];
+  return {t:L[h%L.length]};}
 function viewStory(){
   let h='';
   if(p.q.msg){const m=p.q.msg;
@@ -110,9 +116,10 @@ function viewStory(){
   else{
     h+=`<div class="actban">${actImg(m.act)}<div class="actt"><span class="lbl">Дія ${m.act} з 8</span><h2>${ACTS[m.act]}</h2></div></div>`;
     h+=`<div class="panel pop quest"><div class="row" style="align-items:flex-start;flex-wrap:nowrap">${portrait(m.who)}
-      <div class="grow"><div class="lbl">${esc(m.who)}</div><h3 style="font-size:20px;margin:2px 0 6px">${m.title}</h3><p class="say">${tx(m.intro)}</p></div></div>`;
+      <div class="grow"><div class="lbl">${esc(m.who)}</div><h3 style="font-size:20px;margin:2px 0 6px">${m.title}</h3>${m.goal.t!=='choice'&&p.lvl>=m.lvl&&qDone(m)?(d=>d.self?`<p class="say">${d.t}</p>`:`<p class="say">«${d.t}»</p>`)(doneLine(m)):`<p class="say">${tx(m.intro)}</p>`}</div></div>`;
     if(p.lvl<m.lvl)h+=`<p class="lockmsg">Потрібен рівень ${m.lvl}. Набирайся досвіду на арені.</p>`;
     else if(m.goal.t==='choice')h+=`<div class="chs">${m.choices.map((c,i)=>c.if&&!c.if(p.q.flags)?'':`<div class="ch"><button class="btn ${i?'':'main'}" data-act="choose" data-i="${i}" ${c.cost&&p.gold<c.cost?'disabled':''}>${c.label}</button></div>`).join('')}</div>`;
+    else if(qDone(m))h+=`<div class="row"><span class="muted grow">Нагорода: ${rwText(m.rw)}</span><button class="btn main" data-act="claim" data-k="${m.id}">Завершити завдання</button></div>`;
     else{const pr=qProg(m),n=qNeed(m);
       h+=`<div><div class="row" style="gap:8px;margin-bottom:6px"><span class="grow">${goalText(m.goal)}</span>${m.goal.t!=='story'?`<span class="num">${pr} / ${n}</span>`:''}</div>
         ${m.goal.t!=='story'?`<div class="bar xp"><i style="width:${pr/n*100}%"></i></div>`:''}</div>
