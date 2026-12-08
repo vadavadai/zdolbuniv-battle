@@ -30,7 +30,7 @@ function addItem(slot,lvl,name,o){const id=slot+(_iid++);const it={id,slot,lvl,n
 [[16,'Браслєт «Залізяка»',{b:{str:4,agi:4,int:2}}],[20,'Гайка Боса',{b:{str:5,agi:5,int:5}}]].forEach(a=>addItem('ring',...a));
 // Унікальні речі з сюжету (не продаються в крамниці)
 const U={
-  tesak:addItem('weapon',3,'Ножара Кліми',{d:[5,9],b:{str:2,end:1},u:1}),
+  tesak:addItem('weapon',3,'Ножара Клімашевича',{d:[5,9],b:{str:2,end:1},u:1}),
   badge:addItem('ring',5,'Жетон від патрульних',{b:{end:2,agi:2},u:1}),
   amulet:addItem('ring',6,'Брелок Тохи',{b:{int:2,agi:2,end:1},u:1}),
   rotdag:addItem('weapon',9,'Ніж для карасів',{d:[9,15],b:{int:4,agi:2},u:1}),
@@ -66,7 +66,7 @@ const RUMOR={
   secondHat:{loc:['posyolok','center'],t:'На Посьолку всі вже в шапках з помпонами ходять. Кажуть, з бійки на районі можна і таку принести.'},
   secondSweater:{loc:['bazar','posyolok'],t:'На Базарі якось одного поклали, а з нього пусєр з оленями злетів. Тепле, зате красіво.'},
   secondBelt:{loc:['center','bogdashiv'],t:'Хто в кості в барі виграє, тому інколи й «Гучі» перепадає. Справжній, з Хмельницького.'},
-  secondBoots:{loc:['bazar','zdovbytsia'],t:'Піндра божиться, шо в неї «Абібаси» оригінальні. Під заказ, канєшно.'},
+  secondBoots:{loc:['bazar','zdovbytsia'],t:'Людка божиться, шо в неї «Абібаси» оригінальні. Під заказ, канєшно.'},
   adidasTop:{loc:['posyolok','center'],t:'Хто вночі пішки з Квасилова дійшов, той у «трьох полосках» вертається. Там на дорозі всі в Адідасі, і не всі доходять.'},
   discoWig:{loc:['bazar','center'],t:'Шайба на Базарі до ранку гуде. Хто там до ранку протримається, виходить у блискітках з голови до ніг.'},
   kachRing:{loc:['tsshk','zdovbytsia'],t:'На ЦШК ходить Вітя Банка, з перснем-гантелею. Каже, зніме тільки перед сильнішим.'},
@@ -83,7 +83,7 @@ const RUMOR={
 function rumorNow(loc,salt){{const Z=sabSt(),S=SAB[Z.i];if(S&&S.tclue&&Z.i>0&&Z.heard!==S.id&&p.lvl>=S.lvl&&(salt+Math.floor(Date.now()/60000))%3!==2)return S.tclue;}if(p.lvl>=1){const q=Object.keys(QI).filter(k=>qiWanted(k)&&QI[k].rum.loc.includes(loc));if(q.length&&(salt+Math.floor(Date.now()/60000))%2===0)return QI[q[0]].rum.t;}const a=Object.entries(RUMOR).filter(([k,r])=>r.loc.includes(loc)&&!owned(SETI[k])&&p.lvl>=ITEMS[SETI[k]].lvl-3).map(([k,r])=>r.t).concat(XRUMOR.filter(r=>r.loc.includes(loc)&&r.c()).map(r=>r.t));
   if(!a.length)return null;return a[(Math.floor(Date.now()/120000)+salt)%a.length];}
 function setInfo(it){if(!it||!it.set)return '';const S=SETS[it.set],pcs=Object.values(ITEMS).filter(i=>i.set===it.set),n=setN(it.set);
-  return `<div class="setinfo"><b class="rarS${sTier(it.set)}">${TIER_N[sTier(it.set)]} сет «${S.n}»${sGrade(it.set)?' +'+sGrade(it.set):''}</b> <span class="muted num">${n}/4</span><div>${pcs.map(i=>{const eq=Object.values(p.equip).includes(i.id),own=owned(i.id);
+  return `<div class="setinfo"><b class="rarS${sTier(it.set)}">${TIER_N[sTier(it.set)]} сет «${S.n}»</b> <span class="muted num">${n}/4</span><div>${pcs.map(i=>{const eq=Object.values(p.equip).includes(i.id),own=owned(i.id);
     return `<span class="pc ${eq?'on':own?'own':''}">${own?esc(i.name):'???'}</span>`;}).join('')}</div>
     <div><span class="${n>=2?'act':'off'}">2: ${S.b2}</span><br><span class="${n>=4?'act':'off'}">4: ${pcs.filter(i=>owned(i.id)).length>=2?S.b4:'???'}</span></div></div>`;}
 function addSet(set,slot,lvl,name,o,src){const id=addItem(slot,lvl,name,{...o,u:1});ITEMS[id].set=set;ITEMS[id].src=src;return id;}
@@ -165,7 +165,7 @@ Object.assign(SETI,{
   harleyWeapon:addSet('harley','weapon',22,'Ланцюг з Харлєя',{d:[26,37],b:{str:4,agi:2}},''),
   rivneHelm:addSet('rivne','helmet',21,'Студійні навушники Джаста',{a:14,b:{end:3,agi:2}},''),
   rivneRing:addSet('rivne','ring',22,'Перстень з клавішею Backspace',{b:{int:3,agi:3,str:2,end:2}},''),
-  rivneBoots:addSet('rivne','boots',21,'Чоботи Богуша',{a:11,b:{end:3,str:2}},''),
+  rivneBoots:addSet('rivne','boots',21,'Чоботи Палича',{a:11,b:{end:3,str:2}},''),
   rivneBelt:addSet('rivne','belt',22,'Пояс чемпіона Рівного',{a:12,b:{str:2,agi:2,end:2}},''),
   horvatArmor:addSet('horvat','armor',24,'Худі з крилами Хорвата',{a:16,b:{int:4,agi:3,end:2}},''),
   horvatHelm:addSet('horvat','helmet',23,'Кепка в червоно-білу клітинку',{a:14,b:{int:4,agi:2}},''),
@@ -176,7 +176,7 @@ addEx('just','armor',22,'Боксерська майка «Рівне»',{a:16,b
 addEx('bspace','ring',21,'Клавіша Esc на ланцюжку',{b:{int:5,agi:3,end:2}});
 addEx('bspace','helmet',22,'Окуляри з синім фільтром',{a:13,b:{int:5,agi:2}});
 addEx('bohush','weapon',21,'Ключ на 32 від «Яви»',{d:[25,35],b:{str:4,end:2}});
-addEx('bohush','boots',22,'Мотоботи Богуша-молодшого',{a:12,b:{agi:4,end:3}});
+addEx('bohush','boots',22,'Мотоботи Палича-молодшого',{a:12,b:{agi:4,end:3}});
 Object.assign(SETS,{
   adidas:{n:'Три полоски',c:'Гопнік · сила, рознос з перших ударів',b2:'+15% шкоди',b4:'перші два твої удари в бою на 50% сильніші'},
   kach:{n:'Качалка на Заводській',c:'Качок · танк і відновлення',b2:'+22% здоров’я',b4:'щораунду відновлюєш 5% здоров’я'},
@@ -190,11 +190,11 @@ Object.assign(SETS.moon,{c:'Айтішнік · крити й кровотеча
 // ---------- Великодки ----------
 const EGGI={card:addItem('ring',1,'Листівка «Привіт зі Здолбунова»',{b:{int:1,agi:1},u:1}),
   seed:addItem('ring',12,'Мішечок зерна від Колядника',{b:{str:3,agi:3,int:3,end:2},u:1}),
-  klima:addItem('helmet',4,'Кепка Кліми з дірочкою',{a:4,b:{str:2,int:1},u:1})};
+  klima:addItem('helmet',4,'Кепка Клімашевича з дірочкою',{a:4,b:{str:2,int:1},u:1})};
 ITEMS[EGGI.seed].vamp=4;ITEMS[EGGI.klima].critB=3;
 const NPCI={debKnux:addItem('weapon',7,'Кастет Вади',{d:[9,15],b:{str:3,end:1},u:1}),
   debJacket:addItem('armor',15,'Худі Вади з Посьолку',{a:13,b:{str:3,end:3,agi:1},u:1}),
-  sashaBelt:addItem('belt',21,'Пояс-гаманець Підсебестьяновича',{a:12,b:{agi:3,str:3,end:2},u:1})};
+  sashaBelt:addItem('belt',21,'Пояс-гаманець Джаста',{a:12,b:{agi:3,str:3,end:2},u:1})};
 ITEMS[NPCI.debKnux].critB=2;ITEMS[NPCI.debJacket].thorns=8;ITEMS[NPCI.sashaBelt].dodgeB=3;
 addEx('just','ring',21,'Годинник «Ролекс», майже справжній',{b:{agi:4,int:3,end:2}});
 addEx('just','ring',22,'Цепок «під себе», 585-та проба (кажуть)',{b:{str:3,agi:3,int:3,end:2}});
@@ -219,26 +219,26 @@ for(const k in WARD_I)ITEMS[WARD_I[k]].ward=k;
 Object.values(ITEMS).filter(i=>i.name==='Респіратор з цеху'||/^Протигаз «Зона»/.test(i.name)).forEach(i=>i.ward='dust');
 Object.values(ITEMS).filter(i=>i.name==='Каска з будівництва').forEach(i=>i.ward='helm');
 // ---------- Рівні сетів і гарт ----------
-const STIER={second:1,wolf:1,guard:2,moon:2,ash:3,crown:3,adidas:1,kach:2,disco:2,hacker:2,harley:3,rivne:3,horvat:3},TIER_N=['','Районний','Рідкісний','Легендарний'];
-const SAFX={second:['dodgeB',3,5],wolf:['dodgeB',3,5],guard:['thorns',8,15],moon:['critB',3,5],ash:['vamp',3,6],crown:['vamp',3,6],adidas:['critB',3,5],kach:['thorns',8,15],disco:['dodgeB',3,5],hacker:['critB',3,5],harley:['vamp',3,6],rivne:['dodgeB',3,5],horvat:['critB',3,5]};
+const STIER={second:1,wolf:1,guard:2,moon:2,ash:3,crown:3,adidas:1,kach:2,disco:2,hacker:2,harley:3,rivne:3,horvat:3},TIER_N=['','Районний','Рідкісний','Легендарний','Платиновий','Міфічний'];
+const SAFX={second:['dodgeB',3,5,7,9],wolf:['dodgeB',3,5,7,9],guard:['thorns',8,15,20,25],moon:['critB',3,5,7,9],ash:['vamp',3,6,8,10],crown:['vamp',3,6,8,10],adidas:['critB',3,5,7,9],kach:['thorns',8,15,20,25],disco:['dodgeB',3,5,7,9],hacker:['critB',3,5,7,9],harley:['vamp',3,6,8,10],rivne:['dodgeB',3,5,7,9],horvat:['critB',3,5,7,9]};
 const SBASE={};Object.values(ITEMS).filter(i=>i.set).forEach(i=>SBASE[i.id]={lvl:i.lvl,bonus:{...i.bonus},dmg:i.dmg&&[...i.dmg],armor:i.armor});
-const GMAX=3,GSTEP=5,FORGE=[{mat:3,gold:500},{mat:6,gold:1500},{mat:10,gold:4000}];
+const TMAX=5,GSTEP=5,FORGE=[{mat:3,gold:500},{mat:6,gold:1500},{mat:10,gold:4000},{mat:15,gold:9000}],FORGE_OLD=[{mat:3,gold:500},{mat:6,gold:1500},{mat:10,gold:4000}];
+const gMax=k=>TMAX-STIER[k];
 let SGR={};const sGrade=k=>SGR[k]||0;
-const sTier=k=>Math.min(3,STIER[k]+sGrade(k));
-const setLvlAt=(id,g)=>Math.min(Math.max(20,SBASE[id].lvl),SBASE[id].lvl+GSTEP*g);
+const sTier=k=>Math.min(TMAX,STIER[k]+sGrade(k));
+const setLvlAt=(id,g)=>SBASE[id].lvl+GSTEP*g;
 function applySetGrades(sg){SGR=sg||{};for(const id in SBASE){const it=ITEMS[id],B=SBASE[id],k=it.set,g=sGrade(k),t=sTier(k),L=setLvlAt(id,g),m=(L+3)/(B.lvl+3);
   it.lvl=L;it.g=g;it.st=t;it.bonus={};for(const b in B.bonus)it.bonus[b]=Math.round(B.bonus[b]*m);
-  const ks=Object.keys(B.bonus),extra=(t+Math.floor(L/6)+g)*(it.slot==='ring'?2:1);for(let i=0;i<extra;i++){const b=ks[i%ks.length];it.bonus[b]=(it.bonus[b]||0)+1;}
+  const ks=Object.keys(B.bonus),extra=Math.round((t+Math.floor(L/6)+g)*(it.slot==='ring'?1.5:1));for(let i=0;i<extra;i++){const b=ks[i%ks.length];it.bonus[b]=(it.bonus[b]||0)+1;}
   it.armor=B.armor?Math.round(B.armor*m)+t:0;it.dmg=B.dmg?[Math.round(B.dmg[0]*m)+t,Math.round(B.dmg[1]*m)+t]:null;
   ['critB','dodgeB','vamp','thorns'].forEach(a=>delete it[a]);if(t>=2){const A=SAFX[k];it[A[0]]=A[t-1];}
   const bs=Object.values(it.bonus).reduce((a,b)=>a+b,0);it.price=Math.round(8+L*L*5+bs*14+it.armor*7+(it.dmg?(it.dmg[0]+it.dmg[1])*3:0));}}
 applySetGrades({});
-function forgeReq(k){const g=sGrade(k);if(g>=GMAX)return null;const C=FORGE[g],pcs=Object.keys(SBASE).filter(id=>ITEMS[id].set===k),need=Math.max(...pcs.map(id=>setLvlAt(id,g+1)));
+function forgeReq(k){const g=sGrade(k);if(g>=gMax(k))return null;const C=FORGE[sTier(k)-1],pcs=Object.keys(SBASE).filter(id=>ITEMS[id].set===k),need=Math.max(...pcs.map(id=>setLvlAt(id,g+1)));
   return {g,C,need,full:setN(k)===4,mat:(p.mat||0)>=C.mat,gold:p.gold>=C.gold,lvl:p.lvl>=need};}
-const XRUMOR=[{loc:['posyolok','center'],c:()=>!zyuzOut(),t:'Зюзік, бува, як побачить Ваду-айтішніка, кидає на весь бар: «О, Деб Ільченко прийшов!». Вада червоніє, Сєрий ховається за стійку, шоб не заржати.'},
-  {loc:['center','bazar'],c:()=>!(p.eggs||[]).includes('map'),t:'Дід мій казав: Здолбунів не любить, коли його не помічають. Хто довго й уперто до нього чіпляється, тому воно колись та й озветься.'},
+const XRUMOR=[{loc:['center','bazar'],c:()=>!(p.eggs||[]).includes('map'),t:'Дід мій казав: Здолбунів не любить, коли його не помічають. Хто довго й уперто до нього чіпляється, тому воно колись та й озветься.'},
   {loc:['center'],c:()=>!(p.eggs||[]).includes('dice'),t:'У моїх костях якесь прокляття сидить. Як уже не пощастить, то так, шо аж пощастить. Сам бачив.'},
-  {loc:['bazar','center'],c:()=>!(p.eggs||[]).includes('klima')&&p.lvl>=3,t:'Кліма досі бурчить, шо новенькі б’ють куди попало. В його часи, каже, били в одне місце, поки не дійде.'},
+  {loc:['bazar','center'],c:()=>!(p.eggs||[]).includes('klima')&&p.lvl>=3,t:'Клімашевич досі бурчить, шо новенькі б’ють куди попало. В його часи, каже, били в одне місце, поки не дійде.'},
   {loc:['posyolok'],c:()=>!(p.eggs||[]).includes('loser'),t:'Назарчік сам нікому не наливає. Хіба як бачить, шо людина вже зовсім на дні, і не раз, а вже звикла там лежати.'},
   {loc:['bazar'],c:()=>!(p.eggs||[]).includes('cowboy')&&p.lvl>=8,t:'На Базарі кажуть, шо кожна куртка шукає свої чоботи. Тільки не кожна знаходить.'},
   {loc:['center','negry'],c:()=>!(p.eggs||[]).includes('name'),t:'Тут на погоняла дивляться більше, ніж на обличчя. Назвешся не так — і місто вже інакше на тебе дивиться.'},
@@ -247,7 +247,7 @@ const XRUMOR=[{loc:['posyolok','center'],c:()=>!zyuzOut(),t:'Зюзік, був�
   {loc:['center','bazar'],c:()=>true,t:'На Новій пошті в Центрі працює Тарас Папірник. Паперу в нього більше, ніж у міськраді, і жодна посилка не губиться. Ну, майже жодна.'},
   {loc:['tsshk','zdovbytsia'],c:()=>p.lvl>=7,t:'За запрєткою на ЦШК, кажуть, аномалія. Хто туди йде, спершу кидає болт. Петрович божиться, шо бачив там артефакт «Медуза». Але Петрович і білочку бачив.'},
   {loc:['negry','tsshk'],c:()=>p.lvl>=10,t:'Під мостом один у протигазі всім розказує, шо Зона кличе. Яка зона — не пояснює. А як питаєш, бурчить: «Йди звідси, сталкере», і йде сам.'},
-  {loc:['rivne'],c:()=>p.lvl>=20,t:'Бекспейс каже, в Рівному один хлопець чує в голові рокера з гітарою, який підбиває його все підірвати. Лікарі кажуть — то енергетики.'},
+  {loc:['rivne'],c:()=>p.lvl>=20,t:'Анатоліч каже, в Рівному один хлопець чує в голові рокера з гітарою, який підбиває його все підірвати. Лікарі кажуть — то енергетики.'},
   {loc:['rivne','negry'],c:()=>p.lvl>=18&&!zyuzOut(),t:'У «Цельсії» Зюзік співає, Джаст на басу, а Вада з Посьолку на гітарі. Друга гітара колись була в Некроза, поки він не почав «сіяти». Відтоді його на базу не пускають. Сашка Джаст досі тримає його гітару в шафі, як доказ.'},
   {loc:['rivne','posyolok'],c:()=>p.lvl>=18,t:'Барабанщика «Цельсію» вже пів року ніхто не бачив. З дому не виходить, а партії скидає Джасту голосовими.'},
   {loc:['posyolok','negry'],c:()=>p.lvl>=10&&!zyuzOut(),t:'Вада й Зюзік по суботах їздять у Рівне на репетиції «Цельсію». Кажуть, пишуть новий трек про цементний пил.'},
@@ -278,7 +278,7 @@ const DIST={
   center:{places:["Манго (кафе)", "Нова пошта №1", "АТБ", "Автостанція", "Зерносховища", "Кастьол"],n:'Центр',lvl:1,bg:'center',flt:'none',off:0,arch:null,gold:1,loot:1,merch:['sport','lombard','apteka'],tav:'Кафе «Бандерштаб»',host:'Сєрий',x:58,y:63,
     d:'Кінотеатр, кав’ярні й «Бандерштаб», де за стійкою Сєрий. Тут усі одне одного знають, і тут починаються всі історії.'},
   bazar:{places:["Базар", "Ряди", "Чебуречна"],n:'Базар',lvl:2,bg:'market',flt:'none',off:0,arch:['Мажор','Айтішнік'],gold:1.1,loot:1,merch:['stefa','cheburek','barakholka'],tav:'Чебуречна на Базарі',host:'Едік',x:43,y:77,
-    get d(){return edikOut()?'Ряди, гомін, кишенькові злодії. Піндра тримає секонд, а Едіків ларьок, поки брат сидить, тримає Жора.':'Ряди, гомін, кишенькові злодії. Піндра тримає секонд, а Едік продає все, що десь «знайшлося».';}},
+    get d(){return edikOut()?'Ряди, гомін, кишенькові злодії. Людка тримає секонд, а Едіків ларьок, поки брат сидить, тримає Жора.':'Ряди, гомін, кишенькові злодії. Людка тримає секонд, а Едік продає все, що десь «знайшлося».';}},
   posyolok:{places:["Базарчік", "Гаражі", "Добробут", "Алєйка", "Заводська", "Дубки", "Мальва (кафе)", "Бараки"],n:'Посьолок',lvl:4,bg:'posyolok',flt:'none',off:-1,arch:['Гопнік','Мажор'],gold:.9,loot:.9,merch:['vadia','nina'],tav:'Кафе «Мальва»',host:'Назарчік',x:52,y:11,
     d:'Приватний сектор і нескінченні гаражі. Тут живе Назарчік, мудрець, до якого ходять по пораду й по самогон.'},
   bogdashiv:{places:["АТБ", "Базарчік", "Бібліотека (кінцева маршрутки 0800)", "Восьмьорка (озеро)", "Кафе «Гараж»"],n:'Под Богдашевом',lvl:6,bg:'kater',flt:'none',off:0,arch:['Мажор','Айтішнік'],gold:1.1,loot:1.2,merch:['stepan'],tav:'Кафе «Гараж» на трасі',host:'Ілюха',x:23,y:67,
@@ -290,7 +290,7 @@ const DIST={
   negry:{places:["Віли", "Під мостом", "ЖД Вокзал", "Старомильськ (озеро)"],n:'Нєгри',lvl:13,bg:'rail',flt:'brightness(.8)',off:2,arch:null,gold:1.6,loot:1.7,merch:['shnyr','barakholka'],tav:'Наливайка на вокзалі',host:'Зюзік',x:80,y:66,
     get d(){return zyuzOut()?'Найнебезпечніший район міста. Підвал Зюзіка стоїть порожній, а найбільші гроші й найрідкісніша здобич нікуди не ділися. Повертаються звідси не всі.':'Найнебезпечніший район міста. Тут живе айтішнік Зюзік, тут найбільші гроші й найрідкісніша здобич, а повертаються звідси не всі.';}},
 };
-DIST.rivne={places:['Газотрон','Соборна','Гідропарк','Басів Кут','Чайка','Ювілейний','Автовокзал'],n:'Рівне',lvl:20,bg:'street3',flt:'hue-rotate(150deg) brightness(.7) saturate(1.2)',off:2,arch:null,gold:1.8,loot:1.8,merch:['just','bspace','bohush'],tav:'Байкерський бар «Посів»',host:'Богуш',x:87,y:9,
+DIST.rivne={places:['Газотрон','Соборна','Гідропарк','Басів Кут','Чайка','Ювілейний','Автовокзал'],n:'Рівне',lvl:20,bg:'street3',flt:'hue-rotate(150deg) brightness(.7) saturate(1.2)',off:2,arch:null,gold:1.8,loot:1.8,merch:['just','bspace','bohush'],tav:'Байкерський бар «Посів»',host:'Палич',x:87,y:9,
   d:'Обласний центр за дванадцять кілометрів. Тут свої правила, своя репетиційна база «Цельсію» і свій Розсіяний Некроз, який сіє таблетки з Харлєя.'};
 const ROADS=[['tsshk','rivne'],['posyolok','rivne'],['center','negry'],['center','bazar'],['bazar','bogdashiv'],['bazar','zdovbytsia'],['bogdashiv','zdovbytsia'],['center','tsshk'],['tsshk','posyolok'],['negry','tsshk']];
 const RIV_LOC={kachRing:'tsshk',hackerArmor:'negry',wolfArmor:'bogdashiv',guardArmor:'tsshk',moonScythe:'negry',ashMantle:'negry'};

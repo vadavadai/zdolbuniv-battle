@@ -7,6 +7,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const xpNeed=l=>Math.round(70*Math.pow(l,1.65));
 const $=id=>document.getElementById(id);
 
+const itNums=it=>({d0:it.dmg?it.dmg[0]:0,d1:it.dmg?it.dmg[1]:0,armor:it.armor||0,...Object.fromEntries(Object.keys(STATS).map(k=>[k,(it.bonus&&it.bonus[k])||0])),vamp:it.vamp||0,thorns:it.thorns||0,critB:it.critB||0,dodgeB:it.dodgeB||0,lvl:it.lvl});
+function numsDelta(a,b){const o=[],d=k=>(b[k]||0)-(a[k]||0);if(d('d0')||d('d1'))o.push(`удар +${Math.max(d('d0'),d('d1'))}`);if(d('armor'))o.push(`броня +${d('armor')}`);
+  for(const k in STATS)if(d(k))o.push(`${STATS[k].toLowerCase()} +${d(k)}`);if(d('critB'))o.push(`крит +${d('critB')}%`);if(d('dodgeB'))o.push(`ухил +${d('dodgeB')}%`);if(d('vamp'))o.push(`вампіризм +${d('vamp')}%`);if(d('thorns'))o.push(`шипи +${d('thorns')}%`);if(d('lvl'))o.push(`рівень +${d('lvl')}`);return o.join(', ');}
 function bonusText(it){const p=[];if(it.dmg)p.push(`удар ${it.dmg[0]}–${it.dmg[1]}`);if(it.armor)p.push(`броня ${it.armor}`);
   for(const k in it.bonus)p.push(`+${it.bonus[k]} ${STATS[k].toLowerCase()}`);
   if(it.vamp)p.push(`вампіризм ${it.vamp}%`);if(it.thorns)p.push(`шипи ${it.thorns}%`);if(it.critB)p.push(`+${it.critB}% криту`);if(it.dodgeB)p.push(`+${it.dodgeB}% ухилу`);return p.join(', ');}
@@ -94,7 +97,7 @@ function makeLoot(lvl,minRar){
   it.name=rar===1?`${b.name} +${1+Math.floor(lvl/4)}`:`${b.name} ${pick(EPI)}`;
   it.price=Math.round(b.price*(1+rar*.9));ITEMS[it.id]=it;p.gen.push(it);return it.id;}
 const CHEST='<svg viewBox="0 0 32 26" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="12" width="26" height="12" fill="#6e4220"/><rect x="3" y="12" width="26" height="2" fill="#4a2a12"/><rect x="3" y="22" width="26" height="2" fill="#4a2a12"/><rect x="7" y="12" width="3" height="12" fill="#c9973e"/><rect x="22" y="12" width="3" height="12" fill="#c9973e"/><rect x="14" y="14" width="4" height="5" fill="#f0cc6a"/><rect x="15" y="16" width="2" height="2" fill="#4a2a12"/><rect x="4" y="9" width="24" height="3" fill="#1e1008"/><g class="lidb"><rect x="3" y="3" width="26" height="8" fill="#8a5428"/><rect x="5" y="4" width="22" height="6" fill="#3a2010"/><rect x="7" y="3" width="3" height="8" fill="#d8a84a"/><rect x="22" y="3" width="3" height="8" fill="#d8a84a"/><rect x="3" y="10" width="26" height="1" fill="#a86a34"/></g><g class="lid"><rect x="3" y="5" width="26" height="7" fill="#8a5428"/><rect x="4" y="4" width="24" height="1" fill="#8a5428"/><rect x="3" y="5" width="26" height="2" fill="#a86a34"/><rect x="7" y="4" width="3" height="8" fill="#d8a84a"/><rect x="22" y="4" width="3" height="8" fill="#d8a84a"/></g></svg>';
-function iname(it){return `<span class="${it.set?'rarS'+(it.st||1):'rar'+(it.rar||0)}">${esc(it.name)}${it.g?` +${it.g}`:''}</span>`;}
+function iname(it){return `<span class="${it.set?'rarS'+(it.st||1):'rar'+(it.rar||0)}">${esc(it.name)}</span>`;}
 function prepRound(F){F.next=aiChoose(F);const P=pDerive(F),E=derive(F.enemy);
   const ch=sideCh(P.s.int,E.s.int,(hasT('hint')?20:0)+(p.cls==='Айтішнік'?15:0)+(setN('hacker')>=2?10:0)+(setN('horvat')>=2?15:0),p.cls==='Айтішнік'?60:45);F.hint=null;
   if(Math.random()*100<ch){const honest=Math.random()<(F.enemy.liar?(setN('horvat')>=4?.8:.45):p.cls==='Айтішнік'?.95:(F.enemy.boss||F.enemy.story)?.75:.9);

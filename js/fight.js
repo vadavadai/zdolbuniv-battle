@@ -121,7 +121,7 @@ function doRound(){
       if(p.cls==='Гопнік'){if(F.round===1)o.mul*=1.15;if(p.hp<P.maxHp/3)o.mul*=1.1;}
       if(hasT('first')&&!F.firstDone)o.forceCrit=true;F.firstDone=true;
       if(setN('adidas')>=4&&F.round<=2)o.mul*=1.5;if(F.disco){o.forceCrit=true;F.disco=false;lines.push(`${nm('p')} виходить з ухилу просто в <span class="critt">диско-контратаку</span>`);}
-      F.heads=s.atk===0?(F.heads||0)+1:0;if(F.heads>=10)egg('klima','Учень Кліми','Десять ударів поспіль у голову. Десь на дверях підвалу під Базаром Кліма витирає сльозу гордості й передає тобі свою кепку. З дірочкою.',{item:EGGI.klima});
+      F.heads=s.atk===0?(F.heads||0)+1:0;if(F.heads>=10)egg('klima','Учень Клімашевича','Десять ударів поспіль у голову. Десь на дверях підвалу під Базаром Клімашевич витирає сльозу гордості й передає тобі свою кепку. З дірочкою.',{item:EGGI.klima});
       const r=strike(P,E,s.atk,eBlk,o);F.mem.patk[s.atk]++;
       land('p',r,P,E,{who:'p',type:'atk',zone:r.z,r,tag:mv==='power'?'потужний удар':'',power:mv==='power'});
       if(P.wc==='dagger'&&!dead()&&Math.random()<.2){const r2=strike(P,E,s.atk,eBlk,{mul:o.mul});lines.push(`${nm('p')} <span class="critt">б’є вдруге</span>!`);
@@ -162,14 +162,14 @@ function hpDom(ev){const F=state.fight;if(!F)return;
 function finish(res){
   const F=state.fight,e=F.enemy,diff=e.lvl-p.lvl;
   const mult=clamp(1+diff*.25,.4,2)*(e.boss?2.5:1)*(e.story?2:1);
-  let xp=0,gold=0,loot=null,setDrop=null,forged=null,matDrop=0,lg=null;
+  let xp=0,gold=0,loot=null,setDrop=null,forged=null,fgd=null,matDrop=0,lg=null;
   if(res==='win'){xp=Math.round((25+12*e.lvl)*mult);gold=Math.round((8+e.lvl*6)*(e.boss?3:1)*(.8+Math.random()*.4)*(e.story?1:dist().gold)*(setN('second')>=2?1.2:1));p.wins++;p.streak=(p.streak||0)+1;
     if(e.boss)p.bossKills=(p.bossKills||0)+1;if(Math.random()<.15){p.potions++;F.potionDrop=true}
     const dc=e.story?1:Math.min(1,(e.boss?.8:e.drunk?.5:.3)*dist().loot);if(Math.random()<dc){loot=makeLoot(e.lvl,(e.story||e.boss)?1:0);p.bag.push(loot);}
     if(e.coliad)egg('coliad','Засіяно','Колядник сідає на сніг і сміється: «Добре засіяв, добре й пожнеш». З кишені в нього випадає мішечок зерна.',{item:EGGI.seed});
     if(e.drop&&!owned(e.drop)){p.bag.push(e.drop);setDrop=e.drop;}
     else if(e.boss&&!e.story&&!e.drop&&p.lvl>=13&&!owned(SETI.moonBelt)&&Math.random()<.25){p.bag.push(SETI.moonBelt);setDrop=SETI.moonBelt;}
-    if(e.trial){const Rq=forgeReq(e.trial);if(Rq&&(p.mat||0)>=Rq.C.mat){p.mat-=Rq.C.mat;p.sg=p.sg||{};p.sg[e.trial]=Rq.g+1;applySetGrades(p.sg);forged=e.trial;}}
+    if(e.trial){const Rq=forgeReq(e.trial);if(Rq&&(p.mat||0)>=Rq.C.mat){p.mat-=Rq.C.mat;const ids=Object.keys(SBASE).filter(id=>ITEMS[id].set===e.trial&&owned(id)),was=ids.map(id=>itNums(ITEMS[id]));p.sg=p.sg||{};p.sg[e.trial]=Rq.g+1;applySetGrades(p.sg);forged=e.trial;fgd=ids.map((id,i)=>({id,d:numsDelta(was[i],itNums(ITEMS[id]))}));}}
     else if(p.lvl>=6){const mc=e.story?.5:e.boss?.3:.03*(dist().off>=1?2:1);if(Math.random()<mc){p.mat=(p.mat||0)+1;matDrop=1;}}
     if(!setDrop&&!e.story&&e.league==null&&sceneAct()===6&&e.lvl>=p.lvl-1){const miss=[SETI.crownHelm,SETI.crownWeapon].filter(id=>!owned(id));if(miss.length&&Math.random()<(e.boss?.2:.05)){const c=pick(miss);p.bag.push(c);setDrop=c;}}
     if(!setDrop&&e.league!=null){let miss=[SETI.crownHelm,SETI.crownWeapon,SETI.crownArmor].filter(id=>!owned(id));if(!miss.length&&p.lvl>=22)miss=[SETI.horvatHelm,SETI.horvatRing,SETI.horvatWeapon].filter(id=>!owned(id));if(miss.length&&Math.random()<.3){const c=pick(miss);p.bag.push(c);setDrop=c;}}
@@ -190,6 +190,6 @@ function finish(res){
   addTired(7);advT(30);p.hp=Math.max(0,p.hp);p.gold+=gold;
   const qs=questEvents(F,res);
   const ups=gainXp(xp);
-  F.over={res,xp,gold,stolen,ups,qs,loot,setDrop,forged,matDrop,lg,ins,qiF,del,zs,trialLost:res!=='win'&&!!e.trial};
+  F.over={res,xp,gold,stolen,ups,qs,loot,setDrop,forged,fgd,matDrop,lg,ins,qiF,del,zs,trialLost:res!=='win'&&!!e.trial};
 }
 

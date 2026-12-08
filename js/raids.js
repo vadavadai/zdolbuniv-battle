@@ -43,8 +43,8 @@ function forgeView(){p.metK=1;const sets=Object.keys(SETS).filter(k=>Object.keys
   return `<p class="help" style="margin:0 0 8px">«Повний комплект на собі, заготовки на стіл, гроші в руку. А потім вийдеш зі мною на кулачки. Програєш — гроші за науку мої».</p>
   <div class="muted" style="margin-bottom:8px">Сталевих заготовок: <b class="num">${p.mat||0}</b> <span style="font-size:12px">· «Заготовки з клеймом РеМеЗе в чемпіонів по кишенях валяються. Буває, і в звичайних бійців на важких районах»</span></div>
   ${sets.length?sets.map(k=>{const R=forgeReq(k),t=sTier(k),g=sGrade(k);
-    return `<div class="setb"><div class="row" style="gap:8px"><b class="rarS${t} grow">${SETS[k].n}${g?` +${g}`:''}</b><span class="muted">${TIER_N[t]}</span></div>
-    ${R?`<div class="item-meta">Після гарту: ${TIER_N[Math.min(3,STIER[k]+g+1)].toLowerCase()} сет, речі до рів. ${R.need}</div>
+    return `<div class="setb"><div class="row" style="gap:8px"><b class="rarS${t} grow">${SETS[k].n}</b><span class="muted">${TIER_N[t]}</span></div>
+    ${R?`<div class="item-meta">Після гарту: ${TIER_N[t+1].toLowerCase()} сет, речі до рів. ${R.need}</div>
     <ul class="freq">${[[R.full,'увесь комплект на тобі'],[R.mat,`сталеві заготовки ${p.mat||0}/${R.C.mat}`],[R.gold,`${R.C.gold} грн за роботу`],[R.lvl,`твій рівень ${R.need}+`]].map(([ok,x])=>`<li class="${ok?'ok':''}">${ok?'✓':'✗'} ${x}</li>`).join('')}</ul>
     <button class="btn sm main" data-act="forge" data-k="${k}" ${R.full&&R.mat&&R.gold&&R.lvl?'':'disabled'}>Гартувати</button>`:'<div class="item-meta">«Тут уже нема шо гартувати. Краще не буде».</div>'}</div>`;}).join(''):'<p class="muted">«Нема в тебе нічого путнього. Принесеш сет, тоді й поговоримо».</p>'}`;}
 const qiLoc=k=>Object.keys(DIST).find(d=>DIST[d].merch.includes(QI[k].m));
