@@ -113,11 +113,12 @@ function viewStory(){
     return `<div class="panel pop" style="display:flex;flex-direction:column;gap:12px"><div class="lbl">${m.lbl?esc(m.lbl):'Завершено: '+esc(m.title)}</div>
       <p class="say">${m.text}</p>${m.rw?`<p class="coin">${m.rw}</p>`:''}<button class="btn main" data-act="msgok" style="align-self:flex-start">Далі</button></div>`;}
   const m=curMain();
-  if(!m){h+=`<div class="actban">${actImg(9)}<div class="actt"><span class="lbl">Епілог</span><h2>Нова легенда Здолбунова</h2></div></div>
+  if(!m){h+=`<div class="actban">${actImg(9)}<span class="acap">Епілог</span><div class="actt"><h2>Нова легенда Здолбунова</h2></div></div>
     <div class="panel pop" style="display:flex;flex-direction:column;gap:10px">${endingText().map(t=>`<p class="say">${t}</p>`).join('')}
     <button class="btn sm" data-act="replayend" style="align-self:flex-start">Переглянути фінал ще раз</button><p class="muted">Сюжет пройдено. Нічна ліга в Нєграх, вилазки в Шайбу, на Квасилів і на Басів Кут, побічні завдання — все це нікуди не ділося.</p></div>${flagsPanel()}`;}
   else{
-    h+=`<div class="actban">${actImg(m.act)}<div class="actt"><span class="lbl">Дія ${m.act} з 8</span><h2>${ACTS[m.act]}</h2></div></div>`;
+    h+=`<div class="actban">${actImg(m.act)}<b class="actno" aria-hidden="true">${m.act}</b><span class="acap">Дія ${m.act} <i>з 8</i></span><div class="actt"><h2>${ACTS[m.act]}</h2>
+      <div class="apips">${[1,2,3,4,5,6,7,8].map(i=>`<i class="${i<m.act?'done':i===m.act?'now':''}"></i>`).join('')}</div></div></div>`;
     h+=`<div class="panel pop quest"><div class="row" style="align-items:flex-start;flex-wrap:nowrap">${portrait(m.who)}
       <div class="grow"><div class="lbl">${esc(m.who)}</div><h3 style="font-size:20px;margin:2px 0 6px">${m.title}</h3>${m.goal.t!=='choice'&&p.lvl>=m.lvl&&qDone(m)?(d=>d.self?`<p class="say">${d.t}</p>`:`<p class="say">«${d.t}»</p>`)(doneLine(m)):`<p class="say">${tx(m.intro)}</p>`}</div></div>`;
     if(p.lvl<m.lvl)h+=`<p class="lockmsg">Потрібен рівень ${m.lvl}. Набирайся досвіду на арені.</p>`;

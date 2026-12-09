@@ -130,8 +130,25 @@ html[data-th],[data-th] body,[data-th] #scr{background:var(--tex),var(--bg)}
 [data-th=light] .log .r{border-color:#0002}
 
 /* ---------- банери, мапа, кнопка теми ---------- */
-[data-th] .actban{border:3px solid var(--ink);border-radius:3px;box-shadow:5px 5px 0 var(--shd)}
-[data-th] .actt h2{color:var(--sticker)}
+[data-th] .actban{border:3px solid var(--ink);border-radius:3px;box-shadow:5px 5px 0 var(--shd);height:190px;isolation:isolate}
+/* банер дії як обкладинка коміксу: растр, підпис-плашка, велика цифра, назва-наліпка */
+[data-th] .actban::after{z-index:1;background:linear-gradient(0deg,rgba(10,8,6,.88),rgba(10,8,6,.25) 55%,rgba(10,8,6,0) 80%)}
+[data-th] .actban::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(#000 1.1px,transparent 1.6px) 0 0/6px 6px;opacity:.45;
+  -webkit-mask:linear-gradient(0deg,#000 10%,#0000 70%);mask:linear-gradient(0deg,#000 10%,#0000 70%)}
+[data-th] .actno{position:absolute;z-index:2;right:22px;bottom:-40px;font:400 200px/1 var(--f-display);color:transparent;
+  -webkit-text-stroke:3px var(--sticker);opacity:.35;transform:skewX(-10deg);pointer-events:none;user-select:none}
+[data-th] .acap{position:absolute;z-index:3;left:14px;top:12px;background:var(--sticker);color:var(--sticker-fg);border:3px solid var(--ink);
+  box-shadow:4px 4px 0 var(--shd);padding:5px 10px 4px;font:400 14px/1 var(--f-display);text-transform:uppercase;letter-spacing:.06em;transform:rotate(-2deg)}
+[data-th] .acap i{font-style:normal;opacity:.6;font-size:.85em}
+[data-th] .actt{z-index:3;left:18px;bottom:14px;text-shadow:none}
+[data-th] .actt h2{margin:0;font:400 clamp(26px,5vw,46px)/1.05 var(--f-display);text-transform:uppercase;color:var(--sticker);
+  -webkit-text-stroke:6px #000;paint-order:stroke fill;text-shadow:4px 4px 0 #000;transform:rotate(-1.5deg) skewX(-6deg);transform-origin:left bottom}
+[data-th] .apips{display:flex;gap:5px;margin-top:12px}
+[data-th] .apips i{width:20px;height:9px;border:2px solid #000;background:#ffffff38;transform:skewX(-20deg)}
+[data-th] .apips i.done{background:var(--sticker)}
+[data-th] .apips i.now{background:#fff;box-shadow:0 0 0 2px var(--sticker)}
+@media (max-width:600px){[data-th] .actno{font-size:140px;bottom:-26px}[data-th] .actban{height:170px}}
 [data-th] .map{border:3px solid var(--ink);border-radius:3px;box-shadow:5px 5px 0 var(--shd)}
 [data-th] .mtitle{color:var(--sticker);text-shadow:2px 2px 0 #000;opacity:1;text-transform:uppercase}
 [data-th] .thbtn{font-size:15px;line-height:1;padding:3px 8px}
