@@ -1,6 +1,6 @@
 // ---------- Рендер ----------
 function syncWorld(){if(!p)return;const h=p.q.flags.horvat,N=DIST.negry;
-  if(h&&h!=='joined'&&h!=='stayed'){N.host='Гуцал';N.tav='Наливайка на вокзалі';}else{N.host='Зюзік';N.tav='Наливайка на вокзалі';}}
+  if(h&&h!=='joined'&&h!=='stayed'){N.host='Дикій';N.tav='Наливайка на вокзалі';}else{N.host='Зюзік';N.tav='Наливайка на вокзалі';}}
 const EGGS=7;const RENAME_COST=()=>50*p.lvl;
 function egg(k,t,txt,rw){if(!p||(p.eggs=p.eggs||[]).includes(k))return false;p.eggs.push(k);if(rw)giveRw(rw);state.egg={t,txt,rw:rw?rwText(rw):'',n:p.eggs.length};save();return true;}
 function viewEgg(){const E=state.egg;return `<div class="modal" role="dialog" aria-label="Великодка"><div class="panel egg pop" style="max-width:480px;width:100%;display:flex;flex-direction:column;gap:10px">
@@ -61,12 +61,12 @@ function viewHeader(inFight){
 }
 function flagsPanel(){const f=p.q.flags,a=Object.keys(FLAG_TXT).filter(k=>f[k]&&FLAG_TXT[k][f[k]]).map(k=>FLAG_TXT[k][f[k]]);if(!a.length)return '';
   return `<details class="panel flags" style="margin-top:12px;max-width:720px"><summary class="lbl">Твої рішення (${a.length})</summary><ul>${a.map(t=>`<li>${t}</li>`).join('')}</ul></details>`;}
-const NPC_TALK={'Старий боксер':['колись ходив у зал Булата','Булата нема, а бити ще є кого. Шо треба?'],'Сєрий':['бармен «Бандерштабу»','О, заходь. Пиво потім, спочатку справа.'],'Булат':['тренер з Центру','Стійку тримай. Руки вище. Шо, поговорить прийшов?'],
- 'Едік':['букмекер з Базару','Тсс. Маю для тебе одну ставочку.'],get 'Жора'(){return ['Едіків брат, тримає його ларьок',zhoraBeat()?'Тільки не по морді, я ще з минулого разу не відійшов. Шо треба?':'Ти здав мого брата. Ще поговоримо, і не тут.'];},'Назарчік':['бармен «Мальви»','Посьолок слабких не любить. А ти ніби нічо.'],
- 'Гуцал':['наливайка на вокзалі','В Нєграх просто так не балакають. Шо треба?'],'Люда':['сусідка з п’ятого під’їзду','Ой, синочку, добре, шо ти тут. Поможеш?'],
+const NPC_TALK={'Старий боксер':['колись ходив у зал Блата','Блата нема, а бити ще є кого. Шо треба?'],'Сєрий':['бармен «Бандерштабу»','О, заходь. Пиво потім, спочатку справа.'],'Блат':['тренер з Центру','Стійку тримай. Руки вище. Шо, поговорить прийшов?'],
+ 'Едік':['букмекер з Базару','Тсс. Маю для тебе одну ставочку.'],get 'Юра'(){return ['Едіків брат, тримає його ларьок',zhoraBeat()?'Тільки не по морді, я ще з минулого разу не відійшов. Шо треба?':'Ти здав мого брата. Ще поговоримо, і не тут.'];},'Назарчік':['бармен «Мальви»','Посьолок слабких не любить. А ти ніби нічо.'],
+ 'Дикій':['наливайка на вокзалі','В Нєграх просто так не балакають. Шо треба?'],'Ірина':['сусідка з п’ятого під’їзду','Ой, синочку, добре, шо ти тут. Поможеш?'],
  'Людка':['своя людина на Базарі','Ти мене не бачив. Але раз уже бачиш — є діло.'],'Тамара':['чебуречна на Базарі','Чебурек хочеш? Тоді поможи спочатку.'],
  'Вадя':['гаражі на Посьолку','Здоров. Руки в мазуті, тож не обіймаємось.'],'Алла':['продає сємки на Базарчіку','Ой, який хлопчик гарний. Сємок насипати?'],
- 'Степан':['дід-рибак з Богдашева','Тихо, клює… Ну, кажи, чого прийшов.'],'Петрович':['сторож на ЦШК','На складі все порахов… майже все. Слухай сюди.'],
+ 'Захар':['дід-рибак з Богдашева','Тихо, клює… Ну, кажи, чого прийшов.'],'Миколайович':['сторож на ЦШК','На складі все порахов… майже все. Слухай сюди.'],
  'Свєта':['заправка на переїзді','Заправлятись будеш? Ні? Тоді хоч вислухай.'],'Толік':['запчастини на переїзді','Все є, шо хочеш. Але спершу поможи мені.'],
  'Зюзік':['айтішник з Нєгрів','А, це ти. Сідай, тільки на дроти не наступи.'],'Тарас':['Нова пошта, відділення №1','Без черги? Ну добре, тобі можна. Слухай…'],
  'Ромічь':['лавка біля гаражів','…О. Привіт. Можна тебе на хвилинку?'],'Вада':['айтішник з Посьолку','Пінг є, ти тут. Маю для тебе задачу.'],
@@ -75,7 +75,7 @@ const NPC_TALK={'Старий боксер':['колись ходив у зал 
 const npcTalk=w=>{const k=Object.keys(NPC_TALK).find(x=>w.includes(x));return k?NPC_TALK[k]:['місцевий','Шо, по ділу?'];};
 function merchFace(M,cls,size){if(M.rpt!=null)return rptImg(M.rpt,cls);const q=ptKey(M.who);return q?ptImg(q,cls):sprBox(M.look,size);}
 function npcFace(w,big){if(/Старий боксер/.test(w))return rptImg(EV_PT.veteran,big?'qpt npbig':'qpt');const q=ptKey(w);if(q)return ptImg(q,big?'qpt npbig':'qpt');const k=Object.keys(NPC_LOOK).find(x=>w.includes(x));return sprBox(k?NPC_LOOK[k]:{spr:'gop',filter:'none'},big?96:72);}
-const SAB_HOME={'Назарчік':'posyolok','Едік':'bazar','Жора':'bazar','Старий боксер':'center','Сєрий':'center','Булат':'center','Зюзік':'negry','Гуцал':'negry'};
+const SAB_HOME={'Назарчік':'posyolok','Едік':'bazar','Юра':'bazar','Старий боксер':'center','Сєрий':'center','Блат':'center','Зюзік':'negry','Дикій':'negry'};
 function sabOffer(w,here){const Z=sabSt(),S=SAB[Z.i];return S&&S.who===w&&SAB_HOME[w]===here&&p.lvl>=S.lvl&&(!S.when||S.when===curPeriod())?S:null;}
 function npcState(w,here){{const S=sabOffer(w,here);if(S&&sabSt().heard!==S.id)return 'new';}const qs=SIDE.filter(s=>s.who===w&&s.loc===here);
   if(qs.some(s=>p.q.taken.includes(s.id)&&!p.q.done.includes(s.id)&&p.lvl>=s.lvl&&qDone(s)))return 'ready';
@@ -90,7 +90,7 @@ function viewNpc(w,here){const [role,hi]=npcTalk(w),qs=SIDE.filter(s=>s.who===w&
   let b='';const SO=sabOffer(w,here),Zs=sabSt();
   if(SO&&Zs.heard!==SO.id)b+=`<div class="dline"><p class="say">«${SO.intro}»</p><div class="opts"><button class="btn main" data-act="sabok">Розберуся</button><button class="btn" data-act="npc" data-k="">Не зараз</button></div></div>`;
   else if(SO)b+=`<div class="dline"><p class="say">«Ну шо, як там те діло? ${DIST[SO.loc].n}, ${SO.place}. Я на тебе розраховую.»</p></div>`;
-  if(/Булат/.test(w)&&p.talents.length)b+=`<div class="dline"><p class="say">«Шо, не так прокачався? Можу переучити. Тільки не задарма.»</p><div class="opts"><button class="btn" data-act="talreset" ${p.gold<talResetCost()?'disabled':''}>Перебрати таланти за ${talResetCost()} грн</button></div></div>`;
+  if(/Блат/.test(w)&&p.talents.length)b+=`<div class="dline"><p class="say">«Шо, не так прокачався? Можу переучити. Тільки не задарма.»</p><div class="opts"><button class="btn" data-act="talreset" ${p.gold<talResetCost()?'disabled':''}>Перебрати таланти за ${talResetCost()} грн</button></div></div>`;
   ready.forEach(s=>{b+=`<div class="dline"><p class="say">«Ну шо, як там «${s.title}»? О, бачу, зроблено. Тримай, як домовлялись.»</p>
     <div class="opts"><button class="btn main" data-act="claim" data-k="${s.id}">Забрати: ${rwText(s.rw)}</button></div></div>`;});
   wip.forEach(s=>{const pr=p.lvl>=s.lvl?qProg(s):0,n=qNeed(s);b+=`<div class="dline"><p class="say">«${s.goal.t==='visit'?`Ти ще тут? Тебе вже чекають у районі «${DIST[s.goal.to].n}».`:s.goal.t==='fetch'?`Ну шо, знайшов «${QI[s.goal.k].n}»? Розпитай людей, хтось та й знає.`:'Ну як, просувається? Я почекаю.'}»</p>
@@ -382,27 +382,27 @@ for(const k in CONS)if(CONS[k].tired&&!CONS[k].now)CONS[k].d+='. Проганя�
 for(const k in CONS){const f=CONS[k].pr;CONS[k].pr=l=>Math.round(f(l)*(1+l*.05));}
 const ARM=['helmet','armor','belt','boots'];
 const MERCH={
-  sport:{n:'Спорттовари «Чемпіон»',who:'продавець Аркадій',sub:'одяг і взуття',t:'Все фірмове, з чеками. Тому й дорожче, ніж на Базарі, не дивись так.',look:{spr:'it1',filter:'none'},slots:ARM,lo:1,hi:10,pm:1.15},
+  sport:{n:'Спорттовари «Чемпіон»',who:'продавець Вася',sub:'одяг і взуття',t:'Все фірмове, з чеками. Тому й дорожче, ніж на Базарі, не дивись так.',look:{spr:'it1',filter:'none'},slots:ARM,lo:1,hi:10,pm:1.15},
   lombard:{n:'Ломбард Макса',who:'Макс',sub:'аксесуари, трохи зброї',t:'Ланцюжки, годинники, печатки. Є й пару ножів, шо люди в заклад лишили. А для своїх і дещо з-під прилавка.',look:{spr:'n_maks',filter:'none'},slots:['ring','weapon'],lo:1,hi:12,whi:3,pm:1.1,rare:1},
-  apteka:{n:'Аптека на Центрі',who:'фармацевтка Люда',sub:'аптечки й енергетики',t:'Без рецепта? Ну, тобі можна. Тільки не кажи нікому.',look:{spr:'majf3',filter:'none'},pot:1,cons:['rage','whet','agil','iron']},
+  apteka:{n:'Аптека на Центрі',who:'фармацевтка Ірина',sub:'аптечки й енергетики',t:'Без рецепта? Ну, тобі можна. Тільки не кажи нікому.',look:{spr:'majf3',filter:'none'},pot:1,cons:['rage','whet','agil','iron']},
   stefa:{n:'Секонд Людки',who:'Людка',sub:'одяг дешево',t:'Куртки, каски, берці. Все з Європи, майже нове! А кожанку он ту без правильних чобіт не носи, бо не та рівновага.',look:{spr:'n_pindra',filter:'none'},slots:ARM,lo:1,hi:9,pm:.85},
   cheburek:{n:'Чебуречна Тамари',who:'тьотя Тамара',sub:'їжа й аптечки',t:'Чебурек з’їв, і можна знов битися. Аптечки теж є, під прилавком.',look:{spr:'majf1',filter:'none'},pot:1,cons:['cheburek']},
-  barakholka:{get n(){return edikOut()?'Барахолка Жори':'Барахолка Едіка';},get who(){return edikOut()?'Жора Базарний':'Едік';},sub:'вживане й рідкісне',get t(){return edikOut()&&!zhoraBeat()?'Чого витріщився? Брат через тебе сидить. Купуй і йди, поки я добрий. Все б/у, але живе.':edikOut()?'Знов ти? Фінгал ще світить, а ти вже по товар. Ну, купуй. Брат сидить, а ларьок сам себе не втримає. Все б/у, але живе.':'Все б/у, але живе. Звідки — не питай.';},get look(){return edikOut()?{spr:'b_zhora',filter:'none'}:{spr:'n_edik',filter:'none'};},junk:1},
+  barakholka:{get n(){return edikOut()?'Барахолка Юри':'Барахолка Едіка';},get who(){return edikOut()?'Юра':'Едік';},sub:'вживане й рідкісне',get t(){return edikOut()&&!zhoraBeat()?'Чого витріщився? Брат через тебе сидить. Купуй і йди, поки я добрий. Все б/у, але живе.':edikOut()?'Знов ти? Фінгал ще світить, а ти вже по товар. Ну, купуй. Брат сидить, а ларьок сам себе не втримає. Все б/у, але живе.':'Все б/у, але живе. Звідки — не питай.';},get look(){return edikOut()?{spr:'b_zhora',filter:'none'}:{spr:'n_edik',filter:'none'};},junk:1},
   vadia:{n:'Гараж Ваді',who:'Вадя',sub:'зброя дешево',t:'Бити, ланцюги, ножі. Для спорту, звісно. Своїм знижка.',look:{spr:'n_vadia',filter:'none'},slots:['weapon'],lo:1,hi:8,pm:.9},
   nina:{n:'Тьотя Алла на Базарчіку',who:'тьотя Алла',sub:'сємки й сигарети',t:'Сємки жарені, сігарєти поштучно. Шо, малий, на бій зібрався? Бери пачку, нерви ж треба чимось лікувати.',look:{spr:'gopf',filter:'none'},pot:.85,cons:['semki','sigi']},
-  stepan:{n:'Ларьок діда Степана',who:'дід Степан, рибак',sub:'зброя, взуття, юшка',t:'Сокири, чоботи, ремні. Все, шо треба мужику в лісі й на ставку.',look:{spr:'n_pezdyur',filter:'hue-rotate(80deg)'},slots:['weapon','boots','belt'],lo:3,hi:12,pm:1,pot:1.2,cons:['yushka']},
-  sklad:{n:'Склад ЦШК',who:'комірник Петрович',sub:'важкий захист і зброя',t:'Списане, але міцне. Як і я. Броню в мене дешевше візьмеш, ніж деінде.',look:{spr:'kachok3',filter:'none'},slots:['weapon',...ARM],lo:7,hi:16,pm:.9,pot:1,cons:['kompot']},
+  stepan:{n:'Ларьок діда Захара',who:'дід Захар, рибак',sub:'зброя, взуття, юшка',t:'Сокири, чоботи, ремні. Все, шо треба мужику в лісі й на ставку.',look:{spr:'n_pezdyur',filter:'hue-rotate(80deg)'},slots:['weapon','boots','belt'],lo:3,hi:12,pm:1,pot:1.2,cons:['yushka']},
+  sklad:{n:'Склад ЦШК',who:'комірник Миколайович',sub:'важкий захист і зброя',t:'Списане, але міцне. Як і я. Броню в мене дешевше візьмеш, ніж деінде.',look:{spr:'kachok3',filter:'none'},slots:['weapon',...ARM],lo:7,hi:16,pm:.9,pot:1,cons:['kompot']},
   tolik:{n:'Гараж на переїзді',who:'Толік-метал',sub:'зброя й ремені',t:'З будь-якої машини шось можна зняти. А тим шось — когось вдарити.',look:{spr:'gop3',filter:'none'},slots:['weapon','belt'],lo:3,hi:14,pm:1.05},
   sveta:{n:'Заправка на трасі',who:'операторка Свєта',sub:'аксесуари, хот-доги',t:'Ароматизатори, брелоки, хот-доги. Кава автоматна, але б’є в голову.',look:{spr:'majf',filter:'none'},slots:['ring'],lo:1,hi:16,pm:1,pot:1.1,cons:['kava','hotdog','rage','agil']},
   just:{n:'Репетиційна база «Цельсію»',who:'Джаст',sub:'захист і майки',t:'Тут не продають, тут видають своїм. Зверху мерч «Цельсію», під ним броня. Ну, і тим, хто платить, теж видають.',look:{spr:'p_just',filter:'none'},slots:[...ARM,'ring'],lo:14,hi:24,pm:1.2,pot:1.3,cons:['iron','rage']},
   bspace:{n:'«Епіцентр», відділ техніки',who:'Анатоліч',sub:'аксесуари й гаджети',t:'Анатоліч відкладає накладну: «Шо треба? Нема на полиці — є на складі. Нема на складі — значить, не треба».',look:{spr:'p_bspace',filter:'none'},slots:['ring','helmet'],lo:14,hi:24,pm:1.2,rare:1},
   bohush:{n:'Склад Рівнегазу',who:'Палич',sub:'зброя і взуття',t:'Ключі, труби, робочі чоботи. Шо списали, те й віддаю. Майже задарма.',look:{spr:'p_bohush',filter:'none'},slots:['weapon','boots','belt'],lo:14,hi:24,pm:1.15},
-  shnyr:{n:'Чорний ринок під мостом',who:'Шнир',sub:'топові речі, дорого',t:'Тут є все. Ціна теж є. Торгуватися не будем.',look:{spr:'b_shnyr',filter:'none'},slots:['weapon',...ARM,'ring'],lo:10,hi:20,pm:1.25,pot:1.5,cons:['nichnyi'],rare:1}};
+  shnyr:{n:'Чорний ринок під мостом',who:'Закон',sub:'топові речі, дорого',t:'Тут є все. Ціна теж є. Торгуватися не будем.',look:{spr:'b_shnyr',filter:'none'},slots:['weapon',...ARM,'ring'],lo:10,hi:20,pm:1.25,pot:1.5,cons:['nichnyi'],rare:1}};
 for(const k in MERCH)MERCH[k].ex=EXI[k]||[];
 // Предмети для завдань
 const QI={trava:{n:'Трав’яний збір',m:'nina',pr:25,drop:'bogdashiv',found:'Після бійки на узбіччі ти помічаєш звіробій і м’яту. Назбирав повну жменю: вийшов цілий трав’яний збір.',
     rum:{loc:['center','posyolok'],t:'Бабці з Центру п’ють тільки той збір, шо тьотя Алла на Базарчіку з-під прилавка продає. Хоча кажуть, по лісосмугах біля траси того зілля повно, тільки там б’ються щоночі.'}},
-  ryba:{n:'Свіжі карасі',m:'stepan',pr:40,drop:'bogdashiv',found:'Переможений рибалка-браконьєр мовчки віддає тобі відро з карасями. «Забирай, тільки Степану не кажи».',
+  ryba:{n:'Свіжі карасі',m:'stepan',pr:40,drop:'bogdashiv',found:'Переможений рибалка-браконьєр мовчки віддає тобі відро з карасями. «Забирай, тільки Захару не кажи».',
     rum:{loc:['bazar','bogdashiv'],t:'Карасі на Базарі не ловляться, ясно. Їх або в діда на ставку купують, або в браконьєрів відбирають. Браконьєри, правда, б’ються.'}},
   zapchast:{n:'Карбюратор до «Пежо 308»',m:'tolik',pr:120,drop:'zdovbytsia',found:'За ареною стоїть розібрана «Пежо 308». Переможений власник махає рукою: «Бери вже той карбюратор, мені не жалко».',
     rum:{loc:['posyolok','zdovbytsia'],t:'Запчастини до французів у нас тільки за переїздом. Або в гаражі, де дорого, або з машин, власники яких програли бійку.'}},
@@ -420,10 +420,10 @@ const qiWanted=k=>SIDE.some(s=>s.goal.t==='fetch'&&s.goal.k===k&&p.q.taken.inclu
 {const dl=k=>k&&DIST[k]?DIST[k].lvl:1,dx=k=>k&&DIST[k]?DIST[k].lvl:99,md=m=>Object.keys(DIST).find(d=>DIST[d].merch.includes(m));
   SIDE.forEach(q=>{const g=q.goal;let L=Math.max(q.lvl,dl(q.loc),dl(g.to),dl(g.at));if(g.t==='fetch'&&QI[g.k])L=Math.max(L,Math.min(dx(md(QI[g.k].m)),dx(QI[g.k].drop)));q.lvl=L;});
   SAB.forEach(z=>{z.lvl=Math.max(z.lvl,dl(z.loc));});}
-MERCH.kuzia={n:'Майстерня Кузьмича',who:'дід Кузьмич',sub:'майстерня',t:'Шо приніс? Показуй. Тільки руками не чіпай, тут все гаряче.',look:{spr:'n_pezdyur',filter:'sepia(.7)'},forge:1,ex:[]};
-const kuzmich=g=>makeEnemy(p.lvl+2+Math.min(g,3),false,{name:'Кузьмич',arch:'Качок',hpMul:1.3+.15*g,pts:5+2*g,ai:'smart',dodgeB:3+2*g});
-const LEAGUE=[{n:'Боря Вокзальний',a:'Качок'},{n:'Стас Під Мостом',a:'Гопнік'},{n:'Ігорьок Старомильський',a:'Айтішнік'},{n:'Валєра Шлагбаум',a:'Качок'},
-  {n:'Брати з Віл',a:'Мажор'},{n:'Хакер Мурчик',a:'Айтішнік'},{n:'Тренер Тузік',a:'Гопнік'},{n:'Майор у відставці',a:'Качок'},{n:'Тінь Безликого',m:1},{n:'Бос',a:'Гопнік',rage:1,boss:1}];
+MERCH.kuzia={n:'Майстерня Олексійовича',who:'дід Олексійович',sub:'майстерня',t:'Шо приніс? Показуй. Тільки руками не чіпай, тут все гаряче.',look:{spr:'n_pezdyur',filter:'sepia(.7)'},forge:1,ex:[]};
+const kuzmich=g=>makeEnemy(p.lvl+2+Math.min(g,3),false,{name:'Олексійович',arch:'Качок',hpMul:1.3+.15*g,pts:5+2*g,ai:'smart',dodgeB:3+2*g});
+const LEAGUE=[{n:'Будулай',a:'Качок'},{n:'Стасян',a:'Гопнік'},{n:'Ігорьок Старомильський',a:'Айтішнік'},{n:'Валєра Шлагбаум',a:'Качок'},
+  {n:'Гриша з Віл',a:'Мажор'},{n:'Пітон',a:'Айтішнік'},{n:'Тренер Міша',a:'Гопнік'},{n:'Майор у відставці',a:'Качок'},{n:'Тінь Безликого',m:1},{n:'Бос',a:'Гопнік',rage:1,boss:1}];
 const leagueOn=()=>afterGucal();
 function leagueFoe(){const L=p.league,r=L.rank,D=LEAGUE[r],sn=L.season||0;
   const e=makeEnemy(p.lvl+Math.floor(r/2)+2*sn,true,{name:D.n+(D.boss?' (реванш)':''),arch:D.a,mirror:D.m,rage:D.rage,hpMul:1.1+.06*r+.1*sn+(D.boss?.25:0),pts:2+r+2*sn,ai:r>=4||D.m?(D.m?'mirror':'smart'):null,dodgeB:Math.floor(r/2)+sn,critB:Math.floor(r/3)+sn});

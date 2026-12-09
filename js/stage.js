@@ -26,22 +26,22 @@ function img(src){if(!IMG[src]){const i=new Image();i.src=src;IMG[src]=i;}return
 const sheet=(spr,anim)=>img(`assets/lpc/${RES(spr)}.webp`);
 const BGS={arena:'assets/bg/street3.png',1:'assets/bg/street3.png',2:'assets/bg/street1.png',3:'assets/bg/street2.png',4:'assets/bg/street3.png',5:'assets/bg/street4.png',6:'assets/bg/street1.png'};
 const BANNER={1:'assets/bg_s/sky3.png',2:'assets/bg_s/sky4.png',3:'assets/bg/street2.png',4:'assets/bg_s/sky6.png',5:'assets/bg_s/sky1.png',6:'assets/bg_s/sky7.png',7:'assets/bg_s/sky4.png',8:'assets/bg/street3.png',9:'assets/bg_s/sky2.png'};
-const NPC_LOOK={'Сєрий':{spr:'n_serij',filter:'none'},'Булат':{spr:'n_bulat',filter:'none'},'Едік':{spr:'n_edik',filter:'none'},'Назарчік':{spr:'n_pezdyur',filter:'none'},
-  'Гуцал':{spr:'b_gucal',filter:'none'},'Вампір':{spr:'b_vampir',filter:'none'},'Тоха':{spr:'n_toha',filter:'none'},'Кум':{spr:'b_kum',filter:'none'},'Ромічь':{spr:'n_romich',filter:'saturate(.45) brightness(.85)'},'Бос':{spr:'b_boss',filter:'none'},'Людка':{spr:'n_pindra',filter:'none'},
+const NPC_LOOK={'Сєрий':{spr:'n_serij',filter:'none'},'Блат':{spr:'n_bulat',filter:'none'},'Едік':{spr:'n_edik',filter:'none'},'Назарчік':{spr:'n_pezdyur',filter:'none'},
+  'Дикій':{spr:'b_gucal',filter:'none'},'Вампір':{spr:'b_vampir',filter:'none'},'Тоха':{spr:'n_toha',filter:'none'},'Кум':{spr:'b_kum',filter:'none'},'Ромічь':{spr:'n_romich',filter:'saturate(.45) brightness(.85)'},'Бос':{spr:'b_boss',filter:'none'},'Людка':{spr:'n_pindra',filter:'none'},
   'Вадя':{spr:'n_vadia',filter:'none'},'Макс':{spr:'n_maks',filter:'none'},'Зюзік':{spr:'b_zyuzik',filter:'none'},'Ілюха':{spr:'b_ilyuha',filter:'none'},'Михал':{spr:'b_mykhal',filter:'none'},
-  'Клімашевич':{spr:'b_klima',filter:'none'},'Діма':{spr:'b_talash',filter:'none'},'Зага':{spr:'b_zaga',filter:'none'},'Алік':{spr:'b_alik',filter:'none'},'Пася':{spr:'b_pasya',filter:'none'},
-  'Люда':{spr:'majf3',filter:'none'},'Тамара':{spr:'majf1',filter:'none'},'Алла':{spr:'gopf',filter:'none'},'Степан':{spr:'n_pezdyur',filter:'hue-rotate(80deg)'},
+  'Сєрьога':{spr:'b_klima',filter:'none'},'Дімон':{spr:'b_talash',filter:'none'},'Загон':{spr:'b_zaga',filter:'none'},'Лумич':{spr:'b_alik',filter:'none'},'Скевич':{spr:'b_pasya',filter:'none'},
+  'Ірина':{spr:'majf3',filter:'none'},'Тамара':{spr:'majf1',filter:'none'},'Алла':{spr:'gopf',filter:'none'},'Захар':{spr:'n_pezdyur',filter:'hue-rotate(80deg)'},
   'Вада':{spr:'it3',filter:'saturate(.8)'},'Тарас':{spr:'it2',filter:'hue-rotate(-40deg) saturate(1.6)'},
-  'Петрович':{spr:'kachok3',filter:'none'},'Толік':{spr:'gop3',filter:'none'},'Свєта':{spr:'majf',filter:'none'},
+  'Миколайович':{spr:'kachok3',filter:'none'},'Толік':{spr:'gop3',filter:'none'},'Свєта':{spr:'majf',filter:'none'},
   'Джаст':{spr:'p_just',filter:'none'},'Анатоліч':{spr:'p_bspace',filter:'none'},'Палич':{spr:'p_bohush',filter:'none'},
-  'Некроз':{spr:'b_nekroz',filter:'none'},'Мякіш':{spr:'b_myakish',filter:'none'},'Жора':{spr:'b_zhora',filter:'none'},
-  'Кабан':{spr:'b_kaban',filter:'none'},'Шнир':{spr:'b_shnyr',filter:'none'},'Рівненський':{spr:'b_rivne',filter:'none'}};
+  'Некроз':{spr:'b_nekroz',filter:'none'},'Мякіш':{spr:'b_myakish',filter:'none'},'Юра':{spr:'b_zhora',filter:'none'},
+  'Кабан':{spr:'b_kaban',filter:'none'},'Закон':{spr:'b_shnyr',filter:'none'},'Форсунка':{spr:'b_rivne',filter:'none'}};
 NPC_LOOK['Хорват']=NPC_LOOK['Зюзік'];
-const STORY_LOOK={'Клімашевич':{...NPC_LOOK['Клімашевич'],k:1.15},'Діма Талашок':{...NPC_LOOK['Діма'],k:1.1},'Зага':{...NPC_LOOK['Зага'],k:1.05},'Вампір':{...NPC_LOOK['Вампір'],k:1.15},
-  'Безликий':{spr:'b_faceless',filter:'none',k:1},'Алік і Пася':{...NPC_LOOK['Алік'],k:1.05},'Бос':{...NPC_LOOK['Бос'],k:1.25},'Кум':{...NPC_LOOK['Кум'],k:1.12},
-  'Ілюха':{...NPC_LOOK['Ілюха'],k:1.05},'Михал':{...NPC_LOOK['Михал'],k:1.1},'Зюзік':{...NPC_LOOK['Зюзік'],k:1.05},'Гуцал':{...NPC_LOOK['Гуцал'],k:1.1},
-  'Розсіяний Некроз':{...NPC_LOOK['Некроз'],k:1.2},'Льоха Мякіш':{...NPC_LOOK['Мякіш'],k:1.12},'Хорват':{...NPC_LOOK['Зюзік'],k:1.1},'Жора Базарний':{...NPC_LOOK['Жора'],k:1.05},
-  'Кабан':{...NPC_LOOK['Кабан'],k:1.2},'Шнир':{...NPC_LOOK['Шнир'],k:1.1},'Рівненський з гаражів':{...NPC_LOOK['Рівненський'],k:1.05}};
+const STORY_LOOK={'Сєрьога':{...NPC_LOOK['Сєрьога'],k:1.15},'Дімон':{...NPC_LOOK['Дімон'],k:1.1},'Загон':{...NPC_LOOK['Загон'],k:1.05},'Вампір':{...NPC_LOOK['Вампір'],k:1.15},
+  'Безликий':{spr:'b_faceless',filter:'none',k:1},'Лумич і Скевич':{...NPC_LOOK['Лумич'],k:1.05},'Бос':{...NPC_LOOK['Бос'],k:1.25},'Кум':{...NPC_LOOK['Кум'],k:1.12},
+  'Ілюха':{...NPC_LOOK['Ілюха'],k:1.05},'Михал':{...NPC_LOOK['Михал'],k:1.1},'Зюзік':{...NPC_LOOK['Зюзік'],k:1.05},'Дикій':{...NPC_LOOK['Дикій'],k:1.1},
+  'Розсіяний Некроз':{...NPC_LOOK['Некроз'],k:1.2},'Льоха Мякіш':{...NPC_LOOK['Мякіш'],k:1.12},'Хорват':{...NPC_LOOK['Зюзік'],k:1.1},'Юра':{...NPC_LOOK['Юра'],k:1.05},
+  'Кабан':{...NPC_LOOK['Кабан'],k:1.2},'Закон':{...NPC_LOOK['Закон'],k:1.1},'Міша Форсунка':{...NPC_LOOK['Форсунка'],k:1.05}};
 const FEM_SPR={'Гопнік':'gopf','Мажор':'majf','Айтішнік':'itf','Качок':'kachf'};
 const ARCH_SPR={'Гопнік':'gopx','Качок':'kachx','Мажор':'majx','Айтішнік':'itx','Чемпіон':'kachx'};
 function gearOv(f){return{};}
@@ -52,7 +52,7 @@ function heroLook(k){const a=p&&p.equip.armor&&ITEMS[p.equip.armor];let v='',f='
 function look(f,side){
   if(side==='p')return heroLook();
   if(f.look)return f.look;
-  if(f.name==='Тінь Безликого'&&STORY_LOOK['Безликий'])return{...STORY_LOOK['Безликий'],filter:'brightness(.55) saturate(.4)'};if(f.name==='Кузьмич')return{spr:'kachx1',filter:'sepia(.3)',k:1.06};if(STORY_LOOK[f.name])return{...STORY_LOOK[f.name],...gearOv(f)};
+  if(f.name==='Тінь Безликого'&&STORY_LOOK['Безликий'])return{...STORY_LOOK['Безликий'],filter:'brightness(.55) saturate(.4)'};if(f.name==='Олексійович')return{spr:'kachx1',filter:'sepia(.3)',k:1.06};if(STORY_LOOK[f.name])return{...STORY_LOOK[f.name],...gearOv(f)};
   const h=f.hue||0;if(f.boss){const rv=RIVALS.findIndex(r=>r.name===f.name),ci=rv>=0?rv*2+1:Math.floor(h*7.3+(f.name||'').length*5);return{spr:'champ'+(ci%12),filter:'none',k:1.05,...gearOv(f)};}
   const spr=f.fem&&FEM_SPR[f.arch]?FEM_SPR[f.arch]:ARCH_SPR[f.arch]||'gop';
   const v=Math.floor(h/60)%6,filter=spr==='kachx'&&f.boss?'saturate(1.3) brightness(1.08)':'none';
@@ -218,7 +218,7 @@ function loop(ts){const S=Stage,rdt=Math.min(.05,Math.max(0,(ts-S.last)/1000));l
 function sprBox(L,size){const m=SPR[RES(L.spr)],n=m.idle.n,f=m.f,bb=m.bb,k=size*.8/(bb[3]-bb[1]),cx=(bb[0]+bb[2])/2;
   const x0=-(cx*k-size/2),y0=-(bb[1]*k-size*.12);
   return `<div class="pframe" style="width:${size}px;height:${size}px"><div class="spr" style="background-image:url(assets/lpc_s/${RES(L.spr)}.webp);background-size:${(8*f*k).toFixed(1)}px ${(6*f*k).toFixed(1)}px;--x0:${x0.toFixed(1)}px;--x1:${(x0-n*f*k).toFixed(1)}px;--y0:${y0.toFixed(1)}px;animation-timing-function:steps(${n});animation-duration:${(n*.6).toFixed(2)}s;animation-delay:-${(Math.random()*n*.6).toFixed(2)}s;filter:${L.filter||'none'}"></div></div>`;}
-const PT={"alik":0,"backspace":1,"bezlykyi":2,"bogush":3,"bos":4,"bulat":5,"deb":6,"dima":7,"edik":8,"gop":9,"gucal":10,"ilyuha":11,"just":12,"kaban":13,"klima":14,"kum":15,"luda":16,"maks":17,"myakish":18,"mykhal":19,"nazarchik":20,"nekroz":21,"nina":22,"pasya":23,"petrovych":24,"pindra":25,"rivnensky":26,"romich":27,"serij":28,"shnyr":29,"stepan":30,"sveta":31,"tamara":32,"taras":33,"toha":34,"tolik":35,"vadia":36,"vampir":37,"zaga":38,"zhora":39,"zyuzik":40,"alla":41},PTC=8,PTR=6,PTN={"Сєрий":"serij","Булат":"bulat","Едік":"edik","Назарчік":"nazarchik","Гуцал":"gucal","Вампір":"vampir","Тоха":"toha","Кум":"kum","Ромічь":"romich","Бос":"bos","Людка":"pindra","Вадя":"vadia","Макс":"maks","Зюзік":"zyuzik","Хорват":"zyuzik","Ілюха":"ilyuha","Михал":"mykhal","Клімашевич":"klima","Діма":"dima","Зага":"zaga","Алік":"alik","Пася":"pasya","Люда":"luda","Тамара":"tamara","Ніна":"nina","Степан":"stepan","Вада":"deb","Тарас":"taras","Петрович":"petrovych","Толік":"tolik","Свєта":"sveta","Джаст":"just","Анатоліч":"backspace","Палич":"bogush","Некроз":"nekroz","Мякіш":"myakish","Жора":"zhora","Кабан":"kaban","Шнир":"shnyr","Рівненський":"rivnensky","Безликий":"bezlykyi","Алла":"alla"};
+const PT={"alik":0,"backspace":1,"bezlykyi":2,"bogush":3,"bos":4,"bulat":5,"deb":6,"dima":7,"edik":8,"gop":9,"gucal":10,"ilyuha":11,"just":12,"kaban":13,"klima":14,"kum":15,"luda":16,"maks":17,"myakish":18,"mykhal":19,"nazarchik":20,"nekroz":21,"nina":22,"pasya":23,"petrovych":24,"pindra":25,"rivnensky":26,"romich":27,"serij":28,"shnyr":29,"stepan":30,"sveta":31,"tamara":32,"taras":33,"toha":34,"tolik":35,"vadia":36,"vampir":37,"zaga":38,"zhora":39,"zyuzik":40,"alla":41},PTC=8,PTR=6,PTN={"Сєрий":"serij","Блат":"bulat","Едік":"edik","Назарчік":"nazarchik","Дикій":"gucal","Вампір":"vampir","Тоха":"toha","Кум":"kum","Ромічь":"romich","Бос":"bos","Людка":"pindra","Вадя":"vadia","Макс":"maks","Зюзік":"zyuzik","Хорват":"zyuzik","Ілюха":"ilyuha","Михал":"mykhal","Сєрьога":"klima","Дімон":"dima","Загон":"zaga","Лумич":"alik","Скевич":"pasya","Ірина":"luda","Тамара":"tamara","Ніна":"nina","Захар":"stepan","Вада":"deb","Тарас":"taras","Миколайович":"petrovych","Толік":"tolik","Свєта":"sveta","Джаст":"just","Анатоліч":"backspace","Палич":"bogush","Некроз":"nekroz","Мякіш":"myakish","Юра":"zhora","Кабан":"kaban","Закон":"shnyr","Форсунка":"rivnensky","Безликий":"bezlykyi","Алла":"alla"};
 const ptKey=w=>{if(!w)return null;const k=Object.keys(PTN).find(x=>w.includes(x));return k?PTN[k]:null;};
 function ptImg(id,cls){const i=PT[id];if(i==null)return '';return `<span class="npt ${PT_FR.includes(i)?'fr':PT_FL.includes(i)?'fl':''} ${cls||''}" style="background-position:${(i%PTC)/(PTC-1)*100}% ${Math.floor(i/PTC)/(PTR-1)*100}%"></span>`;}
 const RPT={'Айтішнік':[[1,2,3,4,5,6,7],[9,11]],'Гопнік':[[12,13,14,16,17,18,19,22],[20,21,23]],'Качок':[[25,27,28,29,30,31],[32,34,26]],'Мажор':[[36,38,39,42,44,46],[37,43,45,47]]},HERO_PT=[24,41,15,0],HERO_PT_F=[10,33,35,40];

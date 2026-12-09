@@ -7,12 +7,12 @@ const INST={
       {n:'Бодя Ступа, король Квасилова',a:'Гопнік',hp:1.3,pts:2,o:0,ai:'smart',rage:1,say:['Квасилів — то моє. І дорога — моя.','Ступа не падає. Ступа ступає.']}]},
   shaiba:{n:'Вижити в Шайбі',loc:'bazar',lvl:9,set:'disco',fee:20,
     d:'Шайба — диско-клуб на Базарі. Вхід за гроші, вихід — як пощастить. Протримайся до ранку: охорона, діджей і король танцполу вже помітили новенького.',
-    foes:[{n:'Фейсконтроль Бугай',a:'Качок',hp:1.05,pts:0,o:-1,say:['Ти не проходиш. Хіба шо через мене.','В кросівках не можна!']},
+    foes:[{n:'Жора Гора',a:'Качок',hp:1.05,pts:0,o:-1,say:['Ти не проходиш. Хіба шо через мене.','В кросівках не можна!']},
       {n:'Діджей Мєлкий',a:'Айтішнік',hp:1.1,pts:1,critB:4,say:['Ставлю «Ласковий май», і ти падаєш!','Бас пішов!']},
       {n:'Король танцполу Вася Вальс',a:'Мажор',hp:1.3,pts:3,o:0,ai:'smart',dodgeB:5,rage:1,say:['На моєму танцполі ніхто не стоїть, коли я танцюю.','Раз-два-три, раз-два-три… і в табло!']}]},
   basiv:{n:'Байкерська ніч на Басовому Куті',loc:'rivne',lvl:21,set:'harley',fee:25,need:()=>!!p.q.won.m35||storyDone(),lock:'Відкриється після бою з Розсіяним Некрозом.',
     d:'Раз на тиждень байкери Некроза з’їжджаються на Басів Кут. Хто протримається проти трьох, того відпускають з трофеями. Некроз, кажуть, і після поразки приїжджає. Йому подобається.',
-    foes:[{n:'Байкер Сіль',a:'Качок',hp:1.1,pts:1,o:-1,say:['Харлєй не любить чужих.']},
+    foes:[{n:'Філіп Тахо',a:'Качок',hp:1.1,pts:1,o:-1,say:['Харлєй не любить чужих.']},
       {n:'Льоха Мякіш',a:'Мажор',hp:1.15,pts:2,dodgeB:5,say:MYAK,look:{spr:'b_myakish',filter:'none',k:1.12}},
       {n:'Розсіяний Некроз',a:'Гопнік',hp:1.4,pts:4,o:0,ai:'smart',rage:1,say:NECRO,look:{spr:'b_nekroz',filter:'none',k:1.2}}]}};
 const instFee=k=>INST[k].fee*p.lvl;
@@ -159,7 +159,7 @@ function maybeEvent(){if(state.tev||Date.now()-(p.evT||0)<90000||Math.random()>.
     state.tev={k,id,price,look:{spr:'major',filter:'grayscale(.6) sepia(.5)'},text:`Тип у шкірянці відкриває багажник «дев’ятки»: «${esc(it.name)}. ${bonusText(it)}. Лише для тебе — ${price} грн».`,opts:[{label:`Купити за ${price}`,cost:price},{label:'Ні, дякую'}]};}
   else if(k==='healer')state.tev={k,look:{spr:'neformal2',filter:'none'},text:'Медсестра Люба підсідає до тебе: «Бачила твій останній бій. Тримай аптечку, знадобиться».',opts:[{label:'Подякувати'}]};
   else if(k==='thief')state.tev={k,look:{spr:'neformal',filter:'brightness(.5)'},text:'Чиясь рука тихо тягнеться до твого гаманця.',opts:[{label:'Схопити злодія'},{label:'Вдати, що не помітив'}]};
-  else{const c=30*p.lvl;state.tev={k,c,look:lk,text:`${bulatOut()?'Старий боксер, який колись ходив до Булата,':'Старий боксер із залу Булата'} пропонує показати кілька прийомів. Каже, що бере ${c} грн і не торгується.`,opts:[{label:`Заплатити ${c}`,cost:c},{label:'Відмовитись'}]};}}
+  else{const c=30*p.lvl;state.tev={k,c,look:lk,text:`${bulatOut()?'Старий боксер, який колись ходив до Блата,':'Старий боксер із залу Блата'} пропонує показати кілька прийомів. Каже, що бере ${c} грн і не торгується.`,opts:[{label:`Заплатити ${c}`,cost:c},{label:'Відмовитись'}]};}}
 function evAct(i){const ev=state.tev;if(!ev||ev.res)return;p.evT=Date.now();
   if(ev.k==='brawl'){if(i===0){const e=makeEnemy(p.lvl+1);e.name='П’яний '+e.name.split(' ')[0];e.drunk=true;state.tev=null;startFight(e);return;}state.tev=null;}
   else if(ev.k==='merchant'){if(i===0&&p.gold>=ev.price){p.gold-=ev.price;p.bag.push(ev.id);ev.res=`Ти забираєш ${iname(ITEMS[ev.id])}. Річ уже в торбі.`;}else state.tev=null;}
