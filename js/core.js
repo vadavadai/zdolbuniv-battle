@@ -26,7 +26,7 @@ function derive(f){
   for(const k in f.equip){const id=f.equip[k];if(!id||!ITEMS[id])continue;const it=ITEMS[id],q=me?effQ(it):1,Q=v=>Math.round((v||0)*q);
     for(const b in it.bonus)s[b]+=Q(it.bonus[b]);if(it.dmg)dmg=q<1?[Math.max(1,Q(it.dmg[0])),Math.max(2,Q(it.dmg[1]))]:it.dmg;(SLOT_ZONES[k]||[]).forEach(z=>arm[z]+=Q(it.armor));
     critB+=Q(it.critB);dodgeB+=Q(it.dodgeB);vamp+=Q(it.vamp);thorns+=Q(it.thorns);}
-  if(me&&setN('rivne')>=2)for(const k in s)s[k]+=4;if(f===p){const tp=tiredPen();if(tp){s.str=Math.max(1,s.str-tp);s.agi=Math.max(1,s.agi-tp);}}const PA=me&&f.sab?f.sab.act:null,PG=me&&f.sab?f.sab.got.length:0;if(PA==='reb')s.int+=4;if(PA==='dpsu')s.end+=3;if(PA==='omb14')s.str+=4;if(PA==='dshv80')s.agi+=4;if(PA==='azov')s.str+=5;if(me&&setN('wolf')>=4)s.agi+=5;
+  if(me&&setN('rivne')>=2)for(const k in s)s[k]+=4;if(f===p){const tp=tiredPen();if(tp){s.str=Math.max(1,s.str-tp);s.agi=Math.max(1,s.agi-tp);}}const PA=me&&f.sab?f.sab.act:null,PG=me&&f.sab?f.sab.got.length:0;if(PA==='reb')s.int+=4;if(PA==='dpsu')s.end+=3;if(PA==='omb14')s.str+=4;if(PA==='dshv80')s.str+=4;if(PA==='azov')s.str+=5;if(me&&setN('wolf')>=4)s.agi+=5;
   let maxHp=Math.round((40+s.end*8+(f.lvl-1)*6)*(f.hpMul||1));
   const wc=wclass(f);if(wc==='sword')critB+=4;
   let dmul=1,critM=2;

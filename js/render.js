@@ -16,7 +16,7 @@ function checkEggs(){if(!p||state.egg||state.scene||state.travel||!p.cls)return;
 function render(){applySetGrades(p&&p.sg);if(p)document.documentElement.className=document.documentElement.className.replace(/\btod-\w+/g,'').trim()+' tod-'+todK();syncWorld();if(state.sel)setTimeout(placePop,0);
   const a=$('app');
   if(state.screen==='create')a.innerHTML=viewCreate();
-  else if(state.screen==='fight'){a.innerHTML=viewHeader(true)+viewFight()+chestOverlay();Stage.attach($('stageHost'));}
+  else if(state.screen==='fight'){a.innerHTML=viewHeader(true)+viewFight()+chestOverlay();Stage.attach($('stageHost'));fitStage();}
   else{if(!state.scene&&!p.q.msg&&sceneAct()>(p.seenAct||0))state.scene={act:sceneAct(),i:0};
     checkEggs();a.innerHTML=viewHeader(false)+viewTabs()+`<div class="citybody">${viewCity()}</div>`+(state.travel?viewTravel():state.scene?viewScene():'')+(!p.cls&&!state.scene&&!state.travel?viewClassModal():'')+(p.cls&&!state.scene&&!state.travel&&!p.q.msg?viewGrowModal():'')+(state.egg&&!state.scene&&!state.travel?viewEgg():'');if($('doll'))ensureLoop();if(state.scene){typeScene();state.scene.sh=1;}}
 }
@@ -430,3 +430,10 @@ function leaguePanel(){if(!leagueOn()||p.loc!=='negry')return '';const L=p.leagu
     <p class="help" style="margin:4px 0 8px">Виграв — вище. Програв — нижче.</p>
     <div class="ladder">${LEAGUE.map((x,i)=>`<i class="${i<L.rank?'done':i===L.rank?'cur':''}" title="${x.n}">${i+1}</i>`).join('')}</div>
     <div class="row" style="margin-top:10px;gap:8px"><span class="grow">Ранг ${L.rank+1}: <b>${D.boss?'Бос (реванш)':D.n}</b></span><button class="btn main" data-act="league">До бою</button></div></div>`;}
+
+/* Сцена бою росте у висоту, якщо під боєм лишається порожнє місце (лише широкі екрани) */
+function fitStage(){const cv=document.querySelector('#stageHost canvas');if(!cv)return;cv.style.height='';
+  if(innerWidth<900)return;const sc=document.getElementById('scr'),fe=document.querySelector('.fight');if(!fe)return;
+  const free=Math.floor((sc&&sc!==window&&sc.getBoundingClientRect?sc.getBoundingClientRect().bottom:innerHeight)-fe.getBoundingClientRect().bottom-24);if(free<=8)return;
+  const h=cv.offsetHeight,max=Math.round(cv.offsetWidth/2.1);if(h<max)cv.style.height=Math.min(max,h+free-8)+'px';}
+addEventListener('resize',()=>{clearTimeout(fitStage.t);fitStage.t=setTimeout(()=>{if(state.screen==='fight')fitStage();},120);});

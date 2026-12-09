@@ -37,7 +37,7 @@ function icon(it,bare){if(!it)return '<span class="ic empty"></span>';const n=it
 function tipInfo(it){const wc=it.slot==='weapon'?wclass({equip:{weapon:it.id}}):null;
   return `<div class="thead">${icon(it,true).replace(' tabindex="0"','')}<div class="tipcol" style="gap:2px"><b>${iname(it)}</b><span class="muted">${slotN(it.slot)} · рів. ${it.lvl}${it.set?' · '+TIER_N[it.st||1].toLowerCase()+' сет':it.rar?' · '+RAR_N[it.rar]:''}</span></div></div>
     ${it.d?`<span>${it.d}</span>`:`<span>${bonusText(it)||'без бонусів'}</span>`}${effQ(it)<1?`<span style="color:#ff8a7a">Річ вища за твій рівень на ${it.lvl-p.lvl}: працює лише на ${Math.round(effQ(it)*100)}%</span>`:''}${wc?`<span><span class="tlbl">${WC[wc].name}:</span> ${WC[wc].desc}</span>`:''}${setInfo(it)}<span class="muted">Продати можна за ${sellPr(it)} грн</span>`;}
-const DL={dmg:'середній удар',armor:'броня',str:'сила',agi:'ухильність',int:'чуєчка',end:'витривалість',vamp:'% вампіризму',thorns:'% шипів',critB:'% криту',dodgeB:'% ухилу'};
+const DL={dmg:'середній удар',armor:'броня',str:'сила',agi:'ухилянтство',int:'чуєчка',end:'витривалість',vamp:'% вампіризму',thorns:'% шипів',critB:'% криту',dodgeB:'% ухилу'};
 function itemStats(it){const b=it?it.bonus:{};return{str:b.str||0,agi:b.agi||0,int:b.int||0,end:b.end||0,armor:it?it.armor||0:0,dmg:it&&it.dmg?(it.dmg[0]+it.dmg[1])/2:0,
   vamp:it&&it.vamp||0,thorns:it&&it.thorns||0,critB:it&&it.critB||0,dodgeB:it&&it.dodgeB||0};}
 function diffHtml(a,b){const A=itemStats(a),B=itemStats(b);
@@ -58,7 +58,7 @@ const ICO_ATK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true
 const ICO_BLK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.2-8 11-4.6-1.8-8-6-8-11V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 function zoneIcon(z){const c=k=>k===z?'#f3d48a':'#4a505d';
   return `<svg viewBox="0 0 20 40" width="20" height="40" aria-hidden="true"><circle cx="10" cy="5" r="4.2" fill="${c(0)}"/><rect x="5" y="10.5" width="10" height="8.5" rx="2" fill="${c(1)}"/><rect x="1.6" y="11" width="3" height="12" rx="1.5" fill="${c(1)}"/><rect x="15.4" y="11" width="3" height="12" rx="1.5" fill="${c(1)}"/><rect x="5.6" y="19.6" width="8.8" height="5.4" rx="1.5" fill="${c(2)}"/><rect x="5" y="25.6" width="10" height="2.8" rx="1" fill="${c(3)}"/><rect x="5.6" y="29" width="3.8" height="10.5" rx="1.5" fill="${c(4)}"/><rect x="10.6" y="29" width="3.8" height="10.5" rx="1.5" fill="${c(4)}"/></svg>`;}
-const ARCH_STR={'Гопнік':'Сильна сторона: сила. Б’є боляче.','Мажор':'Сильна сторона: ухильність. Часто ухиляється.','Айтішнік':'Сильна сторона: чуєчка. Часто б’є критом.','Качок':'Сильна сторона: витривалість. Багато здоров’я.'};
+const ARCH_STR={'Гопнік':'Сильна сторона: сила. Б’є боляче.','Мажор':'Сильна сторона: ухилянтство. Часто ухиляється.','Айтішнік':'Сильна сторона: чуєчка. Часто б’є критом.','Качок':'Сильна сторона: витривалість. Багато здоров’я.'};
 const LBL_TIP={'Чемпіон':'Чемпіон арени: здоров’я більше, ніж у звичайних суперників. Перемоги над ним рахуються для завдань «над чемпіонами».','Рідкісний':'Мандрівний суперник. Кажуть, у нього є щось цікаве.',
   'Сюжет':'Сюжетний суперник: міцніший за звичайних.','Дзеркало':'Б’ється твоїми ж звичками: б’є туди, де ти щойно був відкритий, і закриває те, куди ти щойно бив. Не будь передбачуваним.'};
 function clsTag(lbl,cls,mine){const P=mine?PERK_P:PERK,pk=cls&&P[cls],extra=LBL_TIP[lbl]&&lbl!==cls?`<br><br>${LBL_TIP[lbl]}`:'';
