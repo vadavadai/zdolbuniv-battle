@@ -180,5 +180,9 @@ function makeEnemy(lvl,boss,o={}){
 }
 const qFi=q=>(p.q.fi=p.q.fi||{})[q.id]||0;
 function qFoe(q){if(!q.foes)return q.foe();const L=q.foes();return L[Math.min(qFi(q),L.length-1)];}
-function storyFoe(q){const o=qFoe(q);return makeEnemy(o.lvl,false,{...o,hpMul:1+(o.hpMul-1)*.3,pts:Math.round((o.pts||0)*.5),story:q.id});}
+function storyFoe(q){const o=qFoe(q),a=q.act||0,hm=1+((o.hpMul||1)-1)*.3,pt=Math.round((o.pts||0)*.5);
+  if(a&&a<=3)return makeEnemy(o.lvl,false,{...o,hpMul:hm*.7,pts:pt-4,story:q.id});
+  const lv=a>=4?Math.max(o.lvl,p.lvl):o.lvl;
+  const lt=a>=4?Math.max(0,lv-8):0;
+  return makeEnemy(lv,false,{...o,hpMul:hm*(1+lt*.05),pts:pt+Math.round(lt*2.5),story:q.id});}
 

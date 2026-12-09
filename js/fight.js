@@ -180,7 +180,7 @@ function finish(res){
     if(!setDrop&&e.boss&&!e.story&&!e.drop&&e.league==null&&p.loc==='negry'&&afterGucal()){const miss=[SETI.crownHelm,SETI.crownWeapon,SETI.crownArmor].filter(id=>!owned(id));if(miss.length&&Math.random()<.12){const c=pick(miss);p.bag.push(c);setDrop=c;}}
     if(!setDrop&&!e.story&&e.boss&&p.loc==='tsshk'&&p.lvl>=9&&!owned(SETI.kachTank)&&Math.random()<.15){p.bag.push(SETI.kachTank);setDrop=SETI.kachTank;}
     if(!setDrop&&!e.story){const c=p.loc==='posyolok'?SETI.secondHat:p.loc==='bazar'?SETI.secondSweater:null;if(c&&!owned(c)&&p.lvl>=2&&Math.random()<.08){p.bag.push(c);setDrop=c;}}}
-  else{xp=Math.round((25+12*e.lvl)*mult*.15);p.losses++;p.streak=0;p.lstreak=(p.lstreak||0)+1;
+  else{xp=Math.max(1,Math.round((25+12*e.lvl)*mult*.02));p.losses++;p.streak=0;p.lstreak=(p.lstreak||0)+1;
     if(p.lstreak>=5){p.buffs=p.buffs||{};p.buffs.rage=1;p.buffs.whet=1;egg('loser','Чарка для хоробрості','П’ять поразок поспіль. Назарчік знаходить тебе біля гаражів, мовчки наливає і каже: «Всі падали. Тоха теж. Головне — шо потім». Наступний бій почнеш злим і з гострішим ударом.',{potions:2});}}
   if(res==='win')p.lstreak=0;
   if(e.league!=null&&p.league){const L=p.league;if(res==='win'){L.rank++;let up=0;if(L.rank>=LEAGUE.length){L.rank=0;L.season++;up=1;gold+=500*L.season;}L.best=Math.max(L.best,L.season*10+L.rank);lg={win:1,up,rank:L.rank,season:L.season};}
