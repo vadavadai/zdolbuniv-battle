@@ -168,7 +168,7 @@ function stats4(s){return `<div class="stats4">${Object.keys(STATS).map(k=>`<div
 
 function oppCard(e,i){const d=derive(e),P=derive(p);
   return `<div class="panel opp ${e.boss?'boss':''} ${e.drop?'rival':''}">
-    <div class="row opph" style="flex-wrap:nowrap;align-items:flex-start">${faceOf(e,'qpt',64)}<div class="grow" style="min-width:0"><h3>${esc(e.name)}</h3><div class="crow">${clsTag(e.arch,clsOf(e)).replace('tag stip ','tag stip '+(e.boss?'b ':''))}<span class="muted">Рівень ${e.lvl}${e.place?' · <span class="oplace">'+esc(e.place)+'</span>':''}</span></div></div></div>
+    <div class="row opph" style="flex-wrap:nowrap;align-items:flex-start">${faceOf(e,'qpt',64)}<div class="grow" style="min-width:0"><h3>${esc(e.name)}</h3><div class="crow">${clsTag(e.arch,clsOf(e)).replace('tag stip ','tag stip '+(e.boss?'b ':''))}</div><div class="muted olvl">Рівень ${e.lvl}</div><div class="muted oplace">${e.place?esc(e.place):'&nbsp;'}</div></div></div>
     ${stats4(d.s)}
     <div class="kv"><dt>Здоров’я</dt><dd class="num">${d.maxHp}</dd><dt>Удар</dt><dd class="num">${d.dmgMin}–${d.dmgMax}</dd>
       <dt>Твій шанс криту</dt><dd class="num">${critCh(P,d)}%</dd><dt>Твій шанс ухилу</dt><dd class="num">${dodgeCh(P,d)}%</dd></div>
@@ -261,7 +261,7 @@ function viewChar(){
    <div style="display:flex;flex-direction:column;gap:16px;min-width:0"><div class="panel"><h2 style="margin-bottom:8px">Спорядження</h2>
     <div class="eqdoll"><div class="ecol">${['helmet','armor','belt'].map(eqTile).join('')}</div><canvas id="doll" class="doll" aria-label="Твій боєць у поточному спорядженні"></canvas><div class="ecol">${['weapon','ring','boots'].map(eqTile).join('')}</div></div><div class="charmrow">${eqTile('charm')}</div>
     ${d.wc?`<p class="help" style="margin:8px 0 0;text-align:center">${WC[d.wc].name} зброя: ${WC[d.wc].desc}</p>`:''}
-    <div class="row" style="margin:16px 0 6px"><h2 class="grow">Характеристики</h2>${p.free?`<span class="pts">Вільних: ${left}</span>`:''}</div>
+    <div class="row" style="margin:16px 0 6px"><h2 class="grow">Характеристики</h2>${p.free?`<span class="pts">Вільних: ${left}</span>`:''}</div>${p.free&&p.cls&&CLS_SAY[p.cls]?`<p class="help" style="margin:0 0 8px"><i>${CLS_SAY[p.cls]}</i></p>`:''}
     ${Object.keys(STATS).map(k=>`<div class="statline ${p.free?'alloc':''}"><div><div>${STATS[k]} <span class="muted num">(${p.base[k]}${d.s[k]-AL[k]!==p.base[k]?` +${d.s[k]-AL[k]-p.base[k]}`:''})</span>${AL[k]?` <span class="pend num">+${AL[k]}</span>`:''}</div><div class="desc">${STAT_DESC[k]}</div></div>
       <b class="num ${AL[k]?'pendv':''}">${d.s[k]}</b>${p.free?`<button class="btn sm" data-act="dec" data-k="${k}" ${AL[k]?'':'disabled'} aria-label="Забрати очко">−</button><button class="btn sm" data-act="inc" data-k="${k}" ${left?'':'disabled'} aria-label="Додати очко">+</button>`:''}</div>`).join('')}
     ${p.free?`<div class="row" style="margin-top:10px;gap:8px"><button class="btn main" data-act="applyst" ${used?'':'disabled'}>Застосувати</button><button class="btn" data-act="resetst" ${used?'':'disabled'}>Скинути</button><span class="muted grow" style="font-size:13px">${used?'Цифри вже показують, яким ти станеш.':'Розклади очки, потім натисни «Застосувати».'}</span></div>`:''}

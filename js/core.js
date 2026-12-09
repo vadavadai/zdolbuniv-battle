@@ -36,7 +36,8 @@ function derive(f){
     if(f.equip.armor&&ITEMS[f.equip.armor]&&ITEMS[f.equip.armor].name==='Кожанка Равновєсія'&&f.equip.boots&&ITEMS[f.equip.boots]&&ITEMS[f.equip.boots].name==='Ковбойські сапогі'){dodgeB+=3;critB+=3;}
     if(PA==='tro')for(let z=0;z<arm.length;z++)arm[z]+=2;if(PA==='inzh')dodgeB+=6;if(PA==='sbs'){critB+=3;dodgeB+=3;}if(PA==='rozvid')critB+=6;if(PA==='ng5')thorns+=8;if(PA==='horyn')maxHp=Math.round(maxHp*1.1);if(PA==='kraken')dmul+=.06;if(PG>=3)maxHp=Math.round(maxHp*1.05);if(PG>=6)dmul+=.05;if(PG>=9)critB+=5;
     if(hasT('thick'))maxHp=Math.round(maxHp*1.2);if(hasT('wall'))for(let i=0;i<5;i++)arm[i]+=3;if(hasT('keen'))critB+=6;if(hasT('evasive'))dodgeB+=6;if(hasT('vamp'))vamp+=15;}
-  return {s,maxHp,arm,lvl:f.lvl,critB,dodgeB,vamp,thorns,wc,critM,dmgMin:Math.round((dmg[0]+Math.floor(s.str*.85))*dmul),dmgMax:Math.round((dmg[1]+Math.floor(s.str*1.25))*dmul)};
+  const cl=me?f.cls:null,ms=cl==='Мажор'?s.agi:cl==='Айтішнік'?s.int:cl==='Качок'?s.end*.5:0;
+  return {s,maxHp,arm,lvl:f.lvl,critB,dodgeB,vamp,thorns,wc,critM,dmgMin:Math.round((dmg[0]+Math.floor(s.str*.85+ms*.2))*dmul),dmgMax:Math.round((dmg[1]+Math.floor(s.str*1.25+ms*.3))*dmul)};
 }
 // ---------- Типи зброї, таланти, лут ----------
 function wclass(f){const id=f.equip&&f.equip.weapon,it=id&&ITEMS[id];if(!it)return null;const n=(it.base||it.name).toLowerCase();
@@ -158,12 +159,13 @@ function makeEnemy(lvl,boss,o={}){
   const archName=o.arch||pick(Object.keys(ARCH));
   const w=o.mirror?{...p.base}:ARCH[archName];
   const base={str:3,agi:3,int:3,end:3};
-  let pts=6+(lvl-1)*3+Math.round(lvl/2)+Math.round(lvl*1.2)+Math.max(0,lvl-10)+(boss?2+Math.round(lvl*.9):0)+(o.story?Math.round(lvl*.6):0)+(o.pts||0);
+  const ef=clamp((lvl-2)/2.5,0,1),late=Math.max(0,lvl-8);
+  let pts=6+(lvl-1)*3+Math.round((Math.round(lvl/2)+Math.round(lvl*1.2))*ef)+Math.max(0,lvl-10)+(o.name?0:Math.round(late*3.5+lvl*.8))+(boss?2+Math.round(lvl*.9):0)+(o.story?Math.round(lvl*.6):0)+(o.pts||0);
   const tot=Object.values(w).reduce((a,b)=>a+b,0);
   while(pts>0){let r=Math.random()*tot;for(const k in w){r-=w[k];if(r<=0){base[k]++;break}}pts--;}
   const equip={};const strong=boss||o.name;
   for(const slot in SLOTS){if(slot==='charm')continue;
-    if(!strong&&Math.random()<(lvl<=2?.5:.08))continue;
+    if(!strong&&Math.random()<(lvl<=2?.5:lvl<=4?.3:.08))continue;
     const opts=Object.values(ITEMS).filter(i=>i.slot===slot&&i.lvl<=lvl&&!i.u);
     if(!opts.length)continue;opts.sort((a,b)=>b.lvl-a.lvl);
     let c=opts.slice(0,strong?1:3);
@@ -171,7 +173,7 @@ function makeEnemy(lvl,boss,o={}){
     equip[slot]=pick(c).id;
   }
   const e={name:o.name||(boss?bossName():freshName()),
-    lvl,base,equip,boss:!!boss,arch:o.name?(o.mirror?'Дзеркало':'Сюжет'):boss?'Чемпіон':archName,hpMul:o.hpMul||(boss?1.2:1),
+    lvl,base,equip,boss:!!boss,arch:o.name?(o.mirror?'Дзеркало':'Сюжет'):boss?'Чемпіон':archName,hpMul:(o.hpMul||(boss?1.2:1))*(o.name?1:1+late*.08),
     hue:o.name==='Бос'?8:rndi(360),ai:o.ai||null,critB:o.critB||0,dodgeB:o.dodgeB||0,rage:!!o.rage,bond:!!o.bond,ally:o.ally||'',story:o.story||null,cls:o.mirror?null:archName,say:o.say||null,liar:!!o.liar,look:o.look||null,inst:o.inst||null};
   if(!o.name&&FEM_SPR[e.arch]&&Math.random()<.2){e.fem=1;e.name=freshName(1);}
   e.hp=derive(e).maxHp;return e;
