@@ -12,7 +12,7 @@ const POTION_PRICE=20;
 const ITEMS={};let _iid=0;
 function addItem(slot,lvl,name,o){const id=slot+(_iid++);const it={id,slot,lvl,name,bonus:o.b||{},dmg:o.d||null,armor:o.a||0,u:!!o.u};
   const bs=Object.values(it.bonus).reduce((a,b)=>a+b,0);
-  it.price=Math.round(8+lvl*lvl*5+bs*14+it.armor*7+(it.dmg?(it.dmg[0]+it.dmg[1])*3:0));ITEMS[id]=it;return id;}
+  it.price=Math.round(8+9*Math.pow(lvl,1.6)+bs*14+it.armor*7+(it.dmg?(it.dmg[0]+it.dmg[1])*3:0));ITEMS[id]=it;return id;}
 [[1,'Битка з Базарчіка',{d:[2,4]}],[1,'Ножик від мамки',{d:[1,5],b:{int:1}}],[3,'Розочка з-під «Рогані»',{d:[4,7],b:{str:1}}],[3,'Ланцюг з «Аїста»',{d:[3,7],b:{agi:2}}],
  [5,'Кастет «П’ятірня»',{d:[6,10],b:{str:2}}],[5,'Нунчаки як у Брюса',{d:[5,10],b:{int:2,agi:1}}],[8,'Мачете для бур’яну',{d:[9,15],b:{str:3,end:1}}],[8,'Телескопічка',{d:[7,13],b:{agi:3,int:2}}],
  [11,'Арматурина з ЦШК',{d:[13,20],b:{str:5}}],[11,'Ключка, шо від сусіда',{d:[11,18],b:{int:4,agi:3}}],[14,'Сокирка з пожарного щита',{d:[17,26],b:{str:6,end:2}}],[14,'Ланцюг «Карбон»',{d:[15,24],b:{int:6,agi:4}}]
@@ -232,7 +232,7 @@ function applySetGrades(sg){SGR=sg||{};for(const id in SBASE){const it=ITEMS[id]
   const ks=Object.keys(B.bonus),extra=Math.round((t+Math.floor(L/6)+g)*(it.slot==='ring'?1.5:1));for(let i=0;i<extra;i++){const b=ks[i%ks.length];it.bonus[b]=(it.bonus[b]||0)+1;}
   it.armor=B.armor?Math.round(B.armor*m)+t:0;it.dmg=B.dmg?[Math.round(B.dmg[0]*m)+t,Math.round(B.dmg[1]*m)+t]:null;
   ['critB','dodgeB','vamp','thorns'].forEach(a=>delete it[a]);if(t>=2){const A=SAFX[k];it[A[0]]=A[t-1];}
-  const bs=Object.values(it.bonus).reduce((a,b)=>a+b,0);it.price=Math.round(8+L*L*5+bs*14+it.armor*7+(it.dmg?(it.dmg[0]+it.dmg[1])*3:0));}}
+  const bs=Object.values(it.bonus).reduce((a,b)=>a+b,0);it.price=Math.round(8+9*Math.pow(L,1.6)+bs*14+it.armor*7+(it.dmg?(it.dmg[0]+it.dmg[1])*3:0));}}
 applySetGrades({});
 function forgeReq(k){const g=sGrade(k);if(g>=gMax(k))return null;const C=FORGE[sTier(k)-1],pcs=Object.keys(SBASE).filter(id=>ITEMS[id].set===k),need=Math.max(...pcs.map(id=>setLvlAt(id,g+1)));
   return {g,C,need,full:setN(k)===4,mat:(p.mat||0)>=C.mat,gold:p.gold>=C.gold,lvl:p.lvl>=need};}

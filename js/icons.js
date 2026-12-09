@@ -36,7 +36,7 @@ const IZ=1.08;function ic3Span(id,rc){const k=IC3[id],c=k%IC3C,r=Math.floor(k/IC
 function icon(it,bare){if(!it)return '<span class="ic empty"></span>';const n=it.base||it.name,i3=ic3Of(it);const rc=it.set?'rS'+(it.st||1):'r'+(it.rar||0);return `<span class="icw" tabindex="0">${i3!=null?ic3Span(i3,rc):`<img class="ic ${rc}" src="assets/ic2/${ICON[n]||'c_coin'}.png" alt="" style="filter:${ICON_F[n]||'none'}">`}<i class="ilvl ${typeof p!=='undefined'&&p&&it.lvl>p.lvl?'hi':''}">${it.lvl}</i>${bare?'':tipBox(it)}</span>`;}
 function tipInfo(it){const wc=it.slot==='weapon'?wclass({equip:{weapon:it.id}}):null;
   return `<div class="thead">${icon(it,true).replace(' tabindex="0"','')}<div class="tipcol" style="gap:2px"><b>${iname(it)}</b><span class="muted">${slotN(it.slot)} · рів. ${it.lvl}${it.set?' · '+TIER_N[it.st||1].toLowerCase()+' сет':it.rar?' · '+RAR_N[it.rar]:''}</span></div></div>
-    ${it.d?`<span>${it.d}</span>`:`<span>${bonusText(it)||'без бонусів'}</span>`}${effQ(it)<1?`<span style="color:#ff8a7a">Річ вища за твій рівень на ${it.lvl-p.lvl}: працює лише на ${Math.round(effQ(it)*100)}%</span>`:''}${wc?`<span><span class="tlbl">${WC[wc].name}:</span> ${WC[wc].desc}</span>`:''}${setInfo(it)}<span class="muted">Продати можна за ${Math.floor(it.price/2)} грн</span>`;}
+    ${it.d?`<span>${it.d}</span>`:`<span>${bonusText(it)||'без бонусів'}</span>`}${effQ(it)<1?`<span style="color:#ff8a7a">Річ вища за твій рівень на ${it.lvl-p.lvl}: працює лише на ${Math.round(effQ(it)*100)}%</span>`:''}${wc?`<span><span class="tlbl">${WC[wc].name}:</span> ${WC[wc].desc}</span>`:''}${setInfo(it)}<span class="muted">Продати можна за ${sellPr(it)} грн</span>`;}
 const DL={dmg:'середній удар',armor:'броня',str:'сила',agi:'спритність',int:'інтуїція',end:'витривалість',vamp:'% вампіризму',thorns:'% шипів',critB:'% криту',dodgeB:'% ухилу'};
 function itemStats(it){const b=it?it.bonus:{};return{str:b.str||0,agi:b.agi||0,int:b.int||0,end:b.end||0,armor:it?it.armor||0:0,dmg:it&&it.dmg?(it.dmg[0]+it.dmg[1])/2:0,
   vamp:it&&it.vamp||0,thorns:it&&it.thorns||0,critB:it&&it.critB||0,dodgeB:it&&it.dodgeB||0};}
@@ -107,21 +107,21 @@ function viewFight(){
       ${o.ups?`<p class="pts">Новий рівень ${p.lvl}! +${o.ups*3} очок характеристик і талант на вибір</p>`:''}
       ${(o.zs&&o.zs.next)||(o.ins&&o.ins.next)?`<div class="row" style="gap:8px;justify-content:center"><button class="btn main" data-act="fnext">До бою: ${esc((o.zs&&o.zs.next)||o.ins.next)}</button><button class="btn" data-act="leave">До міста</button></div>`:'<button class="btn main" data-act="leave">До міста</button>'}</div>`;
   }else{
-    const cost=k=>MOVES[k].cost();
+    const cost=k=>mvCost(k),MV=(p.moves||[]).filter(k=>MOVES[k]);
     center=`<div class="panel" style="display:flex;flex-direction:column;gap:14px">
       <div class="row"><h3 class="grow">Раунд ${F.round+1}</h3><span class="spd" title="Швидкість анімації бою">${[[1,SPD_IC[0],'Звичайна швидкість'],[2,SPD_IC[1],'Швидко'],[3,SPD_IC[2],'Без анімації: одразу результат']].map(([v,t,h])=>`<button class="chip ${spd()===v?'on':''}" data-act="speed" data-k="${v}" title="${h}" aria-label="${h}">${t}</button>`).join('')}</span><span class="chances" style="gap:14px"><span>Твій крит <b class="num">${critCh(P,E)}%</b></span><span>Твій ухил <b class="num">${dodgeCh(P,E)}%</b></span></span></div>
       ${F.hint?`<div class="hint"><span class="lbl">Чуйка</span><span>${esc(e.name)} ${F.hint.txt}${(e.boss||e.story)?' <span class="muted">(може бути фінт)</span>':''}</span></div>`:''}
       <div class="zgrid">
         <span class="lbl zh">Удар</span><span></span><span class="lbl zh">Блок</span>
-        ${Z.map((z,i)=>{const pb=s.blk==null?[]:(s.move==='guard'?[s.blk,(s.blk+1)%5,(s.blk+2)%5]:[s.blk,(s.blk+1)%5]);
+        ${Z.map((z,i)=>{const pb=s.blk==null?[]:((s.move==='guard'||s.move==='slab'||F.slab>0)?[s.blk,(s.blk+1)%5,(s.blk+2)%5]:[s.blk,(s.blk+1)%5]);
           const pa=s.atk==null||s.potion?[]:(s.move==='power'?[s.atk,(s.atk+1)%5]:[s.atk]);
           return `<button class="zb atk ${pa.includes(i)?'on':''}" data-act="atk" data-i="${i}" aria-label="Удар: ${z}">${ICO_ATK}</button>
-          <span class="zpart" title="${z}">${zoneIcon(i)}</span>
+          <span class="zpart" title="${z}">${zoneIcon(i)}<small class="zn">${z.toLowerCase()}</small></span>
           <button class="zb blk ${pb.includes(i)?'on':''} ${s.blk===i?'start':''}" data-act="blk" data-i="${i}" aria-label="Блок: ${z} і ${Z[(i+1)%5]}">${ICO_BLK}</button>`;}).join('')}
       </div>
       <div><div class="row" style="gap:8px;margin-bottom:6px"><span class="lbl grow">Лють</span><span class="num">${F.rage} / 100</span></div>
         <div class="pips">${Array.from({length:10},(_,k)=>`<i class="${F.rage>=(k+1)*10?'full':''}"></i>`).join('')}</div>
-        <div class="moves">${Object.entries(MOVES).map(([k,m])=>`<button class="mv ${s.move===k?'on':''}" data-act="move" data-k="${k}" ${F.rage<cost(k)?'disabled':''} title="${m.d}"><b>${m.n}</b><kbd>${cost(k)} люті</kbd></button>`).join('')}</div></div>
+        <div class="moves">${MV.length?'':'<span class="muted">Прийомів ще нема</span>'}${MV.map(k=>[k,MOVES[k]]).map(([k,m])=>`<button class="mv ${s.move===k?'on':''}" data-act="move" data-k="${k}" ${F.rage<cost(k)?'disabled':''} title="${m.d}"><b>${m.n}</b><kbd>${cost(k)} люті</kbd></button>`).join('')}</div></div>
       <div class="row actrow"><button class="btn main grow" data-act="go">Удар!</button>
         <button class="btn ${s.potion?'on':''}" data-act="drink" ${p.potions&&!F.potCd?'':'disabled'} ${F.potCd?'title="Щойно пив. Дай організму раунд"':''} style="${s.potion?'border-color:var(--heal);color:var(--heal)':''}">${F.potCd?'Аптечка ⏳':`Аптечка (${p.potions})`}</button>
         <button class="btn danger sm" data-act="flee">Здатися</button></div>

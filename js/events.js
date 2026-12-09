@@ -16,7 +16,7 @@ document.addEventListener('click',ev=>{
     case'create':{const n=draft.name.trim();if(!n){toast('Дай бійцю ім’я');$('nm').focus();return;}
       if(draft.free>0){toast(`Розподіли ще ${draft.free} очок`);return;}
       if(!draft.cls){toast('Обери, хто ти по життю');return;}
-      p={name:n,lvl:1,xp:0,gold:40,base:{...draft.base},free:0,hp:0,equip:{weapon:null,helmet:null,armor:null,belt:null,boots:null,ring:null,charm:null},bag:[],potions:2,wins:0,losses:0,bossKills:0,streak:0,q:initQ(),talents:[],talentPts:0,tal3:1,tal4:1,gen:[],evT:0,hideLow:false,seenAct:0,loc:'center',cls:draft.cls,pt:draft.pt||0,fem:draft.fem?1:0};
+      p={name:n,lvl:1,xp:0,gold:40,base:{...draft.base},free:0,hp:0,equip:{weapon:null,helmet:null,armor:null,belt:null,boots:null,ring:null,charm:null},bag:[],potions:2,wins:0,losses:0,bossKills:0,streak:0,q:initQ(),talents:[],moves:[],gv:2,talentPts:1,tal3:1,tal4:1,gen:[],evT:0,hideLow:false,seenAct:0,loc:'center',cls:draft.cls,pt:draft.pt||0,fem:draft.fem?1:0};
       p.equip.weapon=Object.values(ITEMS).find(x=>x.slot==='weapon').id;
       p.hp=maxHp();state.screen='city';state.tab='story';rollOpps();save();render();break;}
     case'claim':claim(k);break;
@@ -27,6 +27,7 @@ document.addEventListener('click',ev=>{
     case'ppt':p.pt=+k;save();render();break;
     case'pcls':if(PERK_P[k]&&!p.cls){p.cls=k;save();toast(`Тепер ти ${k}: «${PERK_P[k].n}»`);render();}break;
     case'choose':choose(+i);break;
+    case'theme':setTheme(document.documentElement.dataset.th==='dark'?'light':'dark');render();break;
     case'wait':waitNext();state.tev=null;save();render();toast(`Перечекав: ${clockTxt()}`);break;
     case'msgok':p.q.msg=null;save();render();break;
     case'sabok':{const Z=sabSt(),S=SAB[Z.i];if(S&&p.lvl>=S.lvl){Z.heard=S.id;save();toast('Домовились');}render();break;}
@@ -35,7 +36,7 @@ document.addEventListener('click',ev=>{
     case'sfight':{const m=curMain();if(m&&m.goal.t==='story'&&p.lvl>=m.lvl&&!p.q.won[m.id])startFight(storyFoe(m));break;}
     case'tab':if(state.tab==='char'&&k!=='char'){p.seen=[...new Set(p.bag)];state.sel=null;}state.tab=k;state.confirmReset=false;if(k==='tavern')maybeEvent();render();break;
     case'reroll':rollOpps();render();break;
-    case'attack':startFight(i==='boss'?state.boss:state.opps[+i]);break;
+    case'attack':{const e=i==='boss'?state.boss:state.opps[+i];if(e&&i!=='boss'&&hasT('legend')&&e.lvl<p.lvl&&Math.random()<.3){const g=Math.round((8+e.lvl*6)*dist().gold*(.8+Math.random()*.4));p.gold+=g;state.opps.splice(+i,1);toast(`${e.name} здається без бою й віддає ${g} грн`);save();render();break;}startFight(e);break;}
     case'inc':{const A=alloc();if(p.free-Object.values(A).reduce((a,b)=>a+b,0)>0){A[k]=(A[k]||0)+1;render();}break;}
     case'dec':{const A=alloc();if(A[k]>0){A[k]--;render();}break;}
     case'resetst':state.alloc=null;render();break;
@@ -45,7 +46,7 @@ document.addEventListener('click',ev=>{
     case'applyst':{const A=alloc(),n=Object.values(A).reduce((a,b)=>a+b,0);if(!n||n>p.free)return;const before=maxHp();for(const s in A)p.base[s]+=A[s];p.free-=n;p.hp+=Math.max(0,maxHp()-before);state.alloc=null;toast(`Характеристики оновлено (+${n})`);save();render();break;}
     case'equip':{const id=k&&p.bag.includes(k)?k:p.bag[+i],it=ITEMS[id];if(!it)return;const before=maxHp();p.bag.splice(p.bag.lastIndexOf(id),1);bagBack(p.equip[it.slot]);p.equip[it.slot]=id;p.hp=Math.min(maxHp(),p.hp+Math.max(0,maxHp()-before));save();render();break;}
     case'unequip':bagBack(p.equip[k]);p.equip[k]=null;p.hp=Math.min(p.hp,maxHp());save();render();break;
-    case'sell':{const id=p.bag[+i];p.gold+=Math.floor(ITEMS[id].price/2);p.bag.splice(+i,1);toast(`Продано: ${ITEMS[id].name}`);
+    case'sell':{const id=p.bag[+i];p.gold+=sellPr(ITEMS[id]);p.bag.splice(+i,1);toast(`Продано: ${ITEMS[id].name}`);
       if(id[0]==='g'&&!p.bag.includes(id)&&!Object.values(p.equip).includes(id))p.gen=p.gen.filter(g=>g.id!==id);save();render();break;}
     case'buy':{const it=ITEMS[k],M=MERCH[state.shopM];if(!it||!M||!dist().merch.includes(state.shopM)||!shopSells(M,it))return;const pr=shopPrice(M,it);if(p.gold<pr)return;p.gold-=pr;p.bag.push(it.id);toast(`Куплено: ${it.name}. Вдягни у вкладці «Персонаж»`);save();render();break;}
     case'potion':{const M=MERCH[k],pr=M&&M.pot?potPrice(M):0;if(pr&&p.gold>=pr){p.gold-=pr;p.potions++;toast('Аптечка в торбі');save();render();}}break;
@@ -89,8 +90,8 @@ document.addEventListener('click',ev=>{
     case'chest':if(state.fight&&!state.fight.chestOpen){const F0=state.fight;F0.chestShow=true;if(REDUCED){F0.chestOpen=true;F0.chestFx=1;render();break;}F0.chestOpen='shake';render();setTimeout(()=>{if(state.fight===F0&&F0.chestOpen==='shake'){F0.chestOpen=true;render();if(navigator.vibrate)try{navigator.vibrate(F0.over&&ITEMS[F0.over.loot].rar==2?[60,40,120]:40)}catch(e){}setTimeout(()=>{F0.chestFx=1;},1700);}},950);}break;
     case'chestclose':if(state.fight){state.fight.chestShow=false;state.fight.chestFx=1;render();}break;
     case'move':{const s=state.fight.sel;s.move=s.move===k?null:k;if(s.move&&s.move!=='guard')s.potion=false;render();break;}
-    case'talent':pickTalent(k);save();render();break;
-    case'talreset':{const c=talResetCost();if(!p.talents.length||p.gold<c)break;p.gold-=c;p.talents=[];p.talentOffer=null;talSync();p.hp=Math.min(p.hp,maxHp());toast('Таланти скинуто. Обери заново в «Персонажі»');save();render();break;}
+    case'talent':pickGrow(k);save();render();break;
+    case'talreset':{const c=talResetCost();if(!p.talents.length||p.gold<c)break;p.gold-=c;p.talents=[];p.moves=[];p.talentOffer=null;talSync();p.hp=Math.min(p.hp,maxHp());toast('Таланти скинуто. Обери заново в «Персонажі»');save();render();break;}
     case'hidelow':p.hideLow=b.checked;save();render();break;
     case'bet':state.bet=+k;render();break;
     case'dice':{const bet=state.bet||25;if(p.gold<bet)return;const r6=()=>1+rndi(6),a=[r6(),r6()],c=[r6(),r6()],res=Math.sign(a[0]+a[1]-c[0]-c[1]);
@@ -121,7 +122,7 @@ document.addEventListener('keydown',ev=>{
   const s=state.fight.sel,key=ev.key.toUpperCase();
   if(/^[1-5]$/.test(key)){s.atk=+key-1;s.potion=false;render();}
   else if('QWERT'.includes(key)&&key.length===1){s.blk='QWERT'.indexOf(key);render();}
-  else if('ZXC'.includes(key)&&key.length===1){const k=Object.keys(MOVES)['ZXC'.indexOf(key)];if(state.fight.rage>=MOVES[k].cost()){s.move=s.move===k?null:k;if(s.move&&s.move!=='guard')s.potion=false;render();}}
+  else if('ZXC'.includes(key)&&key.length===1){const k=(p.moves||[])['ZXC'.indexOf(key)];if(k&&state.fight.rage>=mvCost(k)){s.move=s.move===k?null:k;if(s.move&&s.move!=='guard')s.potion=false;render();}}
   else if(key==='ENTER'||key===' '){ev.preventDefault();doRound();}
 });
 setInterval(()=>{if(!p||state.screen==='create')return;
@@ -138,5 +139,7 @@ const RENAME={"Гайка Гуцала":"Гайка Боса","Гайка Ром
 p=load();
 if(p&&p.q&&!p.q.v2){const OLD=['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','m12','m13','m14','m15','m16','m17','m18','m19','m20','m21','m22','m23'];
   const i=p.q.main||0;if(i>=OLD.length){p.q.main=MI('m24');if(p.seenAct>=7)p.seenAct=6;}else{p.q.main=MI(OLD[i]);}p.q.v2=1;}
+if(p&&p.gen&&p.pv!==2){for(const g of p.gen){const b=Object.values(ITEMS).find(i=>!i.u&&i.name===g.base);if(b){g.price=Math.round(b.price*(1+(g.rar||0)*.9));if(ITEMS[g.id])ITEMS[g.id].price=g.price;}}p.pv=2;}
+if(p&&!p.gv){p.talents=[];p.moves=[];p.talentOffer=null;p.gv=2;}if(p&&!p.moves)p.moves=[];if(p&&p.talents)talSync();
 if(p){if(p.bag&&p.equip)for(const k in WARD_I){const nw=WARD_I[k],old=WARD_OLD[k];p.bag=p.bag.map(x=>x===old?nw:x);for(const sl in p.equip)if(p.equip[sl]===old){p.equip[sl]=null;if(!p.equip.charm)p.equip.charm=nw;else p.bag.push(nw);}}if(p.sg&&!p.sgv){for(const k in p.sg){const m=STIER[k]?gMax(k):0;while(p.sg[k]>m){p.sg[k]--;const C=FORGE_OLD[p.sg[k]];if(C){p.mat=(p.mat||0)+C.mat;p.gold+=C.gold;}}}p.sgv=1;}applySetGrades(p.sg);if(p.q)skipMain();p.bag=(p.bag||[]).filter(id=>ITEMS[id]||(p.gen||[]).some(g=>g.id===id));for(const k in p.equip){const id=p.equip[k];if(id&&!ITEMS[id]&&!(p.gen||[]).some(g=>g.id===id))p.equip[k]=null;}if(!p.q)p.q=initQ();if(!p.q.taken)p.q.taken=SIDE.filter(s=>/^s\d+$/.test(s.id)&&p.lvl>=s.lvl&&!p.q.done.includes(s.id)).map(s=>s.id);if(!p.qi)p.qi={};if(!p.seen)p.seen=[...p.bag];if(p.streak==null)p.streak=0;if(!p.talents)p.talents=[];if(!p.tal3){p.talents=[];p.talentOffer=null;p.tal3=1;p.tal4=1;}if(!p.tal4){const a=p.talents[3],b=p.talents[4],rest=p.talents.slice(5);if(a){p.talents=p.talents.slice(0,3);if(b)p.talents.push(b,a,...rest);}p.tal4=1;}talSync();if(!p.gen)p.gen=[];p.gen.forEach(it=>{const nb=RENAME[it.base];if(nb){it.name=it.name.replace(it.base,nb);it.base=nb;}ITEMS[it.id]=it;});if(p.seenAct==null)p.seenAct=sceneAct()-1;if(!p.buffs)p.buffs={};retroSets();if(!p.loc||!DIST[p.loc])p.loc='center';regen(Math.max(0,(Date.now()-(p.lastTick||Date.now()))/1000));state.screen='city';rollOpps();}
 render();

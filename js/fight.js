@@ -65,11 +65,11 @@ function doRound(){
   const F=state.fight;if(!F||F.over||Stage.busy())return;const s=F.sel;
   if(s.blk==null||(s.atk==null&&!s.potion)){toast('Обери зону удару і блок');return;}
   let mv=s.move;if(s.potion&&mv!=='guard')mv=null;
-  const cost=mv?MOVES[mv].cost():0;if(mv&&F.rage<cost){toast('Не вистачає люті');return;}
+  const cost=mv?mvCost(mv):0;if(mv&&F.rage<cost){toast('Не вистачає люті');return;}
   const P=pDerive(F),E=derive(F.enemy),ai=F.next||aiChoose(F),fx=F.fx,L=F.lfx;
   if(L&&L.dodge)E.dodgeB=(E.dodgeB||0)+L.dodge;if(L&&L.edmg){E.dmgMin=Math.round(E.dmgMin*L.edmg);E.dmgMax=Math.round(E.dmgMax*L.edmg);}
-  F.rage-=cost;
-  let pBlk=mv==='guard'?[s.blk,(s.blk+1)%5,(s.blk+2)%5]:[s.blk,(s.blk+1)%5];
+  F.rage-=cost;if(mv==='slab')F.slab=2;if(mv==='sand')F.sand=2;
+  let pBlk=(mv==='guard'||F.slab>0)?[s.blk,(s.blk+1)%5,(s.blk+2)%5]:[s.blk,(s.blk+1)%5];
   let eBlk=[ai.blk,(ai.blk+1)%5];
   F.round++;const lines=[],evs=[];
   const nm=side=>side==='p'?`<span class="me">${esc(p.name)}</span>`:`<span class="foe">${esc(F.enemy.name)}</span>`;
@@ -78,6 +78,7 @@ function doRound(){
   fx.p.stun=fx.e.stun=false;
   if(L&&L.train&&F.round%L.train===0&&!s.potion&&s.atk!=null){s.atk=rndi(5);lines.push(`<span class="critt">Гудок потяга!</span> ${nm('p')} здригається, і удар іде навмання: ${Z[s.atk].toLowerCase()}`);}
   if(mv)lines.push(`${nm('p')} використовує прийом «${MOVES[mv].n}»`);
+  if(mv==='breath'){const h=Math.min(Math.round(P.maxHp*.15),P.maxHp-Math.floor(p.hp));if(h>0)p.hp+=h;fx.p.bleed=null;lines.push(`${nm('p')} переводить подих: <span class="healt">+${Math.max(0,h)}</span>`);evs.push({who:'p',type:'potion',d:Math.max(0,h),hpP:p.hp,hpE:F.enemy.hp});}
   const gain=v=>{F.rage=Math.min(100,F.rage+Math.round(v*(hasT('fury')?1.75:1)));};
   const dead=()=>p.hp<=0||F.enemy.hp<=0;
   if(setN('kach')>=4&&p.hp>0&&F.enemy.hp>0){const h=Math.min(Math.round(P.maxHp*.05),P.maxHp-Math.floor(p.hp));if(h>0){p.hp+=h;lines.push(`${nm('p')} дихає, як на станової: <span class="healt">+${h}</span>`);}}
@@ -110,28 +111,31 @@ function doRound(){
       if(sr&&(def==='e'?clsOf(F.enemy):p.cls)==='Качок')extra.push(`${nm(def)} навіть не моргнув — <span class="blkt">Масса</span>, оглушення не діє`);
       else if(sr){fx[def].stun=true;extra.push(`${nm(def)} <span class="critt">оглушений</span> на наступний раунд`);ev.fx='ОГЛУШЕНО';}
     }
+    if(def==='p'&&r.d>0&&F.slab>0){const t=Math.max(1,Math.round(r.d*.4));F.enemy.hp-=t;F.stats.dealt+=t;extra.push(`Бетонна плита: ${nm('e')} отримує назад <span class="dmgt">−${t}</span>`);}
     if(def==='p'&&p.hp<=0&&setN('rivne')>=4&&!F.second){F.second=true;p.hp=Math.round(P.maxHp*.3);extra.push(`<span class="healt">Друге дихання!</span> ${nm('p')} встає з ${p.hp} здоров’я <span class="muted">(Рівненська варта)</span>`);}
     ev.hpE=F.enemy.hp;ev.hpP=p.hp;if((def==='e'?F.enemy.hp:p.hp)<=0)ev.kill=true;evs.push(ev);extra.forEach(x=>lines.push(x));
   }
   if(!dead()){
     if(s.potion){const h=Math.max(0,Math.min(Math.round(P.maxHp*((hasT('potion')||hasT('thick'))?.6:.4)*(setN('second')>=4?1.4:1)),P.maxHp-Math.floor(p.hp)));p.hp+=h;p.potions--;F.stats.pots++;F.potCd=2;
       lines.push(`${nm('p')} дістає аптечку: <span class="healt">+${h}</span>`);evs.push({who:'p',type:'potion',d:h,hpP:p.hp,hpE:F.enemy.hp});}
-    else{const o={mul:1,wall:false};if(mv==='power')o.zones=[s.atk,(s.atk+1)%5],o.mul=1.25;
+    else{const o={mul:1,wall:false};if(mv==='power')o.zones=[s.atk,(s.atk+1)%5],o.mul=1.25;if(mv==='ace'){o.sure=true;o.forceCrit=true;}
       if(hasT('head')&&s.atk===0)o.mul*=1.4;if(hasT('last')&&p.hp<P.maxHp*.3)o.mul*=1.4;
       if(p.cls==='Гопнік'){if(F.round===1)o.mul*=1.15;if(p.hp<P.maxHp/3)o.mul*=1.1;}
       if(hasT('first')&&!F.firstDone)o.forceCrit=true;F.firstDone=true;
       if(setN('adidas')>=4&&F.round<=2)o.mul*=1.5;if(F.disco){o.forceCrit=true;F.disco=false;lines.push(`${nm('p')} виходить з ухилу просто в <span class="critt">диско-контратаку</span>`);}
       F.heads=s.atk===0?(F.heads||0)+1:0;if(F.heads>=10)egg('klima','Учень Клімашевича','Десять ударів поспіль у голову. Десь на дверях підвалу під Базаром Клімашевич витирає сльозу гордості й передає тобі свою кепку. З дірочкою.',{item:EGGI.klima});
       const r=strike(P,E,s.atk,eBlk,o);F.mem.patk[s.atk]++;
-      land('p',r,P,E,{who:'p',type:'atk',zone:r.z,r,tag:mv==='power'?'потужний удар':'',power:mv==='power'});
+      land('p',r,P,E,{who:'p',type:'atk',zone:r.z,r,tag:mv==='power'?'потужний удар':mv==='ace'?'коронний':'',power:mv==='power'||mv==='ace'});
+      if(mv==='double'&&!dead()){const z2=(s.atk+1+rndi(4))%5,r2=strike(P,E,z2,eBlk,{mul:o.mul});land('p',r2,P,E,{who:'p',type:'atk',zone:r2.z,r:r2,quick:true,tag:'двоєчка'});}
       if(P.wc==='dagger'&&!dead()&&Math.random()<.2){const r2=strike(P,E,s.atk,eBlk,{mul:o.mul});lines.push(`${nm('p')} <span class="critt">б’є вдруге</span>!`);
         land('p',r2,P,E,{who:'p',type:'atk',zone:r2.z,r:r2,quick:true});}}
   }
-  if(!dead()){const wall=(hasT('wall')?.4:1)*(setN('guard')>=4?.4:1),eo={wall};let etag='';
+  if(mv==='trip'&&!dead())lines.push(`${nm('e')} <span class="critt">летить на бетон</span> від підніжки й цього раунду не б’є`);
+  if(mv!=='trip'&&!dead()){const wall=(hasT('wall')?.4:1)*(setN('guard')>=4?.4:1),eo={wall};let etag='';
     if(F.round===1&&clsOf(F.enemy)==='Гопнік'){eo.mul=1.2;lines.push(`${nm('e')}: «Шо ти сказав?!» — <span class="critt">перший удар на 20% сильніше</span>`);}
     if(F.erage>=40&&Math.random()<.5){F.erage-=40;eo.mul=(eo.mul||1)*1.25;eo.zones=[ai.atk,(ai.atk+1)%5];etag='потужний удар';lines.push(`${nm('e')} вкладає всю лють у <span class="critt">потужний удар</span>`);}
     if(F.enemy.say&&Math.random()<.3){const t=pick(F.enemy.say);lines.push(`${nm('e')}: <i>«${esc(t)}»</i>`);ftxt(BX.e,46,'«'+t+'»','#e8d9a0',17,{life:4.5,still:1});}
-    const r=strike(E,P,ai.atk,pBlk,eo);land('e',r,E,P,{who:'e',type:'atk',zone:r.z,r,tag:etag,power:!!etag,guard:mv==='guard'});
+    let r=strike(E,P,ai.atk,pBlk,eo);if(F.sand>0&&r.d>0&&Math.random()<.5){r={t:'dodge',z:r.z,d:0,miss:1};lines.push(`${nm('e')} тре очі від піску й <span class="blkt">маже</span>`);}if(!r.miss)land('e',r,E,P,{who:'e',type:'atk',zone:r.z,r,tag:etag,power:!!etag,guard:mv==='guard'});
     if(E.wc==='dagger'&&!dead()&&Math.random()<.2){const r2=strike(E,P,ai.atk,pBlk,{wall});lines.push(`${nm('e')} <span class="critt">б’є вдруге</span>!`);
       land('e',r2,E,P,{who:'e',type:'atk',zone:r2.z,r:r2,quick:true});}
     if(mv==='counter'&&!dead()){if(r.t==='block'||r.t==='dodge'){const rc=strike(P,E,rndi(5),[],{sure:true});
@@ -146,7 +150,7 @@ function doRound(){
   if(p.cls==='Мажор'&&!F.pDrank&&p.hp>0&&F.enemy.hp>0&&p.hp<P.maxHp*.3){F.pDrank=true;const h=Math.round(P.maxHp*.1);p.hp+=h;
     lines.push(`${nm('p')} дзвонить баті й п’є енергетик: <span class="healt">+${h}</span> <span class="muted">(Батя вирішить)</span>`);evs.push({who:'p',type:'potion',d:h,hpP:p.hp,hpE:F.enemy.hp});}
   F.log.unshift({n:F.round,lines});
-  s.potion=false;s.move=null;if(F.potCd)F.potCd--;
+  s.potion=false;s.move=null;if(F.potCd)F.potCd--;if(F.slab)F.slab--;if(F.sand)F.sand--;
   const eDead=F.enemy.hp<=0,pDead=p.hp<=0;
   if(eDead||pDead){finish(eDead?'win':'lose');evs.push({type:'end',win:eDead});}
   else prepRound(F);
@@ -185,7 +189,7 @@ function finish(res){
   let del=null;if(res==='win'&&e.thief&&p.q.thief&&p.q.thief[e.thief]){delete p.q.thief[e.thief];p.q.prog[e.thief]=1;const s=SIDE.find(x=>x.id===e.thief);del=s?`Посилку відбито й доставлено. Повертайся до: ${s.who} (${DIST[s.loc].n})`:'Посилку доставлено';}
   let ins=null;if(e.inst&&p.inst&&p.inst.k===e.inst){if(res==='win'){if(p.inst.stage<2){p.inst.stage++;const m=derive(p).maxHp,h=Math.max(0,Math.min(Math.round(m*.25),m-Math.floor(Math.max(0,p.hp))));p.hp=Math.max(0,p.hp)+h;ins={next:INST[e.inst].foes[p.inst.stage].n,stage:p.inst.stage,h};}else{p.inst=null;ins={done:1,rw:instReward(e.inst),n:INST[e.inst].n};}}else{p.inst=null;ins={fail:1,n:INST[e.inst].n};}}
   const zs=e.sab?sabAfter(F,res):null;
-  if(hasT('scholar'))xp=Math.round(xp*1.15);if(hasT('gold'))gold=Math.round(gold*1.25);if(hasT('local')&&p.loc!=='center'&&!e.inst)gold=Math.round(gold*1.2);
+  if(hasT('scholar'))xp=Math.round(xp*1.15);if(hasT('gold'))gold=Math.round(gold*1.5);if(hasT('local')&&p.loc!=='center'&&!e.inst)gold=Math.round(gold*1.2);
   let stolen=0;if(res==='win'&&F.lfx&&F.lfx.steal&&gold>0){stolen=Math.max(1,Math.round(gold*F.lfx.steal));gold-=stolen;}
   addTired(7);advT(30);p.hp=Math.max(0,p.hp);p.gold+=gold;
   const qs=questEvents(F,res);

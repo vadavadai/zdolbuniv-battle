@@ -1,0 +1,200 @@
+/* Теми-комікси: спільна будова (товсті контури, зсунуті тіні, плашки) + дві палітри.
+   html[data-th=dark] — «вулиця»: асфальт, малина й лайм. html[data-th=light] — «комікс»: кремовий папір. */
+
+/* ---------- палітри ---------- */
+[data-th=dark]{
+  --bg:#1c1c1e; --panel:#2a2a2d; --panel2:#38383c; --line:#000; --ink:#000; --shd:#000;
+  --fg:#efeeea; --muted:#b3b1ab;
+  --brass:#a3cc45; --brass-d:#000; --gold:#a3cc45;
+  --blood:#e0508a; --steel:#a3cc45; --heal:#a3cc45;
+  --atk:#e0508a; --atk-fg:#fff; --blk:#a3cc45; --blk-fg:#111;
+  --acc:#e0508a; --acc-fg:#fff; --sticker:#a3cc45; --sticker-fg:#111; --warn:#eea83a;
+  --field:#141416; --tape:#d9d2b6cc;
+  --tex:radial-gradient(#ffffff0d 1px,transparent 1.2px) 0 0/5px 5px,radial-gradient(#0006 1px,transparent 1.2px) 2px 3px/7px 7px;
+  color-scheme:dark;
+}
+[data-th=light]{
+  --bg:#f1e6cc; --panel:#fffdf6; --panel2:#fff3d0; --line:#111; --ink:#111; --shd:#111;
+  --fg:#161310; --muted:#5b5348;
+  --brass:#d4351c; --brass-d:#111; --gold:#b47b00;
+  --blood:#e8302a; --steel:#1f8cff; --heal:#2f8a46;
+  --atk:#e8302a; --atk-fg:#fff; --blk:#1f8cff; --blk-fg:#fff;
+  --acc:#ffd400; --acc-fg:#111; --sticker:#ffd400; --sticker-fg:#111; --warn:#ff8a00;
+  --field:#fff; --tape:#e9dcb0dd;
+  --tex:radial-gradient(#d6c493 1.2px,transparent 1.3px) 0 0/9px 9px;
+  color-scheme:light;
+}
+
+/* ---------- фон ---------- */
+html[data-th],[data-th] body,[data-th] #scr{background:var(--tex),var(--bg)}
+
+/* ---------- заголовки й текст ---------- */
+[data-th] h1{color:var(--fg);text-shadow:3px 3px 0 var(--acc)}
+[data-th] h2,[data-th] h3{text-transform:uppercase;letter-spacing:.01em}
+[data-th] .lbl{color:var(--muted);font-weight:700}
+[data-th] .coin{color:var(--gold);font-family:var(--f-display)}
+
+/* ---------- картки ---------- */
+[data-th] .panel,[data-th] .tcard,[data-th] .clsb,[data-th] .merch{
+  border:3px solid var(--ink);border-radius:3px;box-shadow:5px 5px 0 var(--shd)}
+[data-th] .panel{background:var(--panel)}
+[data-th] .opp.boss{background:var(--panel);box-shadow:5px 5px 0 var(--acc)}
+[data-th] .opp.rival{background:var(--panel);box-shadow:5px 5px 0 var(--sticker)}
+
+/* ---------- кнопки ---------- */
+[data-th] .btn{border:2px solid var(--ink);border-radius:3px;box-shadow:3px 3px 0 var(--shd);font-weight:700;background:var(--panel2);transition:transform .1s,box-shadow .1s}
+[data-th] .btn:hover:not(:disabled){border-color:var(--ink);transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--shd)}
+[data-th] .btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shd)}
+[data-th] .btn.main{background:var(--acc);color:var(--acc-fg);border:3px solid var(--ink);text-transform:uppercase;box-shadow:4px 4px 0 var(--shd)}
+[data-th] .btn.danger{color:var(--blood);border-color:var(--ink)}
+[data-th] .btn.on,[data-th] .chip.on{background:var(--sticker);color:var(--sticker-fg);border-color:var(--ink)}
+
+/* ---------- смуги ---------- */
+[data-th] .bar{height:12px;border:2px solid var(--ink);border-radius:0;background:var(--field)}
+[data-th] .bar.hp>i{background:var(--blood);background-image:repeating-linear-gradient(45deg,transparent 0 4px,#0003 4px 6px)}
+[data-th] .bar.xp>i{background:var(--sticker)}
+[data-th] .bar.tired>i{background:var(--muted)}
+[data-th] .bar.rage>i{background:repeating-linear-gradient(-45deg,var(--warn) 0 8px,var(--ink) 8px 14px)}
+
+/* ---------- плашки ---------- */
+[data-th] .tag{background:var(--sticker);color:var(--sticker-fg);border:2px solid var(--ink);border-radius:0;font-weight:900;transform:rotate(-3deg);box-shadow:2px 2px 0 var(--shd)}
+[data-th] .tag .q{color:inherit;opacity:.6}
+[data-th] .tag.b{background:var(--acc);color:var(--acc-fg)}
+[data-th] .tag.bad,[data-th] .tag.pen{background:var(--blood);color:#fff}
+[data-th] .tag.exc{background:var(--acc);color:var(--acc-fg)}
+[data-th] .crow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px}
+[data-th] .chip{border:2px solid var(--ink);border-radius:3px;background:var(--panel2);color:var(--fg)}
+
+/* ---------- шапка ---------- */
+[data-th] .hdr{position:relative;background:var(--panel);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--shd);padding:10px 14px;border-radius:3px}
+[data-th] .hdr::before{content:"";position:absolute;width:74px;height:18px;background:var(--tape);left:-16px;top:-4px;transform:rotate(-32deg);pointer-events:none}
+[data-th] .hdr .who b{text-transform:uppercase}
+[data-th] .hdr .crow{text-transform:none;letter-spacing:.04em}
+
+/* ---------- вкладки міста ---------- */
+[data-th] .loc{border:3px solid var(--ink);border-radius:3px;box-shadow:4px 4px 0 var(--shd)}
+[data-th] .loc.on{border-color:var(--ink);box-shadow:4px 4px 0 var(--acc);transform:translateY(-2px) rotate(-.6deg)}
+[data-th] .loc.on .loct b{color:var(--sticker)}
+[data-th] .loct b{text-transform:uppercase;color:#fff}
+[data-th] .loct small{color:#ddd}
+
+/* ---------- арена, статистика ---------- */
+[data-th] .stats4 div{background:var(--panel2);border:2px solid var(--ink);border-radius:0;font-weight:900}
+[data-th] .stats4 small{color:var(--muted);font-weight:900}
+[data-th] .statline,[data-th] .item{border-bottom:2px dashed color-mix(in srgb,var(--ink) 35%,transparent)}
+
+/* ---------- NPC ---------- */
+[data-th] .npc{background:var(--panel2);border:3px solid var(--ink);border-radius:3px;box-shadow:4px 4px 0 var(--shd)}
+[data-th] .npc:hover{transform:translate(-1px,-2px) rotate(-1deg)}
+[data-th] .qbadge{border:2px solid var(--ink);background:var(--sticker);color:var(--sticker-fg);box-shadow:none}
+
+/* ---------- бій ---------- */
+[data-th] .zb{border:2px solid var(--ink);border-radius:2px;background:var(--panel2);color:var(--muted);font-weight:900}
+[data-th] .zb.atk.on{background:var(--atk);color:var(--atk-fg);border-color:var(--ink);box-shadow:3px 3px 0 var(--shd)}
+[data-th] .zb.blk.on{background:var(--blk);color:var(--blk-fg);border-color:var(--ink);box-shadow:3px 3px 0 var(--shd)}
+[data-th] .zb.blk.on.start{box-shadow:3px 3px 0 var(--shd),inset 0 0 0 2px #fff}
+[data-th] .mv{border:2px dashed color-mix(in srgb,var(--ink) 55%,var(--muted));border-radius:2px;background:transparent}
+[data-th] .mv:not(:disabled){border:2px solid var(--ink);background:var(--warn);color:#111;box-shadow:3px 3px 0 var(--shd)}
+[data-th] .mv:not(:disabled) span{color:#111;opacity:.75}
+[data-th] .mv:not(:disabled) kbd{color:#111}
+[data-th] .mv.on{background:var(--sticker);transform:rotate(-1.5deg)}
+[data-th] .pips i{border-radius:0}
+
+/* ---------- іконки, слоти ---------- */
+[data-th] .ic{border:2px solid var(--ink);border-radius:2px}
+[data-th] .etile,[data-th] .btile{border:2px solid var(--ink);border-radius:2px}
+[data-th] .etile.empty{border:2px dashed color-mix(in srgb,var(--ink) 60%,var(--muted));background:transparent}
+[data-th] .tnode{border:2px solid var(--ink);border-radius:2px}
+[data-th] .pboard{background:var(--panel2);box-shadow:inset 0 0 0 3px var(--ink);border-radius:3px}
+[data-th] .pslot{color:var(--fg)}
+[data-th] .pslot small{text-shadow:none}
+
+/* ---------- підказки, тост ---------- */
+[data-th] .sttip,[data-th] .tipbox,[data-th] .toast{background:var(--panel);border:3px solid var(--ink);border-radius:3px;box-shadow:5px 5px 0 var(--shd);color:var(--fg)}
+
+/* ---------- мапа ---------- */
+[data-th] .mlbl{background:var(--panel);border:2px solid var(--ink);border-radius:2px;color:var(--fg);font-weight:700}
+[data-th] .mthumb{border-color:var(--ink)!important}
+[data-th] .mnode.here .mthumb{box-shadow:0 0 0 4px var(--acc),0 4px 0 var(--shd)}
+
+/* ---------- поле вводу при створенні ---------- */
+[data-th] .create input{background:var(--field);border:3px solid var(--ink);border-radius:3px;color:var(--fg)}
+
+/* ---------- кнопка теми ---------- */
+.thbtn{min-width:34px}
+
+/* ======================= світла: дрібні виправлення ======================= */
+[data-th=light] .bar.tired>i{background:#8a7f6e}
+[data-th=light] .actban,[data-th=light] .loc{color:#fff}
+[data-th=light] .npc.dim{opacity:.55}
+[data-th=light] .log .r{border-color:#0002}
+
+/* ---------- банери, мапа, кнопка теми ---------- */
+[data-th] .actban{border:3px solid var(--ink);border-radius:3px;box-shadow:5px 5px 0 var(--shd)}
+[data-th] .actt h2{color:var(--sticker)}
+[data-th] .map{border:3px solid var(--ink);border-radius:3px;box-shadow:5px 5px 0 var(--shd)}
+[data-th] .mtitle{color:var(--sticker);text-shadow:2px 2px 0 #000;opacity:1;text-transform:uppercase}
+[data-th] .thbtn{font-size:15px;line-height:1;padding:3px 8px}
+
+/* ---------- світла: рідкість читається на папері ---------- */
+[data-th=light] .rarS1,[data-th=light] .rarS{color:#1e7a36}
+[data-th=light] .rarS2{color:#7a3fc0}
+[data-th=light] .rarS3{color:#a8740a}
+[data-th=light] .rarS4{color:#2a7fa8;text-shadow:none}
+[data-th=light] .rarS5{color:#d0331a;text-shadow:none}
+[data-th=light] .rar1{color:#1f63c0}
+[data-th=light] .rar2{color:#c0610f}
+[data-th=light] .tag.cheap{color:#1e7a36}
+[data-th=light] .tag.dear{color:#b8401f}
+
+/* ---------- нижнє меню на телефоні ---------- */
+@media (max-width:640px){
+ [data-th] .hub{background:var(--panel);border-top:3px solid var(--ink);box-shadow:0 -3px 0 var(--shd)}
+ [data-th] .hub .loc{border:0!important;box-shadow:none!important;background:none!important}
+ [data-th] .hub .loc.on{background:var(--sticker)!important;border-radius:2px}
+ [data-th] .loc.on .lsh{color:var(--sticker-fg);font-weight:700}
+ [data-th] .hdr::before{width:54px;left:-12px}
+}
+
+/* ---------- катсцени-комікси в темній темі ---------- */
+[data-th=dark] .scene.comicw{background-color:#1c1c1e;background-image:radial-gradient(#ffffff10 1px,transparent 1.6px)}
+[data-th=dark] .cpanel{border-color:#000;box-shadow:5px 5px 0 #000}
+[data-th=dark] .cpanel.blank{background-color:#2a2a2d;background-image:radial-gradient(#ffffff12 1px,transparent 1.6px);border-color:#000}
+[data-th=dark] .ctitle{background:var(--sticker);color:#111;box-shadow:4px 4px 0 var(--acc);border:2px solid #000}
+[data-th=dark] .cgrid{background:#2a2a2d;border-color:#000;box-shadow:8px 8px 0 var(--acc)}
+
+/* ---------- світла: зелене й червоне на білому ---------- */
+[data-th=light] .delta .up,[data-th=light] .tdiff .up,[data-th=light] .fgd .item-meta.up,[data-th=light] .pend,[data-th=light] .pendv,
+[data-th=light] .freq li.ok,[data-th=light] .setinfo .act,[data-th=light] .setinfo .pc.on{color:#1e7a36}
+[data-th=light] .bup{color:#1e7a36;text-shadow:none}
+[data-th=light] .delta .dn,[data-th=light] .tdiff .dn,[data-th=light] .freq,[data-th=light] .ilvl.hi,[data-th=light] .bpen{color:#c0291c}
+[data-th=light] .healt{color:#1e7a36}[data-th=light] .dmgt,[data-th=light] .critt{color:#c0291c}
+[data-th=light] .blkt{color:#1f63c0}
+
+/* ---------- вибір прийомів і пасивок: три картки ---------- */
+[data-th] .trow,.trow{grid-template-columns:56px repeat(3,minmax(0,1fr))}
+.gpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gpick .tnode{padding:12px;font-size:13px}.gpick .tnode b{font-size:15px}
+.tnode em{font-style:normal;font-weight:700;white-space:nowrap;color:var(--warn,#e0a43a)}
+@media (max-width:560px){.trow,[data-th] .trow{grid-template-columns:44px minmax(0,1fr)}.trow .tnode{grid-column:2}.trow .tlvl{grid-row:span 3}.gpick{grid-template-columns:1fr}}
+[data-th] .tnode.got{background:var(--sticker);color:var(--sticker-fg);box-shadow:3px 3px 0 var(--shd)}[data-th] .tnode.got b{color:var(--sticker-fg)}
+[data-th] .tnode.open{border-color:var(--ink);box-shadow:3px 3px 0 var(--acc)}
+[data-th] .tlvl{border:3px solid var(--ink);background:var(--panel2)}[data-th] .tlvl.done{background:var(--sticker)}[data-th] .tlvl.done b{color:var(--sticker-fg)}
+
+/* ---------- підписи зон у бою ---------- */
+.zpart{display:flex;flex-direction:column;align-items:center;line-height:1}
+.zn{font-size:9px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-top:1px;letter-spacing:.02em}
+
+/* ---------- іконки районів на мапі: видно й уночі ---------- */
+[data-th] .mthumb{border:3px solid #fff!important;box-shadow:0 0 0 2px #000,3px 3px 0 2px #000}
+[data-th] .mnode:not(.lock) .mthumb{filter:brightness(1.45) saturate(1.2) contrast(1.1)!important}
+[data-th][class*=tod-] .mthumb{background-blend-mode:normal!important;background-color:transparent!important}
+[data-th] .mnode.here .mthumb{border-color:var(--sticker)!important;box-shadow:0 0 0 2px #000,0 0 0 6px var(--acc)}
+
+.zgrid{grid-template-columns:1fr 52px 1fr}
+[data-th] .tnode.got em{color:inherit;opacity:.8}
+
+/* ---------- лічильник завдань на мапі: наліпка на рамці іконки ---------- */
+[data-th] .mnode .qbadge{top:-6px;right:auto;left:50%;margin-left:14px;min-width:22px;height:22px;padding:0 5px;border-radius:2px;
+  background:var(--acc);color:var(--acc-fg);border:2px solid #000;font:900 12px/18px var(--f-body);box-shadow:2px 2px 0 #000;transform:rotate(8deg);z-index:2}
+[data-th] .mnode .qbadge.rdy{left:50%;margin-left:-36px;background:var(--sticker);color:var(--sticker-fg);transform:rotate(-8deg)}

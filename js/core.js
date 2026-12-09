@@ -2,6 +2,7 @@
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const rndi=n=>Math.floor(Math.random()*n);
 const pick=a=>a[rndi(a.length)];
+const sellPr=it=>Math.floor((it.price||0)*.2);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const xpNeed=l=>Math.round(70*Math.pow(l,1.65));
@@ -67,22 +68,40 @@ const TALENTS={
   talk:{n:'Язик до Києва доведе',d:'люди платять за завдання на 20% більше грошей і досвіду'},
   auto:{n:'Свій на районі',d:'коли приїжджаєш у район, сам вдягаєш потрібний артефакт, якщо він є в торбі'},
 };
-const TAL_T=[[4,['head','first'],'Удар'],[8,['tough','pass'],'Дорога'],[11,['fury','wall'],'Характер'],[15,['local','auto'],'Район'],[18,['vamp','bleed'],'Кров'],[22,['last','thick'],'Останній подих']];
 Object.assign(TALENTS,{head:{n:'Прямо в табло',d:'+40% шкоди при ударах у голову'},first:{n:'Хто перший встав, того й тапки',d:'бій починаєш із +30 люті, а перший незаблокований удар завжди критичний'},
   tough:{n:'Двожильний',d:'втома набирається втричі повільніше'},pass:{n:'Проїзний',d:'маршрутка безкоштовна'},
   fury:{n:'Психанув',d:'лють накопичується на 75% швидше, контратака коштує 30 люті замість 50'},wall:{n:'Шафа з антресоллю',d:'удари крізь твій блок завдають на 60% менше, +3 броні на кожну зону'},
   vamp:{n:'Комар-переросток',d:'15% завданої шкоди повертається тобі здоров’ям'},bleed:{n:'М’ясник з Базару',d:'сокири пускають кров частіше (40%), а кровотеча б’є вдвічі сильніше'},
   local:{n:'Місцевий',d:'напасті районів без артефакту діють наполовину, а за бої поза Центром +20% грн'},auto:{n:'Свій на районі',d:'приїхав у район — сам вдягаєш потрібний артефакт, якщо він є в торбі, і з ним б’єш на 10% сильніше'},
   last:{n:'Вже нема чого втрачати',d:'коли здоров’я нижче 30%: +40% шкоди й +15% ухилу'},thick:{n:'Сало з часником',d:'+20% максимального здоров’я, аптечки лікують 60% замість 40%'}});
-const talEarned=()=>TAL_T.filter(([l])=>p.lvl>=l).length;
-const talSync=()=>{p.talentPts=Math.max(0,talEarned()-p.talents.length);};
+Object.assign(TALENTS,{
+  fury:{n:'Психанув',d:'лють накопичується на 75% швидше, усі прийоми на 10 люті дешевші'},
+  gold:{n:'Жаба душить',d:'+50% грн за бої'},
+  auto:{n:'Свій на районі',d:'маршрутка безкоштовна, а потрібний артефакт району вдягається сам, і з ним б’єш на 10% сильніше'},
+  legend:{n:'Легенда підвалів',d:'слабші суперники інколи здаються ще до бою й віддають гроші'}});
+// Що дається на рівнях: m — прийом за лють, t — пасивка. Кожного разу один із трьох, назавжди.
+const GROW=[{l:1,k:'m',o:['power','guard','counter'],n:'Прийом'},{l:5,k:'t',o:['thick','head','fury'],n:'Характер'},
+  {l:10,k:'m',o:['double','breath','trip'],n:'Прийом'},{l:15,k:'t',o:['vamp','wall','last'],n:'Досвід'},
+  {l:20,k:'m',o:['ace','slab','sand'],n:'Прийом'},{l:25,k:'t',o:['gold','auto','legend'],n:'Легенда'}];
+const growPick=g=>{const k=g.k,idx=GROW.filter(x=>x.k===k).indexOf(g),arr=k==='m'?(p.moves||[]):(p.talents||[]);return arr[idx]||null;};
+const growNext=()=>p?GROW.find(g=>p.lvl>=g.l&&!growPick(g))||null:null;
+const talSync=()=>{p.talentPts=GROW.filter(g=>p.lvl>=g.l&&!growPick(g)).length;};
 const hasT=t=>!!(p&&p.talents&&p.talents.includes(t));
-function offerTalents(){const T=TAL_T[p.talents.length];p.talentOffer=T&&p.lvl>=T[0]?[...T[1]]:null;}
-function pickTalent(t){offerTalents();if(!p.talentOffer||!p.talentOffer.includes(t))return;const before=maxHp();p.talents.push(t);p.talentOffer=null;talSync();
-  if(t==='thick')p.hp+=maxHp()-before;toast(`Новий талант: ${TALENTS[t].n}`);}
-const MOVES={power:{n:'Потужний удар',d:'б’є у дві сусідні зони, +25% шкоди',cost:()=>40},
-  guard:{n:'Глухий захист',d:'блок на три зони',cost:()=>35},
-  counter:{n:'Контратака',d:'відіб’єш удар — одразу б’єш у відповідь крізь блок',cost:()=>hasT('fury')||hasT('riposte')?30:50}};
+const hasM=m=>!!(p&&p.moves&&p.moves.includes(m));
+function pickGrow(key){const g=growNext();if(!g||!g.o.includes(key))return;const before=maxHp();
+  if(g.k==='m')(p.moves=p.moves||[]).push(key);else{p.talents.push(key);if(key==='thick')p.hp+=maxHp()-before;}
+  talSync();toast(`${g.k==='m'?'Новий прийом':'Нова пасивка'}: ${(g.k==='m'?MOVES:TALENTS)[key].n}`);}
+const mvCost=k=>Math.max(10,MOVES[k].c-(hasT('fury')?10:0));
+const MOVES={
+  power:{n:'Потужний удар',d:'б’є у дві сусідні зони, +25% шкоди',c:40},
+  guard:{n:'Глухий захист',d:'блок на три зони',c:25},
+  counter:{n:'Контратака',d:'відіб’єш удар — одразу б’єш у відповідь крізь блок',c:45},
+  double:{n:'Двоєчка',d:'два удари за раунд: в обрану зону і ще в одну навмання',c:45},
+  breath:{n:'Друге дихання',d:'+15% здоров’я і зупиняє кровотечу',c:50},
+  trip:{n:'Підніжка',d:'суперник падає й цього раунду не б’є',c:45},
+  ace:{n:'Коронний',d:'удар крізь блок і ухил, завжди критичний',c:70},
+  slab:{n:'Бетонна плита',d:'два раунди блок на три зони, а 40% шкоди, шо пройшла, повертається нападнику',c:60},
+  sand:{n:'Пісок в очі',d:'два раунди суперник часто маже',c:55}};
 const RAR_N=['Звичайна','Рідкісна','Легендарна'];
 const EPI=['Кривавого місяця','Сивого вовка','Бараків','Бурі','Старого району','Нічного міста','Нічної зміни','Тихої смерті','Чорного ворона','Семи ран'];
 function makeLoot(lvl,minRar){

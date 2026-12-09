@@ -18,7 +18,7 @@ function render(){applySetGrades(p&&p.sg);if(p)document.documentElement.classNam
   if(state.screen==='create')a.innerHTML=viewCreate();
   else if(state.screen==='fight'){a.innerHTML=viewHeader(true)+viewFight()+chestOverlay();Stage.attach($('stageHost'));}
   else{if(!state.scene&&!p.q.msg&&sceneAct()>(p.seenAct||0))state.scene={act:sceneAct(),i:0};
-    checkEggs();a.innerHTML=viewHeader(false)+viewTabs()+`<div class="citybody">${viewCity()}</div>`+(state.travel?viewTravel():state.scene?viewScene():'')+(!p.cls&&!state.scene&&!state.travel?viewClassModal():'')+(state.egg&&!state.scene&&!state.travel?viewEgg():'');if($('doll'))ensureLoop();if(state.scene){typeScene();state.scene.sh=1;}}
+    checkEggs();a.innerHTML=viewHeader(false)+viewTabs()+`<div class="citybody">${viewCity()}</div>`+(state.travel?viewTravel():state.scene?viewScene():'')+(!p.cls&&!state.scene&&!state.travel?viewClassModal():'')+(p.cls&&!state.scene&&!state.travel&&!p.q.msg?viewGrowModal():'')+(state.egg&&!state.scene&&!state.travel?viewEgg():'');if($('doll'))ensureLoop();if(state.scene){typeScene();state.scene.sh=1;}}
 }
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600);}
 
@@ -45,7 +45,7 @@ function viewCreate(){
 function viewHeader(inFight){
   const d=derive(p);const need=xpNeed(p.lvl);
   return `<div class="hdr ${inFight?'infight':''}">
-    <div class="who"><span class="lbl">Рівень ${p.lvl}${p.cls?' · '+clsTag(p.cls,p.cls,1):''} · Здолбунів, ${dist().n}</span><b>${esc(p.name)}</b><span class="clock">${clockTxt()}${inFight?'':' <button class="btn sm" data-act="wait">Перечекати</button>'}</span></div>
+    <div class="who"><b>${esc(p.name)}</b><span class="lbl crow">${p.cls?clsTag(p.cls,p.cls,1)+' ':''}Рівень ${p.lvl} · ${dist().n}</span><span class="clock">${clockTxt()}${inFight?'':' <button class="btn sm" data-act="wait">Перечекати</button> <button class="btn sm thbtn" data-act="theme" title="Світла чи темна тема">'+(document.documentElement.dataset.th==='dark'?'☀':'☾')+'</button>'}</span></div>
     <div class="bars">
       <div class="row"><span class="lbl" style="width:38px">HP</span><div class="bar hp"><i id="hpFill" style="width:${p.hp/d.maxHp*100}%"></i></div><span class="num" id="hpText">${Math.floor(p.hp)} / ${d.maxHp}</span></div>
       <div class="row"><span class="lbl" style="width:38px">Досв.</span><div class="bar xp"><i style="width:${p.xp/need*100}%"></i></div><span class="num">${p.xp} / ${need}</span></div>
@@ -168,7 +168,7 @@ function stats4(s){return `<div class="stats4">${Object.keys(STATS).map(k=>`<div
 
 function oppCard(e,i){const d=derive(e),P=derive(p);
   return `<div class="panel opp ${e.boss?'boss':''} ${e.drop?'rival':''}">
-    <div class="row opph" style="flex-wrap:nowrap;align-items:flex-start">${faceOf(e,'qpt',64)}<div class="grow" style="min-width:0"><h3>${esc(e.name)}</h3><div class="muted">Рівень ${e.lvl}</div>${e.place?`<div class="muted oplace">${esc(e.place)}</div>`:''}<div style="margin-top:4px">${clsTag(e.arch,clsOf(e)).replace('tag stip ','tag stip '+(e.boss?'b ':''))}</div></div></div>
+    <div class="row opph" style="flex-wrap:nowrap;align-items:flex-start">${faceOf(e,'qpt',64)}<div class="grow" style="min-width:0"><h3>${esc(e.name)}</h3><div class="crow">${clsTag(e.arch,clsOf(e)).replace('tag stip ','tag stip '+(e.boss?'b ':''))}<span class="muted">Рівень ${e.lvl}${e.place?' · <span class="oplace">'+esc(e.place)+'</span>':''}</span></div></div></div>
     ${stats4(d.s)}
     <div class="kv"><dt>Здоров’я</dt><dd class="num">${d.maxHp}</dd><dt>Удар</dt><dd class="num">${d.dmgMin}–${d.dmgMax}</dd>
       <dt>Твій шанс криту</dt><dd class="num">${critCh(P,d)}%</dd><dt>Твій шанс ухилу</dt><dd class="num">${dodgeCh(P,d)}%</dd></div>
@@ -214,7 +214,7 @@ function deltaText(it){const D=deltaOf(it),ch=[],add=(n,v,u)=>{v=Math.round(v);i
   return `<div class="delta"><span class="muted">Якщо вдягти:</span> ${ch.length?ch.join(''):'<span class="muted">без змін</span>'}</div>`;}
 function selDetail(){const S=state.sel;if(!S)return '';let it,act='';
   if(S.t==='e'){it=p.equip[S.k]&&ITEMS[p.equip[S.k]];if(!it)return `<p class="help" style="margin:8px 0 0;text-align:center">${S.k==='charm'?'Тут порожньо. Що сюди вдягти — невідомо.':`${SLOTS[S.k]}: порожньо. Підбери щось у торбі.`}</p>`;act=`<button class="btn sm" data-act="unequip" data-k="${S.k}">Зняти</button>`;}
-  else{const i=p.bag.indexOf(S.k);it=ITEMS[S.k];if(i<0||!it){state.sel=null;return '';}act=`${p.equip[it.slot]===S.k?'<span class="tag">таке вже вдягнуто</span>':`<button class="btn sm main" data-act="equip" data-i="${i}" data-k="${S.k}">Вдягти</button>`}<button class="btn sm" data-act="sell" data-i="${i}">Продати за ${Math.floor(it.price/2)}</button>`;}
+  else{const i=p.bag.indexOf(S.k);it=ITEMS[S.k];if(i<0||!it){state.sel=null;return '';}act=`${p.equip[it.slot]===S.k?'<span class="tag">таке вже вдягнуто</span>':`<button class="btn sm main" data-act="equip" data-i="${i}" data-k="${S.k}">Вдягти</button>`}<button class="btn sm" data-act="sell" data-i="${i}">Продати за ${sellPr(it)}</button>`;}
   const cur=S.t==='b'&&it.slot!=='charm'&&p.equip[it.slot]&&ITEMS[p.equip[it.slot]];
   if(cur&&cur.id!==it.id)return `<div class="idetail cmpd ${tierCls(it)}"><div class="cmpgrid"><div class="tipcol"><span class="lbl">Цей предмет</span>${tipInfo(it)}<div class="tdiff"><span class="lbl">Різниця</span>${diffHtml(it,cur)}</div></div><div class="tipcol tcur"><span class="lbl">Зараз на тобі</span>${tipInfo(cur)}</div></div><div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${act}${it.set?setWearBtn(it.set).replace('style="margin:6px 0" ',''):''}</div></div>`;
   return `<div class="idetail ${tierCls(it)}">${icon(it)}<div class="grow" style="min-width:0"><div class="item-name">${iname(it)}${penTag(it)}</div>
@@ -231,7 +231,7 @@ function bagPanel(){const F=state.bagF||'all',seen=p.seen||[];
     return `<div class="btile irow ${tierCls(it)} ${on?'on':''}" data-act="sel" data-k="b:${it.id}" role="button" tabindex="0">${icon(it)}${nw?'<i class="bnew">NEW</i>':''}${up?'<i class="bup" title="Краще за вдягнуте">▲</i>':''}${nn(it.id)>1?`<i class="bcnt">×${nn(it.id)}</i>`:''}${on?`<div class="epop bpop" data-act="pop">${selDetail()}</div>`:''}</div>`;}).join('')}</div>`
     :`<p class="muted">${p.bag.length?'Тут нічого. Обери інший розділ.':'Порожньо. Зазирни до крамниці.'}</p>`}
 </div>`;}
-function lootCardIn(o){return `${icon(ITEMS[o.loot])}<div style="text-align:left"><div class="lbl">Здобич · ${RAR_N[ITEMS[o.loot].rar||0]}</div>${iname(ITEMS[o.loot])}<div class="item-meta">${bonusText(ITEMS[o.loot])}</div>${p.bag.includes(o.loot)?deltaText(ITEMS[o.loot])+`<div class="row" style="gap:6px;margin-top:6px">${p.equip[ITEMS[o.loot].slot]===o.loot?'<span class="tag">таке вже вдягнуто</span>':`<button class="btn sm main" data-act="equip" data-i="${p.bag.lastIndexOf(o.loot)}" data-k="${o.loot}">Вдягти одразу</button>`}<button class="btn sm" data-act="sell" data-i="${p.bag.lastIndexOf(o.loot)}">Продати за <span class="coin">${Math.floor(ITEMS[o.loot].price/2)}</span></button></div>`:Object.values(p.equip).includes(o.loot)?'<span class="tag cheap">вдягнуто</span>':'<span class="tag">продано</span>'}</div>`;}
+function lootCardIn(o){return `${icon(ITEMS[o.loot])}<div style="text-align:left"><div class="lbl">Здобич · ${RAR_N[ITEMS[o.loot].rar||0]}</div>${iname(ITEMS[o.loot])}<div class="item-meta">${bonusText(ITEMS[o.loot])}</div>${p.bag.includes(o.loot)?deltaText(ITEMS[o.loot])+`<div class="row" style="gap:6px;margin-top:6px">${p.equip[ITEMS[o.loot].slot]===o.loot?'<span class="tag">таке вже вдягнуто</span>':`<button class="btn sm main" data-act="equip" data-i="${p.bag.lastIndexOf(o.loot)}" data-k="${o.loot}">Вдягти одразу</button>`}<button class="btn sm" data-act="sell" data-i="${p.bag.lastIndexOf(o.loot)}">Продати за <span class="coin">${sellPr(ITEMS[o.loot])}</span></button></div>`:Object.values(p.equip).includes(o.loot)?'<span class="tag cheap">вдягнуто</span>':'<span class="tag">продано</span>'}</div>`;}
 function chestOverlay(){const F=state.fight;if(!F||!F.over||!F.over.loot||!F.chestShow)return '';const o=F.over,it=ITEMS[o.loot],r=it.rar||0;
   if(F.chestOpen==='shake')return `<div class="chov r${r}"><div class="chbox"><div class="chst"><div class="chest closed charging">${CHEST}<i class="leak"></i></div></div><div class="chhint">відкриваємо…</div></div></div>`;
   const done=F.chestFx,n=[16,30,52][r],cols=['var(--rc)','#fff','var(--rc)','#ffe08a'];
@@ -322,8 +322,8 @@ function viewTravel(){const T=state.travel,D=DIST[T.to];
     ${T.ev?`<div class="scbox"><p class="say">${T.ev.text}</p>${T.ev.res?`<p>${T.ev.res}</p><div class="row"><button class="btn main" data-act="arrive">Іти далі</button></div>`
       :`<div class="row">${T.ev.opts.map((o,i)=>`<button class="btn ${i?'':'main'}" data-act="tev" data-i="${i}" ${o.dis?'disabled':''}>${o.label}</button>`).join('')}</div>`}</div>`
       :`<div class="walk">${sprBox(heroLook(),96)}</div><div class="bar xp travelbar"><i></i></div>`}</div></div>`;}
-const FARE={posyolok:15,bogdashiv:20,zdovbytsia:15,tsshk:20,rivne:60};
-const fareOf=(a,b)=>{const f=Math.max(FARE[a]||0,FARE[b]||0);return hasT('pass')?0:f;};
+const WALK=[['bazar','center','negry'],['bogdashiv','zdovbytsia']];
+const fareOf=(a,b)=>{if(a===b||hasT('pass')||hasT('auto')||WALK.some(w=>w.includes(a)&&w.includes(b)))return 0;return Math.max(15,tripMin(a,b));};
 function startTravel(to){const D=DIST[to];if(!D||p.lvl<D.lvl||to===p.loc||state.travel)return;if(p.inst){toast('Спершу закінчи вилазку або здайся');return;}
   const fare=fareOf(p.loc||'center',to);if(p.gold<fare){toast(`На маршрутку треба ${fare} грн`);return;}p.gold-=fare;if(!fare)addTired(10);
   state.travel={from:p.loc||'center',to,ev:null,fare};save();render();
@@ -347,12 +347,19 @@ function travelAct(i){const T=state.travel,ev=T&&T.ev;if(!ev||ev.res)return;
     else{const ok=Math.random()<clamp(.4+derive(p).s.agi*.015,.4,.85);if(ok)ev.res='Ти зриваєшся з місця й губишся в дворах.';else{const d=Math.round(maxHp()*.15);p.hp=Math.max(1,p.hp-d);ev.res=`Не встигаєш: удар у спину, −${d} здоров’я. Але ти вириваєшся.`;}}}
   else if(ev.k==='peddler'){if(i===0&&p.gold>=ev.pr){p.gold-=ev.pr;p.bag.push(ev.id);ev.res='Річ уже в торбі.';}else{arrive();return;}}
   save();render();}
-function talentPanel(){offerTalents();const n=p.talents.length;
-  const card=(t,i,side)=>{const T=TAL_T[i],ch=p.talents[i],st=ch?(ch===t?'got':'shut'):(i===n&&p.lvl>=T[0]?'open':'soon');
-    return `<button class="tnode ${side} ${st}" ${st==='open'?`data-act="talent" data-k="${t}"`:'disabled'}><b>${TALENTS[t].n}</b><span>${TALENTS[t].d}</span></button>`;};
-  return `<div class="panel ${p.talentPts?'pop':''}" ${p.talentPts?'style="border-color:var(--brass-d)"':''}><div class="row" style="margin-bottom:4px"><h2 class="grow">Дерево талантів</h2>${p.talentPts?'<span class="pts">Обери!</span>':''}</div>
-    <p class="help" style="margin:0 0 10px">${p.talentPts?'Бери ліве або праве. Друге закриється назавжди.':TAL_T[n]?`Наступна вилка на ${TAL_T[n][0]}-му рівні.`:'Дерево зібране.'}</p>
-    <div class="ttree">${TAL_T.map((T,i)=>`<div class="trow">${card(T[1][0],i,'l')}<div class="tlvl ${p.talents[i]?'done':i===n&&p.lvl>=T[0]?'now':''}"><b>${T[0]}</b><small>${T[2]}</small></div>${card(T[1][1],i,'r')}</div>`).reverse().join('')}</div></div>`;}
+const growDef=(g,k)=>(g.k==='m'?MOVES:TALENTS)[k];
+const growCard=(g,k,st)=>{const D=growDef(g,k);return `<button class="tnode ${st}" ${st==='open'?`data-act="talent" data-k="${k}"`:'disabled'}><b>${D.n}</b><span>${D.d}${g.k==='m'?` <em>${mvCost(k)} люті</em>`:''}</span></button>`;};
+function talentPanel(){talSync();const nx=growNext();
+  const row=g=>{const ch=growPick(g),st=k=>ch?(ch===k?'got':'shut'):(nx===g?'open':'soon');
+    return `<div class="trow"><div class="tlvl ${ch?'done':nx===g?'now':''}"><b>${g.l}</b><small>${g.n}</small></div>${g.o.map(k=>growCard(g,k,st(k))).join('')}</div>`;};
+  const up=GROW.find(g=>p.lvl<g.l);
+  return `<div class="panel ${p.talentPts?'pop':''}"><div class="row" style="margin-bottom:4px"><h2 class="grow">Прийоми й пасивки</h2>${p.talentPts?'<span class="pts">Обери!</span>':''}</div>
+    <p class="help" style="margin:0 0 10px">${nx?'Один із трьох. Решта закриються назавжди.':up?`Наступний вибір на ${up.l}-му рівні.`:'Все зібрано.'}</p>
+    <div class="ttree">${GROW.map(row).join('')}</div></div>`;}
+function viewGrowModal(){const g=growNext();if(!g)return '';
+  return `<div class="modal" role="dialog" aria-label="Вибір"><div class="panel" style="max-width:720px;width:100%;display:flex;flex-direction:column;gap:12px;max-height:100%;overflow:auto">
+  <div class="lbl">Рівень ${g.l}</div><h2>${g.k==='m'?'Новий прийом за лють':g.n}</h2>
+  <div class="gpick">${g.o.map(k=>growCard(g,k,'open')).join('')}</div></div></div>`;}
 const CONS={rage:{n:'Енергетик «Лють»',d:'наступний бій починаєш із +30 люті',ic:'c_energy',pr:l=>20+l*5},
   whet:{n:'Протеїновий коктейль',d:'+15% шкоди в наступному бою',ic:'c_protein',pr:l=>25+l*6},
   agil:{n:'Подвійне еспресо',d:'+8% ухилу в наступному бою',ic:'c_coffee',pr:l=>20+l*5},
