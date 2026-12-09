@@ -32,7 +32,7 @@ function startFight(e){
   if(state.fight.lfx)state.fight.log.unshift({n:0,lines:[`<span class="critt">${state.fight.lfx.n}.</span> ${state.fight.lfx.t}`]});
   if(e.place&&!e.story)state.fight.log.unshift({n:0,lines:[`<span class="muted">Місце бою: ${esc(e.place)}, ${dist().n}</span>`]});
   prepRound(state.fight);
-  Stage.reset(e);if(e.place&&!e.story)ftxt(SW/2,70,e.place.toUpperCase(),'#d0a54c',30,{life:10,still:1});if(state.fight.lfx)ftxt(SW/2,104,state.fight.lfx.n,'#e08a6f',20,{life:10,still:1});
+  Stage.reset(e);if(e.place&&!e.story)ftxt(SW/2,70,e.place.toUpperCase(),'#d0a54c',30,{life:4,still:1,id:'place'});if(state.fight.lfx)ftxt(SW/2,104,state.fight.lfx.n,'#e08a6f',20,{life:4,still:1,id:'place'});
   state.screen='fight';render();SCR().scrollTo(0,0);
 }
 function aiChoose(F){
@@ -161,7 +161,7 @@ function doRound(){
 function hpDom(ev){const F=state.fight;if(!F)return;
   const set=(side,hp)=>{const max=side==='p'?pDerive(F).maxHp:derive(F.enemy).maxHp,w=clamp(hp/max*100,0,100)+'%',tx=`${Math.max(0,Math.floor(hp))} / ${max}`;
     const ids=side==='p'?[['hpb-p','hpt-p'],['hpFill','hpText']]:[['hpb-e','hpt-e']];
-    ids.forEach(([b,t])=>{const B=$(b),T=$(t);if(B)B.style.width=w;if(T)T.textContent=tx;});};
+    ids.forEach(([b,t])=>{const B=$(b),T=$(t);if(B)B.style.width=w;if(T)T.textContent=tx;});const G=$('hpg-'+side);if(G)G.style.width=w;};
   if(ev.hpE!=null)set('e',ev.hpE);if(ev.hpP!=null)set('p',ev.hpP);}
 function finish(res){
   const F=state.fight,e=F.enemy,diff=e.lvl-p.lvl;

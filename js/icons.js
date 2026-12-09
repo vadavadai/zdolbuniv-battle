@@ -80,7 +80,7 @@ function viewFight(){
   const fighter=(who,f,d,hp,fig,id)=>`<div class="panel fighter ${who}">
     <div><div class="nm"><span>${esc(f.name)}</span><span class="nmlvl" title="Рівень ${f.lvl}">${f.lvl}</span></div>
       <div class="chips">${statusChips(who==="fp"?"p":"e",d)}</div></div>
-    <div class="bar hp fhp"><i id="hpb-${who==='fp'?'p':'e'}" style="width:${clamp(hp/d.maxHp*100,0,100)}%"></i><span class="num" id="hpt-${who==='fp'?'p':'e'}">${Math.max(0,Math.floor(hp))} / ${d.maxHp}</span></div>
+    <div class="bar hp fhp"><b class="hpg" id="hpg-${who==='fp'?'p':'e'}" style="width:${clamp(hp/d.maxHp*100,0,100)}%"></b><i id="hpb-${who==='fp'?'p':'e'}" style="width:${clamp(hp/d.maxHp*100,0,100)}%"></i><span class="num" id="hpt-${who==='fp'?'p':'e'}">${Math.max(0,Math.floor(hp))} / ${d.maxHp}</span></div>
     <div class="figbox${who==='fp'?'':' flip'}" id="${id}">${figFace(f,who)}</div>
     ${stats4(d.s)}
     <div class="chances"><span>Удар ${d.dmgMin}–${d.dmgMax}</span><span>Броня ${d.arm.join('/')}</span></div>

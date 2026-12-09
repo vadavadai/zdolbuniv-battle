@@ -14,7 +14,7 @@ function checkEggs(){if(!p||state.egg||state.scene||state.travel||!p.cls)return;
   if(p.equip.armor&&ITEMS[p.equip.armor]&&ITEMS[p.equip.armor].name==='Кожанка Равновєсія'&&p.equip.boots&&ITEMS[p.equip.boots]&&ITEMS[p.equip.boots].name==='Ковбойські сапогі')
     egg('cowboy','Ковбой Равновєсія','Кожанка і сапогі разом. Десь грає губна гармошка, вітер котить перекотиполе через Базар. Поки вони обоє на тобі: +3% ухилу і +3% криту.');}
 function render(){applySetGrades(p&&p.sg);if(p)document.documentElement.className=document.documentElement.className.replace(/\btod-\w+/g,'').trim()+' tod-'+todK();syncWorld();if(state.sel)setTimeout(placePop,0);
-  const a=$('app');
+  const a=$('app');document.body.classList.add('nohov');
   if(state.screen==='create')a.innerHTML=viewCreate();
   else if(state.screen==='fight'){a.innerHTML=viewHeader(true)+viewFight()+chestOverlay();Stage.attach($('stageHost'));fitStage();}
   else{if(!state.scene&&!p.q.msg&&sceneAct()>(p.seenAct||0))state.scene={act:sceneAct(),i:0};
@@ -48,12 +48,14 @@ function viewHeader(inFight){
   return `<div class="hdr ${inFight?'infight':''}">
     <div class="who"><div class="whotop"><b>${esc(p.name)}</b><span class="lvlb" title="Рівень ${p.lvl}">${p.lvl}</span></div>
       <span class="lbl crow">${p.cls?clsTag(p.cls,p.cls,1)+' ':''}<span class="wloc">${dist().n}</span></span>
-      <span class="clock">${clockTxt()}${inFight?'':' <button class="btn sm" data-act="wait">Перечекати</button> <button class="btn sm thbtn" data-act="theme" title="Світла чи темна тема">'+(document.documentElement.dataset.th==='dark'?'☀':'☾')+'</button>'}</span></div>
+      <span class="clock"><span class="ctime">${clockTxt()}</span>${inFight?'':'<span class="cbtns"> <button class="btn sm" data-act="wait">Перечекати</button> <button class="btn sm thbtn" data-act="theme" title="Світла чи темна тема">'+(document.documentElement.dataset.th==='dark'?'☀':'☾')+'</button></span>'}</span></div>
     <div class="bars">
       ${bar('hp',p.hp/d.maxHp*100,'Здоров’я',`${Math.floor(p.hp)} / ${d.maxHp}`,'hpText','hpFill')}
       ${bar('xp',p.xp/need*100,'Досвід',`${p.xp} / ${need}`)}
       ${bar('tired',p.tired||0,'Втома',TIRED_W[tiredPen()],'','',TIRED_W[tiredPen()])}
     </div>
+    <div class="mtop"><b class="mnm">${esc(p.name)}</b><span class="lvlb">${p.lvl}</span>${p.cls?clsTag(p.cls,p.cls,1):''}<span class="mres"><b class="coin">${p.gold}</b> грн · <b>${p.potions}</b> апт · <b>${p.wins}/${p.losses}</b></span></div>
+    ${inFight?'':`<div class="mfoot"><span class="mloc">${dist().n} · ${clockTxt()}</span><span class="cbtns"><button class="btn sm" data-act="wait">Перечекати</button><button class="btn sm thbtn" data-act="theme" title="Світла чи темна тема">${document.documentElement.dataset.th==='dark'?'☀':'☾'}</button></span></div>`}
     <div class="hstats"><div class="hs"><small>Гривні</small><b class="coin">${p.gold}</b></div><div class="hs"><small>Аптечки</small><b class="num">${p.potions}</b></div><div class="hs"><small>Бої</small><b class="num">${p.wins}/${p.losses}</b></div></div>
   </div>`;
 }
@@ -433,11 +435,15 @@ function leaguePanel(){if(!leagueOn()||p.loc!=='negry')return '';const L=p.leagu
     <div class="row" style="margin-top:10px;gap:8px"><span class="grow">Ранг ${L.rank+1}: <b>${D.boss?'Бос (реванш)':D.n}</b></span><button class="btn main" data-act="league">До бою</button></div></div>`;}
 
 /* Сцена бою росте у висоту, якщо під боєм лишається порожнє місце (лише широкі екрани) */
-function fitStage(){const cv=document.querySelector('#stageHost canvas');if(!cv)return;cv.style.height='';
+const FIT=new WeakMap();
+function fitStage(force){const cv=document.querySelector('#stageHost canvas');if(!cv)return;const F=state.fight;
+  if(!force&&F&&FIT.has(F)){const v=FIT.get(F);cv.style.height=v?v+'px':'';return;}
+  cv.style.height='';if(F)FIT.set(F,0);
   if(innerWidth<900)return;const sc=document.getElementById('scr'),fe=document.querySelector('.fight');if(!fe)return;
   const free=Math.floor((sc&&sc!==window&&sc.getBoundingClientRect?sc.getBoundingClientRect().bottom:innerHeight)-fe.getBoundingClientRect().bottom-24);if(free<=8)return;
-  const h=cv.offsetHeight,max=Math.round(cv.offsetWidth/2.1);if(h<max)cv.style.height=Math.min(max,h+free-8)+'px';}
-addEventListener('resize',()=>{clearTimeout(fitStage.t);fitStage.t=setTimeout(()=>{if(state.screen==='fight')fitStage();},120);});
+  const h=cv.offsetHeight,max=Math.round(cv.offsetWidth/2.1);if(h<max){const v=Math.min(max,h+free-8);cv.style.height=v+'px';if(F)FIT.set(F,v);}}
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse')document.body.classList.remove('nohov');},{passive:true});
+addEventListener('resize',()=>{clearTimeout(fitStage.t);fitStage.t=setTimeout(()=>{if(state.screen==='fight')fitStage(true);},120);});
 
 /* Після 5 поразок у сюжетному бою той, хто дав завдання, радить, чого бракує */
 function storyTip(m){const n=(p.q.sfail||{})[m.id]||0;if(n<5)return '';

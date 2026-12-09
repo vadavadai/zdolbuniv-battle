@@ -94,23 +94,24 @@ const Stage={cv:null,c:null,t:0,last:0,q:[],parts:[],texts:[],stains:[],embers:[
     else if(ev.r){const df=ev.who==='p'?'e':'p',r=ev.r;ftxt(sx(df),GROUND-(ev.who==='p'?200:170),r.t==='block'?'БЛОК':r.t==='dodge'?'УХИЛ':(r.t==='crit'||r.t==='pierce'?'КРИТ −':'−')+r.d,r.t==='block'||r.t==='dodge'?'#9cc8e4':r.t==='hit'?'#ff7a6b':'#ffcf5a',r.t==='hit'?24:28);if(r.d>0)this.pose[df].flash=.6;}},
   settle(){for(const k of ['p','e']){const q=this.pose[k];q.ax=0;q.face=1;if(!q.dead)setAnim(q,'idle');}this.slow=0;this.zT=0;},
   skip(){if(!this.q.length)return;const q=this.q.splice(0);q.forEach(ev=>{if(!ev.hit||ev.type==='end')this.quick(ev);});this.settle();const d=this.onDone;this.onDone=null;if(d)d();},
-  play(evs,done){if(spd()===3){this.settle();evs.forEach(ev=>this.quick(ev));this.onDone=null;ensureLoop();setTimeout(done,0);return;}
-    const m=(REDUCED?.4:1)*(spd()===2?.4:1);evs.forEach(e=>{e.start=null;e.dur=(e.type==='end'?1.3:e.type==='rage'?.7:e.type==='potion'?.8:e.type==='bleed'?.5:e.quick?.8:1.15)*m});this.q.push(...evs);this.onDone=done;ensureLoop();},
+  play(evs,done){if(spd()===3){this.texts=this.texts.filter(t=>!t.id);this.settle();evs.forEach(ev=>this.quick(ev));this.onDone=null;ensureLoop();setTimeout(done,0);return;}
+    const m=(REDUCED?.4:1)*(spd()===2?.4:1);evs.forEach(e=>{e.start=null;e.dur=(e.type==='end'?1.3:e.type==='rage'?.7:e.type==='potion'?.8:e.type==='bleed'?.5:e.quick?.8:1.15)*m});this.texts=this.texts.filter(t=>!t.id);this.q.push(...evs);this.onDone=done;ensureLoop();},
   attach(host){if(!host)return;if(!this.cv)this.init();host.appendChild(this.cv);ensureLoop();},
 };
 function sx(side){const ps=Stage.pose[side],d=side==='p'?1:-1;return BX[side]+d*(ps.ax+ps.kx);}
 function burst(x,y,n,col,vx0,spread,grav,stain,ember){for(let i=0;i<n;i++)Stage.parts.push({x,y,vx:vx0+(Math.random()-.5)*spread,vy:-80-Math.random()*220,life:.6+Math.random()*.6,c:col,s:2+Math.random()*3,g:grav,stain,ember});}
 function zoomTo(x,y,a,t){const S=Stage;if(REDUCED)return;S.zx=x;S.zy=y;S.zA=a;S.zT=t;}
 function dust(x,dir,n){for(let i=0;i<n;i++)Stage.parts.push({x:x+(Math.random()-.5)*16,y:GROUND-2,vx:-dir*(20+Math.random()*50),vy:-10-Math.random()*35,life:.35+Math.random()*.3,c:'#c9b08a',s:3+Math.random()*3,g:-20,dust:true});}
-function ftxt(x,y,txt,c,size,o){Stage.texts.push({x,y,txt,c,size,life:(o&&o.life)||1.3,still:!!(o&&o.still)});}
+function ftxt(x,y,txt,c,size,o){const life=(o&&o.life)||1.3;Stage.texts.push({x,y,txt,c,size,life,l0:life,still:!!(o&&o.still),id:o&&o.id,pop:!!(o&&o.pop)});}
+function hitStop(t){if(!REDUCED&&spd()===1)Stage.stop=Math.max(Stage.stop||0,t);}
 function impact(side,zone,r){
   const S=Stage,ps=S.pose[side],d=side==='p'?1:-1,x=sx(side),y=GROUND+ZY[zone],hx=x+d*14,back=-d;
   const hurt=()=>setAnim(ps,'hit',true);
-  if(r.t==='hit'){ps.kx-=24;ps.flash=1;hurt();burst(hx,y,14,'#b3261c',back*170,200,600,1);ftxt(x,y-50,'−'+r.d,'#ff6b5b',30);}
-  else if(r.t==='crit'){ps.kx-=55;ps.flash=1;hurt();burst(hx,y,24,'#b3261c',back*240,280,600,1);burst(hx,y,18,'#ffd25a',back*150,400,500,0,1);S.shake=14;ftxt(x,y-55,'КРИТ −'+r.d,'#ffcf5a',38);zoomTo(x,y,.2,.55);S.excite=1.2;}
-  else if(r.t==='pierce'){ps.shield=1;ps.kx-=34;ps.flash=1;hurt();burst(hx,y,12,'#8fd0ff',back*150,380,500,0,1);burst(hx,y,14,'#b3261c',back*180,240,600,1);S.shake=9;ftxt(x,y-55,'ПРОБИВ −'+r.d,'#ffcf5a',32);zoomTo(x,y,.1,.4);S.excite=.8;}
-  else if(r.t==='block'){ps.shield=1;ps.kx-=12;burst(hx+d*10,y,16,'#cfeaff',back*120,380,300);ftxt(x,y-50,'БЛОК','#8fd0ff',28);}
-  else if(r.t==='dodge'){ps.kx-=62;ps.ky-=26;ftxt(x,y-50,'УХИЛ','#8fd0ff',28);dust(x,d,8);}
+  if(r.t==='hit'){ps.kx-=24;ps.flash=1;hurt();burst(hx,y,14,'#b3261c',back*170,200,600,1);S.shake=Math.max(S.shake,5);hitStop(.05);ftxt(x,y-50,'−'+r.d,'#ff6b5b',30,{pop:1});}
+  else if(r.t==='crit'){ps.kx-=55;ps.flash=1;hurt();burst(hx,y,24,'#b3261c',back*240,280,600,1);burst(hx,y,18,'#ffd25a',back*150,400,500,0,1);S.shake=14;hitStop(.13);ftxt(x,y-55,'КРИТ −'+r.d,'#ffcf5a',40,{pop:1});zoomTo(x,y,.2,.55);S.excite=1.2;}
+  else if(r.t==='pierce'){ps.shield=1;ps.kx-=34;ps.flash=1;hurt();burst(hx,y,12,'#8fd0ff',back*150,380,500,0,1);burst(hx,y,14,'#b3261c',back*180,240,600,1);S.shake=9;hitStop(.09);ftxt(x,y-55,'ПРОБИВ −'+r.d,'#ffcf5a',34,{pop:1});zoomTo(x,y,.1,.4);S.excite=.8;}
+  else if(r.t==='block'){ps.shield=1;ps.kx-=12;burst(hx+d*10,y,16,'#cfeaff',back*120,380,300);ftxt(x,y-50,'БЛОК','#8fd0ff',28,{pop:1});}
+  else if(r.t==='dodge'){ps.kx-=62;ps.ky-=26;ftxt(x,y-50,'УХИЛ','#8fd0ff',28,{pop:1});dust(x,d,8);}
 }
 function updStage(dt){
   const S=Stage;
@@ -193,7 +194,7 @@ function drawStage(){
     if(ps.shield>0){c.globalAlpha=ps.shield;c.strokeStyle='#8fd0ff';c.lineWidth=5;c.beginPath();
       const a0=d>0?-1.1:Math.PI-1.1;c.arc(x+d*18,GROUND-70,58,a0,a0+2.2);c.stroke();c.globalAlpha=ps.shield*.2;c.fillStyle='#8fd0ff';c.fill();c.globalAlpha=1;}}
   for(const q of S.parts){c.globalAlpha=clamp(q.life*2,0,1);c.fillStyle=q.c;c.fillRect(q.x,q.y,q.s,q.s);}c.globalAlpha=1;
-  c.textAlign='center';for(const q of S.texts){c.globalAlpha=clamp(q.life*1.5,0,1);c.font=`${q.size}px "Russo One", sans-serif`;
+  c.textAlign='center';for(const q of S.texts){c.globalAlpha=clamp(q.life*1.5,0,1);const pa=q.pop?Math.max(0,1-(q.l0-q.life)/.16):0;c.font=`${Math.round(q.size*(1+.7*pa))}px "Russo One", sans-serif`;
     c.lineWidth=6;c.strokeStyle='#0d0b09';c.strokeText(q.txt,q.x,q.y);c.fillStyle=q.c;c.fillText(q.txt,q.x,q.y);}c.globalAlpha=1;
   if(S.wflash>0){c.setTransform(1,0,0,1,0,0);c.fillStyle=`rgba(255,255,255,${.45*S.wflash})`;c.fillRect(0,0,w,h);}
   if(S.slow>0){c.setTransform(1,0,0,1,0,0);const v=c.createRadialGradient(w/2,h/2,h*.3,w/2,h/2,w*.6);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');c.fillStyle=v;c.fillRect(0,0,w,h);}
@@ -207,7 +208,7 @@ function drawDoll(cv,t){
   drawSprite(c,heroLook(1.25),120,262,1,dollPose,t);
 }
 function ensureLoop(){if(!Stage.running){Stage.running=true;Stage.last=performance.now();requestAnimationFrame(loop);}}
-function loop(ts){const S=Stage,rdt=Math.min(.05,Math.max(0,(ts-S.last)/1000)),dt=S.slow>0?rdt*.25:rdt;S.slow=Math.max(0,S.slow-rdt);S.last=ts;S.t+=dt;let any=false;
+function loop(ts){const S=Stage,rdt=Math.min(.05,Math.max(0,(ts-S.last)/1000));let dt=S.slow>0?rdt*.25:rdt;if(S.stop>0){S.stop-=rdt;dt=0;}S.slow=Math.max(0,S.slow-rdt);S.last=ts;S.t+=dt;let any=false;
   if(S.cv&&S.cv.isConnected){updStage(dt);drawStage();any=true;}
   else if(S.q.length){updStage(dt);any=true;}
   const d=$('doll');if(d){drawDoll(d,S.t);any=true;}
