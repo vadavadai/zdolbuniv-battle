@@ -213,3 +213,27 @@ html[data-th],[data-th] body,[data-th] #scr{background:var(--tex),var(--bg)}
 .fighter .bar.fhp{position:relative;height:22px!important}
 .fighter .bar.fhp>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;
   text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;z-index:2;pointer-events:none}
+.fighter .nm .nmlvl{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 4px;border-radius:50%;
+  border:2px solid var(--ink,#000);background:var(--sticker);color:var(--sticker-fg,#111);font:900 13px/1 var(--f-body);box-shadow:2px 2px 0 var(--ink,#000);align-self:center}
+.fighter .nm{align-items:center}
+.fighter .bar.fhp>span{line-height:1;text-box:trim-both cap alphabetic}
+@supports not (text-box:trim-both cap alphabetic){.fighter .bar.fhp>span{padding-bottom:2px}}
+
+/* ---------- верхня панель ---------- */
+.hdr .whotop{display:flex;align-items:center;gap:8px}
+.lvlb,.fighter .nm .nmlvl{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 4px;border-radius:50%;
+  border:2px solid var(--ink,#000);background:var(--sticker);color:var(--sticker-fg,#111);font:900 13px/1 var(--f-body);box-shadow:2px 2px 0 var(--ink,#000)}
+.hdr .who{gap:4px}.hdr .wloc{font-weight:700}
+.hdr .bars{gap:5px}
+.hdr .bar.hbar{position:relative;height:20px!important;flex:none}
+.hdr .bar.hbar>span{position:absolute;top:0;bottom:0;display:flex;align-items:center;font-size:11px;font-weight:700;color:#fff;z-index:2;pointer-events:none;
+  line-height:1;text-box:trim-both cap alphabetic;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000}
+.hdr .bar.hbar>.hl{left:8px;text-transform:uppercase;letter-spacing:.06em;font-size:10px}
+.hdr .bar.hbar>.hv{right:8px}
+.hdr .hstats{display:flex;gap:6px}
+.hdr .hs{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:62px;padding:4px 8px;border:2px solid var(--ink,#000);background:var(--panel2);box-shadow:2px 2px 0 var(--ink,#000)}
+.hdr .hs small{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.hdr .hs b{font-size:16px;line-height:1.2}
+@media (max-width:640px){.hdr .bar.hbar{height:15px!important}.hdr .bar.hbar>span{font-size:9.5px}.hdr .bar.hbar>.hl{font-size:8.5px}
+  .hdr .hstats{width:100%}.hdr .hs{flex:1;flex-direction:row;gap:6px;padding:2px 6px;min-width:0}.hdr .hs b{font-size:13px}
+  .hdr .who{flex-direction:column!important;align-items:flex-start!important}.lvlb{min-width:22px;height:22px;font-size:11px}}

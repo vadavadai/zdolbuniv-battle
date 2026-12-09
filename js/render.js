@@ -44,16 +44,17 @@ function viewCreate(){
 
 function viewHeader(inFight){
   const d=derive(p);const need=xpNeed(p.lvl);
+  const bar=(cls,w,l,v,id,idf,t)=>`<div class="bar hbar ${cls}"${t?` title="${t}"`:''}><i${idf?` id="${idf}"`:''} style="width:${clamp(w,0,100)}%"></i><span class="hl">${l}</span><span class="hv num"${id?` id="${id}"`:''}>${v}</span></div>`;
   return `<div class="hdr ${inFight?'infight':''}">
-    <div class="who"><b>${esc(p.name)}</b><span class="lbl crow">${p.cls?clsTag(p.cls,p.cls,1)+' ':''}Рівень ${p.lvl} · ${dist().n}</span><span class="clock">${clockTxt()}${inFight?'':' <button class="btn sm" data-act="wait">Перечекати</button> <button class="btn sm thbtn" data-act="theme" title="Світла чи темна тема">'+(document.documentElement.dataset.th==='dark'?'☀':'☾')+'</button>'}</span></div>
+    <div class="who"><div class="whotop"><b>${esc(p.name)}</b><span class="lvlb" title="Рівень ${p.lvl}">${p.lvl}</span></div>
+      <span class="lbl crow">${p.cls?clsTag(p.cls,p.cls,1)+' ':''}<span class="wloc">${dist().n}</span></span>
+      <span class="clock">${clockTxt()}${inFight?'':' <button class="btn sm" data-act="wait">Перечекати</button> <button class="btn sm thbtn" data-act="theme" title="Світла чи темна тема">'+(document.documentElement.dataset.th==='dark'?'☀':'☾')+'</button>'}</span></div>
     <div class="bars">
-      <div class="row"><span class="lbl" style="width:38px">HP</span><div class="bar hp"><i id="hpFill" style="width:${p.hp/d.maxHp*100}%"></i></div><span class="num" id="hpText">${Math.floor(p.hp)} / ${d.maxHp}</span></div>
-      <div class="row"><span class="lbl" style="width:38px">Досв.</span><div class="bar xp"><i style="width:${p.xp/need*100}%"></i></div><span class="num">${p.xp} / ${need}</span></div>
-      <div class="row" title="${TIRED_W[tiredPen()]}"><span class="lbl" style="width:38px">Втома</span><div class="bar tired"><i style="width:${(p.tired||0)}%"></i></div><span class="num">${TIRED_W[tiredPen()]}</span></div>
+      ${bar('hp',p.hp/d.maxHp*100,'Здоров’я',`${Math.floor(p.hp)} / ${d.maxHp}`,'hpText','hpFill')}
+      ${bar('xp',p.xp/need*100,'Досвід',`${p.xp} / ${need}`)}
+      ${bar('tired',p.tired||0,'Втома',TIRED_W[tiredPen()],'','',TIRED_W[tiredPen()])}
     </div>
-    <div class="row" style="gap:18px"><span><span class="lbl">Гривні</span><br><span class="coin">${p.gold}</span></span>
-    <span><span class="lbl">Аптечки</span><br><span class="num">${p.potions}</span></span>
-    <span><span class="lbl">Бої</span><br><span class="num">${p.wins}/${p.losses}</span></span></div>
+    <div class="hstats"><div class="hs"><small>Гривні</small><b class="coin">${p.gold}</b></div><div class="hs"><small>Аптечки</small><b class="num">${p.potions}</b></div><div class="hs"><small>Бої</small><b class="num">${p.wins}/${p.losses}</b></div></div>
   </div>`;
 }
 function flagsPanel(){const f=p.q.flags,a=Object.keys(FLAG_TXT).filter(k=>f[k]&&FLAG_TXT[k][f[k]]).map(k=>FLAG_TXT[k][f[k]]);if(!a.length)return '';
@@ -291,7 +292,7 @@ function equipSet(k){const before=maxHp();let n=0;for(const id of setOwnedIds(k)
 function viewMap(){const cur=p.loc||'center';
   const node=(k,D)=>{const lock=p.lvl<D.lvl,here=k===cur;
     return `<button class="mnode ${here?'here':''} ${lock?'lock':''} ${k==='negry'||k==='rivne'?'danger':''}" style="left:${D.x}%;top:${D.y}%" data-act="${here||lock?'mapinfo':'travel'}" data-k="${k}" ${lock?`title="Відкриється з рівня ${D.lvl}"`:''}>
-      <span class="mthumb" style="background-image:url(${bgPath(D.bg)});filter:${D.flt}"></span><span class="mlbl">${D.n}${lock?` <small>рів. ${D.lvl}</small>`:!here&&fareOf(cur,k)?` <small>${fareOf(cur,k)} грн</small>`:''}</span>${here?'<i class="mpin"></i>':''}${(n=>!lock&&n?`<i class="qbadge" title="Нові завдання: ${n}">${n}</i>`:'')(SIDE.filter(s=>s.loc===k&&p.lvl>=s.lvl&&!p.q.done.includes(s.id)&&!p.q.taken.includes(s.id)).length)}${!lock&&SIDE.some(s=>s.loc===k&&p.q.taken.includes(s.id)&&!p.q.done.includes(s.id)&&p.lvl>=s.lvl&&qDone(s))?'<i class="qbadge rdy" title="Є що здати">✓</i>':''}</button>`;};
+      <span class="mthumb" style="background-image:url(${bgPath(D.bg)});filter:${D.flt}"></span><span class="mlbl">${D.n}${lock?` <small>рів. ${D.lvl}</small>`:!here&&fareOf(cur,k)?` <small>${fareOf(cur,k)} грн</small>`:''}</span>${(n=>!lock&&n?`<i class="qbadge" title="Нові завдання: ${n}">${n}</i>`:'')(SIDE.filter(s=>s.loc===k&&p.lvl>=s.lvl&&!p.q.done.includes(s.id)&&!p.q.taken.includes(s.id)).length)}${!lock&&SIDE.some(s=>s.loc===k&&p.q.taken.includes(s.id)&&!p.q.done.includes(s.id)&&p.lvl>=s.lvl&&qDone(s))?'<i class="qbadge rdy" title="Є що здати">✓</i>':''}</button>`;};
   const sel=DIST[state.mapSel||cur];
   return `<div class="mapwrap"><div class="map"><svg class="terrain" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     <rect x="0" y="0" width="100" height="100" fill="#2a2c1c"/>
