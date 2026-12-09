@@ -173,6 +173,7 @@ function questEvents(F,res){
   if(e.story){const sq=[...MAIN,...SIDE].find(x=>x.id===e.story),fi=p.q.fi=p.q.fi||{};
     if(sq&&sq.foes){const L=sq.foes();if(res!=='win')fi[sq.id]=0;else if((fi[sq.id]||0)<L.length-1){fi[sq.id]=(fi[sq.id]||0)+1;toast(`Далі: ${L[fi[sq.id]].name}`);}else{fi[sq.id]=0;p.q.won[e.story]=true;}}
     else if(res==='win')p.q.won[e.story]=true;}
+  if(e.story){const sf=p.q.sfail=p.q.sfail||{};if(res==='win')delete sf[e.story];else sf[e.story]=(sf[e.story]||0)+1;}
   for(const q of activeQuests()){const g=q.goal;let add=0;if(g.at&&g.at!==p.loc)continue;
     if(g.t==='win'&&res==='win'){
       if(g.arch&&e.arch!==g.arch)continue;if(g.higher&&e.lvl<F.pLvl)continue;if(g.nopot&&F.stats.pots)continue;

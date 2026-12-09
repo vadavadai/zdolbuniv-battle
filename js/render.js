@@ -125,7 +125,7 @@ function viewStory(){
       h+=`<div><div class="row" style="gap:8px;margin-bottom:6px"><span class="grow">${goalText(m.goal)}</span>${m.goal.t!=='story'?`<span class="num">${pr} / ${n}</span>`:''}</div>
         ${m.goal.t!=='story'?`<div class="bar xp"><i style="width:${pr/n*100}%"></i></div>`:''}</div>
         <div class="row"><span class="muted grow">Нагорода: ${rwText(m.rw)}</span>
-        ${qDone(m)?`<button class="btn main" data-act="claim" data-k="${m.id}">Завершити завдання</button>`:m.goal.t==='story'?`<button class="btn main" data-act="sfight">До бою: ${esc(qFoe(m).name)}, рів. ${qFoe(m).lvl}${m.foes&&m.foes().length>1?` · бій ${qFi(m)+1} з ${m.foes().length}`:''}</button>`:''}</div>`;}
+        ${qDone(m)?`<button class="btn main" data-act="claim" data-k="${m.id}">Завершити завдання</button>`:m.goal.t==='story'?`<button class="btn main" data-act="sfight">До бою: ${esc(qFoe(m).name)}, рів. ${m.act>=4?Math.max(qFoe(m).lvl,p.lvl):qFoe(m).lvl}${m.foes&&m.foes().length>1?` · бій ${qFi(m)+1} з ${m.foes().length}`:''}</button>${storyTip(m)}`:''}</div>`;}
     h+='</div>';}
   const here=p.loc||'center',look=w=>{const q=ptKey(w);if(q)return ptImg(q,'mqpt');const k=Object.keys(NPC_LOOK).find(x=>w.includes(x));return sprBox(k?NPC_LOOK[k]:{spr:'gop',filter:'none'},44);};
   const mine=SIDE.filter(s=>p.q.taken.includes(s.id)&&!p.q.done.includes(s.id));
@@ -438,3 +438,18 @@ function fitStage(){const cv=document.querySelector('#stageHost canvas');if(!cv)
   const free=Math.floor((sc&&sc!==window&&sc.getBoundingClientRect?sc.getBoundingClientRect().bottom:innerHeight)-fe.getBoundingClientRect().bottom-24);if(free<=8)return;
   const h=cv.offsetHeight,max=Math.round(cv.offsetWidth/2.1);if(h<max)cv.style.height=Math.min(max,h+free-8)+'px';}
 addEventListener('resize',()=>{clearTimeout(fitStage.t);fitStage.t=setTimeout(()=>{if(state.screen==='fight')fitStage();},120);});
+
+/* Після 5 поразок у сюжетному бою той, хто дав завдання, радить, чого бракує */
+function storyTip(m){const n=(p.q.sfail||{})[m.id]||0;if(n<5)return '';
+  const e=storyFoe(m),E=derive(e),P=pDerive(null),avg=(D,A)=>Math.max(1,(D.dmgMin+D.dmgMax)/2-A.arm.reduce((a,b)=>a+b,0)/5);
+  const tMe=E.maxHp/avg(P,E),tHim=P.maxHp/avg(E,P),t=[];
+  if(e.ai==='head')t.push('Він лупить у голову. Прикривай її.');
+  if(e.ai==='smart'||e.boss)t.push('Він запам’ятовує, куди ти ставиш блок. Не повторюйся.');
+  if(tMe>tHim*1.3)t.push(tMe>12?'Ти його гладиш, а не б’єш. Треба більше сили або нормальна зброя.':'Б’єш заслабко. Ще трохи сили, і він ляже.');
+  if(tHim<7)t.push('Він б’є як молотом. Вдягни броню або підкачай витривалість.');
+  if(critCh(E,P)>=20)t.push('Він часто б’є критом. Чуєчка допоможе таке не пропускати.');
+  if(dodgeCh(E,P)>=20)t.push('Він вертлявий, ти маже. Ухилянтство не дасть йому так викручуватися.');
+  if(!(p.moves||[]).length)t.push('Обери прийом за лють, він сильно рятує.');
+  t.splice(2);t.push('Не виходить — підкачайся на арені або візьми аптечок і енергетик у барі.');
+  const fn=e.name||'',w=m.who||'',bad=!w||w==='Бос'||w==='Ти'||fn.includes(w.split(' ').pop())||w.includes(fn.split(' ')[0]),who=bad?'Бармен Сєрий':w;
+  return `<p class="say qtip"><b>${esc(who)}:</b> «${t.join(' ')}»</p>`;}
