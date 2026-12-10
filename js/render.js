@@ -24,21 +24,24 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTim
 
 function viewCreate(){
   return `<div class="create">
-  <div><div class="lbl">Нова легенда</div><h1>Битва за Здолбунів</h1>
-  <p class="say">Пів року тому твій брат Тоха поліз у підпільні бої Здолбунова і зник. Тепер твоя черга.</p>${typeof cloudPanel==='function'?`<div style="margin-top:16px">${cloudPanel()}</div>`:''}</div>
-  <div class="panel" style="display:flex;flex-direction:column;gap:14px">
-    <label class="lbl" for="nm">Ім’я бійця</label>
+  <div class="chead"><div><div class="lbl">Нова легенда</div><h1>Битва за Здолбунів</h1>
+    <p class="say">Пів року тому твій брат Тоха поліз у підпільні бої Здолбунова і зник. Тепер твоя черга.</p></div>
+    ${typeof cloudPanel==='function'?`<div class="ccloud">${cloudPanel()}</div>`:''}</div>
+  <div class="crgrid">
+   <div class="panel cr-a"><h2>Боєць</h2>
+    <label class="lbl" for="nm">Ім’я</label>
     <input id="nm" maxlength="20" placeholder="Напр. Вадим Сокира" value="${esc(draft.name)}">
     <div class="lbl">Хто ти</div>${sexPick(draft.fem,'dsex')}
-    <div class="lbl">Обличчя</div>${ptPick(draft.pt||0,'dpt',draft.fem)}
-    <div class="lbl">Хто ти по життю?</div>${clsPick(draft.cls,'dcls')}
-    <div class="row"><span class="lbl grow">Розподіли очки</span><span class="pts">Вільних: ${draft.free}</span></div>
-    ${Object.keys(STATS).map(k=>`<div class="statline"><div><div>${STATS[k]}</div><div class="desc">${STAT_DESC[k]}</div></div>
+    <div class="lbl">Обличчя</div>${ptPick(draft.pt||0,'dpt',draft.fem)}</div>
+   <div class="panel cr-b"><h2>Хто ти по життю?</h2>${clsPick(draft.cls,'dcls')}</div>
+   <div class="panel cr-c"><div class="row"><h2 class="grow">Розподіли очки</h2><span class="pts">Вільних: ${draft.free}</span></div>
+    <div class="crst">${Object.keys(STATS).map(k=>`<div class="statline"><div><div>${STATS[k]}</div><div class="desc">${STAT_DESC[k]}</div></div>
       <button class="btn sm" data-act="cdec" data-k="${k}" ${draft.base[k]<=3?'disabled':''} aria-label="Зменшити">−</button>
       <div class="row" style="gap:8px"><b class="num" style="min-width:24px;text-align:center">${draft.base[k]}</b>
-      <button class="btn sm" data-act="cinc" data-k="${k}" ${draft.free<=0?'disabled':''} aria-label="Збільшити">+</button></div></div>`).join('')}
-    <button class="btn main" data-act="create">Вийти на арену</button>
-  </div></div>`;
+      <button class="btn sm" data-act="cinc" data-k="${k}" ${draft.free<=0?'disabled':''} aria-label="Збільшити">+</button></div></div>`).join('')}</div></div>
+  </div>
+  <button class="btn main cgo" data-act="create">Вийти на арену</button>
+  </div>`;
 }
 
 function viewHeader(inFight){
