@@ -466,7 +466,7 @@ const qiWanted=k=>SIDE.some(s=>s.goal.t==='fetch'&&s.goal.k===k&&p.q.taken.inclu
 {const dl=k=>k&&DIST[k]?DIST[k].lvl:1,dx=k=>k&&DIST[k]?DIST[k].lvl:99,md=m=>Object.keys(DIST).find(d=>DIST[d].merch.includes(m));
   SIDE.forEach(q=>{const g=q.goal;let L=Math.max(q.lvl,dl(q.loc),dl(g.to),dl(g.at));if(g.t==='fetch'&&QI[g.k])L=Math.max(L,Math.min(dx(md(QI[g.k].m)),dx(QI[g.k].drop)));q.lvl=L;});
   SAB.forEach(z=>{z.lvl=Math.max(z.lvl,dl(z.loc));});}
-MERCH.kuzia={n:'Майстерня Олексійовича',who:'дід Олексійович',sub:'майстерня',t:'Шо приніс? Показуй. Тільки руками не чіпай, тут все гаряче.',look:{spr:'n_pezdyur',filter:'sepia(.7)'},forge:1,ex:[]};
+MERCH.kuzia={n:'Майстерня Олексійовича',who:'дід Олексійович',sub:'майстерня',t:'Шо приніс? Показуй. Тільки руками не чіпай, тут все гаряче.',look:{spr:'kachx1',filter:'sepia(.3)'},rpt:28,forge:1,ex:[]};
 const kuzmich=g=>makeEnemy(p.lvl+2+Math.min(g,3),false,{name:'Олексійович',arch:'Качок',hpMul:1.3+.15*g,pts:5+2*g,ai:'smart',dodgeB:3+2*g});
 const LEAGUE=[{n:'Будулай',a:'Качок'},{n:'Стасян',a:'Гопнік'},{n:'Ігорьок Старомильський',a:'Айтішнік'},{n:'Валєра Шлагбаум',a:'Качок'},
   {n:'Гриша з Віл',a:'Мажор'},{n:'Пітон',a:'Айтішнік'},{n:'Тренер Міша',a:'Гопнік'},{n:'Майор у відставці',a:'Качок'},{n:'Тінь Безликого',m:1},{n:'Бос',a:'Гопнік',rage:1,boss:1}];
