@@ -1,6 +1,13 @@
 // ---------- Хмарні сейви: вхід через Google (Firebase Auth) + Firestore, і код збереження ----------
-// Встав сюди firebaseConfig із консолі Firebase (Project settings → Your apps → Web). Поки null — хмара вимкнена, працює лише код.
-const FB_CFG=null;
+// firebaseConfig із консолі Firebase (Project settings → Your apps → Web). Не секрет: доступ обмежують правила firestore.rules.
+const FB_CFG={
+  apiKey:"AIzaSyD6YVqPjHjBIbgV1JNJk2cRe3uYkT94JU8",
+  authDomain:"battle-for-zdolbuniv.firebaseapp.com",
+  projectId:"battle-for-zdolbuniv",
+  storageBucket:"battle-for-zdolbuniv.firebasestorage.app",
+  messagingSenderId:"258558271993",
+  appId:"1:258558271993:web:43c093bbfe61a1faae5d28"
+};
 const FB_V='10.14.1';
 const Cloud={st:'off',user:null,db:null,auth:null,t:null,hold:false,pend:null,view:null,code:'',err:''};
 
