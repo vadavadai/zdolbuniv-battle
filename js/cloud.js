@@ -103,4 +103,6 @@ document.addEventListener('click',async ev=>{
 // Кожне збереження гри — у хмару з затримкою, а при згортанні вкладки — одразу.
 {const base=save;save=function(){base();cloudQ();};}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&Cloud.t)cloudPush();});
+// Екран створення малюється раніше, ніж підвантажився цей файл — перемальовуємо, щоб з'явилась панель.
+if(!p&&typeof render==='function')render();
 cloudInit();
