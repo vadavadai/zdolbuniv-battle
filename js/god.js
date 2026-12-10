@@ -1,12 +1,15 @@
-// ---------- Режим бога для тестування: вмикається адресою ?god (вимикається ?god=0) ----------
-// Додатково: ?kia=N — одразу стрибнути на крок N «Вкраденої мрії» (1–9), ?main=id — на основне завдання (напр. m35).
+// ---------- Режим бога для тестування ----------
+// Доступ: вхід через Google акаунтом автора (кнопка ⚙ завжди є, тьмяна — вимкнено) або код на клавіатурі (перемикає).
+// Пошта й код зберігаються лише як SHA-256. На localhost ще працює ?god / ?god=0.
+// Коли увімкнено: ?kia=N — одразу на крок N «Вкраденої мрії» (1–9), ?main=id — на основне завдання (напр. m35).
 (function(){
-  const Q=new URLSearchParams(location.search);
-  try{if(Q.has('god'))localStorage.setItem('zb_god',Q.get('god')==='0'?'0':'1');}catch(e){}
-  let on=false;try{on=localStorage.getItem('zb_god')==='1';}catch(e){}
-  if(!on)return;
+  const Q=new URLSearchParams(location.search),LOCAL=/^(localhost|127\.)/.test(location.hostname);
+  const H_MAIL='4685bcfd8d22bc39e47a8fa5c9ed4fa54a40df95de1c1d9ac6dcd2ca1b35d5a4',H_CODE='8da14e7ea28ecf512984e118857d22292cb0b42936b4a6b2c80c4c96f6c52f82';
+  const sha=async t=>{try{return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');}catch(e){return '';}};
+  try{if(LOCAL&&Q.has('god'))localStorage.setItem('zb_god',Q.get('god')==='0'?'0':'1');}catch(e){}
+  let on=false,acct=false;try{on=localStorage.getItem('zb_god')==='1';}catch(e){}
   const css=document.createElement('style');css.textContent=`
-#godb{position:fixed;right:10px;bottom:10px;z-index:9999;width:42px;height:42px;border-radius:50%;border:2px solid #f0cf3a;background:#1c1c1e;color:#f0cf3a;font:700 20px monospace;cursor:pointer}
+#godb.off{opacity:.25;width:30px;height:30px;font-size:14px}#godb{position:fixed;right:10px;bottom:10px;z-index:9999;width:42px;height:42px;border-radius:50%;border:2px solid #f0cf3a;background:#1c1c1e;color:#f0cf3a;font:700 20px monospace;cursor:pointer}
 #godp{position:fixed;right:10px;bottom:60px;z-index:9999;width:min(360px,calc(100vw - 20px));max-height:calc(100vh - 80px);overflow:auto;background:#1c1c1e;color:#eee;border:2px solid #f0cf3a;padding:12px;font:13px/1.35 Rubik,sans-serif;display:none}
 #godp.on{display:block}#godp h4{margin:10px 0 4px;color:#f0cf3a;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
 #godp label{display:inline-flex;flex-direction:column;gap:2px;margin:0 6px 6px 0;font-size:11px;color:#aaa}
@@ -25,7 +28,17 @@
   const b=document.createElement('button');b.id='godb';b.textContent='⚙';b.title='Режим бога';
   const P=document.createElement('div');P.id='godp';
   document.body.append(b,P);
-  b.onclick=()=>{P.classList.toggle('on');fill();};
+  const sync=()=>{b.style.display=on||acct?'':'none';b.classList.toggle('off',!on);b.title=on?'Режим бога':'Увімкнути режим бога';if(!on)P.classList.remove('on');};
+  const setOn=v=>{on=v;try{localStorage.setItem('zb_god',v?'1':'0');}catch(e){}sync();if(typeof toast==='function')toast(v?'Режим бога увімкнено':'Режим бога вимкнено');};
+  b.onclick=()=>{if(!on){setOn(true);return;}P.classList.toggle('on');fill();};
+  sync();
+  // код на клавіатурі: беремо фізичні клавіші, тож працює і в українській розкладці
+  let buf='';addEventListener('keydown',async e=>{if(!/^Key[A-Z]$/.test(e.code))return;buf=(buf+e.code[3].toLowerCase()).slice(-7);if(buf.length===7&&await sha(buf)===H_CODE){buf='';setOn(!on);}});
+  // на телефоні клавіатури нема: 5 швидких тапів по годиннику вгорі відкривають поле для коду
+  let taps=[];document.addEventListener('click',async e=>{if(!e.target.closest('.ctime'))return;const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length<5)return;taps=[];
+    const c=prompt('Код');if(c&&await sha(c.trim().toLowerCase())===H_CODE)setOn(!on);});
+  // акаунт Google (Cloud з cloud.js з'являється не одразу)
+  let lastU;setInterval(async()=>{const u=typeof Cloud!=='undefined'&&Cloud.user||null;if(u===lastU)return;lastU=u;acct=!!(u&&u.email)&&await sha(u.email.trim().toLowerCase())===H_MAIL;sync();},1500);
   const KIA_CUT_N={call:'1. Дзвінок',party:'2. Вечірка на базі',stolen:'3. Тачку вкрали',tolikW:'4а. Дід Толік (віскі)',tolikF:'4б. Дід Толік (силою)',sto:'5. Олексій зі СТО',nafta:'6. Ключник на «Нафті»',police:'7а. Поліція',deal:'7б. Відпустити Ключника',garage:'8. Гаражі в Здовбиці',citroen:'9. Новий «Сітроен»'};
   const per=['ранок','день','вечір','ніч'],H={'ранок':8,'день':13,'вечір':19,'ніч':1};
   function fill(){if(!P.classList.contains('on'))return;if(typeof p==='undefined'||!p){P.innerHTML='<p>Спершу створи героя.</p>';return;}
@@ -38,12 +51,13 @@
       <select id="g_loc">${Object.keys(DIST).map(k=>`<option value="${k}" ${p.loc===k?'selected':''}>${DIST[k].n}</option>`).join('')}</select> <button data-g="loc">Перенестися</button><br>
       ${per.map(x=>`<button data-g="tod" data-v="${x}">${x}</button>`).join('')} <span style="color:#aaa">${clockTxt()}</span>
       <h4>Основний сюжет</h4>
+      ${[...new Set(MAIN.map(q=>q.act))].map(a=>`<button data-g="act" data-v="${a}" title="${esc(ACTS[a]||'')}" ${curMain()&&curMain().act===a?'class="m"':''}>${a}. ${esc(ACTS[a]||'Акт '+a)}</button>`).join('')}<br>
       <select id="g_main">${MAIN.map((q,i)=>`<option value="${q.id}" ${p.q.main===i?'selected':''}>${q.act}. ${q.title} (${q.id})</option>`).join('')}</select> <button data-g="main">Перейти</button><br>
       <select id="g_hv">${['refused','betray','stayed','joined'].map(v=>`<option value="${v}" ${p.q.flags.horvat===v?'selected':''}>${FLAG_TXT.horvat[v]}</option>`).join('')}</select> <button data-g="end">Сюжет пройдено</button>
       <h4>Вкрадена мрія</h4>
       <select id="g_kia">${KIA.map((s,i)=>`<option value="${i+1}" ${p.kia&&p.kia.s===i?'selected':''}>${i+1}. ${s.title}</option>`).join('')}<option value="${KIA.length+1}">Завершено</option></select> <button class="m" data-g="kia">Почати з кроку</button><br>
       <select id="g_cut">${Object.keys(KIA_CUT).map(k=>`<option value="${k}">${KIA_CUT_N[k]||k}</option>`).join('')}</select> <button data-g="cut">Показати катсцену</button>
-      <p style="color:#888;margin:8px 0 0;font-size:11px">Адреса з ?kia=N або ?main=m35 робить те саме при завантаженні. ?god=0 вимикає панель.</p>`;}
+      <p style="color:#888;margin:8px 0 0;font-size:11px">Адреса з ?kia=N або ?main=m35 робить те саме при завантаженні.</p><button data-g="off">Вимкнути режим бога</button>`;}
   P.addEventListener('click',ev=>{const t=ev.target.closest('[data-g]');if(!t||!p)return;const g=t.dataset.g,v=id=>+document.getElementById(id).value;
     if(g==='apply'){setLvl(v('g_lvl'));p.gold=v('g_gold');p.potions=v('g_pot');for(const k in p.base)p.base[k]=Math.max(1,v('g_'+k));p.hp=maxHp();done('Стати оновлено');}
     else if(g==='heal'){p.hp=maxHp();p.tired=0;done('Як новенький');}
@@ -53,8 +67,10 @@
     else if(g==='main'){if(mainJump(document.getElementById('g_main').value))done('Сюжет: '+curMain().title);}
     else if(g==='end'){endStory(document.getElementById('g_hv').value);done('Сюжет пройдено');}
     else if(g==='cut'){const k=document.getElementById('g_cut').value;kiaProbe();P.classList.remove('on');state.scene={cut:'kia',i:0,frames:KIA_CUT[k](),act:9,lbl:'Вкрадена мрія'};render();}
-    else if(g==='kia'){kiaJump(v('g_kia'));done('Вкрадена мрія: крок '+v('g_kia'));}});
-  if(typeof p!=='undefined'&&p){let j=false;
+    else if(g==='kia'){kiaJump(v('g_kia'));done('Вкрадена мрія: крок '+v('g_kia'));}
+    else if(g==='off')setOn(false);
+    else if(g==='act'){const q=MAIN.find(x=>x.act===+t.dataset.v);if(q&&mainJump(q.id))done('Акт '+q.act+': '+q.title);}});
+  if(on&&typeof p!=='undefined'&&p){let j=false;
     if(Q.has('kia')){kiaJump(+Q.get('kia')||1);j=true;}
     else if(Q.has('main')&&mainJump(Q.get('main')))j=true;
     if(j){save();render();}}
