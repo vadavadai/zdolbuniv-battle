@@ -57,7 +57,8 @@ html[data-th],[data-th] body,[data-th] #scr{background:var(--tex),var(--bg)}
 [data-th] .bar.rage>i{background:repeating-linear-gradient(-45deg,var(--warn) 0 8px,var(--ink) 8px 14px)}
 
 /* ---------- плашки ---------- */
-[data-th] .tag{background:var(--sticker);color:var(--sticker-fg);border:2px solid var(--ink);border-radius:0;font-weight:900;transform:rotate(-3deg);box-shadow:2px 2px 0 var(--shd)}
+[data-th] .tag{background:var(--sticker);color:var(--sticker-fg);border:2px solid var(--ink);border-radius:0;font-weight:900;transform:rotate(-3deg);box-shadow:2px 2px 0 var(--shd);
+  vertical-align:middle;line-height:1.3;margin:3px 2px 4px}
 [data-th] .tag .q{color:inherit;opacity:.6}
 [data-th] .tag.b{background:var(--acc);color:var(--acc-fg)}
 [data-th] .tag.bad,[data-th] .tag.pen{background:var(--blood);color:#fff}
@@ -104,6 +105,15 @@ html[data-th],[data-th] body,[data-th] #scr{background:var(--tex),var(--bg)}
 [data-th] .ic{border:2px solid var(--ink);border-radius:2px}
 [data-th] .etile,[data-th] .btile{border:2px solid var(--ink);border-radius:2px}
 [data-th] .etile.empty{border:2px dashed color-mix(in srgb,var(--ink) 60%,var(--muted));background:transparent}
+/* світла: слоти спорядження й торби — світлі картки з відтінком рідкості, без темних відблисків */
+[data-th=light] .etile:not(.empty),[data-th=light] .btile{background:var(--panel2);box-shadow:3px 3px 0 var(--shd)}
+[data-th=light] :is(.etile,.btile).t1{background:#d8e9ff}[data-th=light] :is(.etile,.btile).t2{background:#ffdcb8}
+[data-th=light] :is(.etile,.btile).tS1{background:#d3efd9}[data-th=light] :is(.etile,.btile).tS2{background:#e8d9ff}
+[data-th=light] :is(.etile,.btile).tS3{background:#ffeea8}[data-th=light] :is(.etile,.btile).tS4{background:#d9f1fc}
+[data-th=light] :is(.etile,.btile).tS5{background:#ffd2c7}
+[data-th=light] :is(.etile,.btile) .ic.ic3{border:2px solid var(--ink)!important;border-radius:3px}
+[data-th=light] .etile .elbl{color:var(--fg);opacity:.75;font-weight:700}
+[data-th=light] .etile.empty .elbl{opacity:.5}
 [data-th] .tnode{border:2px solid var(--ink);border-radius:2px}
 [data-th] .pboard{background:var(--panel2);box-shadow:inset 0 0 0 3px var(--ink);border-radius:3px}
 [data-th] .pslot{color:var(--fg)}
@@ -140,14 +150,9 @@ html[data-th],[data-th] body,[data-th] #scr{background:var(--tex),var(--bg)}
   -webkit-text-stroke:3px var(--sticker);opacity:.35;transform:skewX(-10deg);pointer-events:none;user-select:none}
 [data-th] .acap{position:absolute;z-index:3;left:14px;top:12px;background:var(--sticker);color:var(--sticker-fg);border:3px solid var(--ink);
   box-shadow:4px 4px 0 var(--shd);padding:5px 10px 4px;font:400 14px/1 var(--f-display);text-transform:uppercase;letter-spacing:.06em;transform:rotate(-2deg)}
-[data-th] .acap i{font-style:normal;opacity:.6;font-size:.85em}
-[data-th] .actt{z-index:3;left:18px;bottom:14px;text-shadow:none}
+[data-th] .actt{z-index:3;left:18px;bottom:18px;text-shadow:none}
 [data-th] .actt h2{margin:0;font:400 clamp(26px,5vw,46px)/1.05 var(--f-display);text-transform:uppercase;color:var(--sticker);
   -webkit-text-stroke:6px #000;paint-order:stroke fill;text-shadow:4px 4px 0 #000;transform:rotate(-1.5deg) skewX(-6deg);transform-origin:left bottom}
-[data-th] .apips{display:flex;gap:5px;margin-top:12px}
-[data-th] .apips i{width:20px;height:9px;border:2px solid #000;background:#ffffff38;transform:skewX(-20deg)}
-[data-th] .apips i.done{background:var(--sticker)}
-[data-th] .apips i.now{background:#fff;box-shadow:0 0 0 2px var(--sticker)}
 @media (max-width:600px){[data-th] .actno{font-size:140px;bottom:-26px}[data-th] .actban{height:170px}}
 [data-th] .map{border:3px solid var(--ink);border-radius:3px;box-shadow:5px 5px 0 var(--shd)}
 [data-th] .mtitle{color:var(--sticker);text-shadow:2px 2px 0 #000;opacity:1;text-transform:uppercase}
@@ -183,8 +188,19 @@ html[data-th],[data-th] body,[data-th] #scr{background:var(--tex),var(--bg)}
 /* ---------- світла: зелене й червоне на білому ---------- */
 [data-th=light] .delta .up,[data-th=light] .tdiff .up,[data-th=light] .fgd .item-meta.up,[data-th=light] .pend,[data-th=light] .pendv,
 [data-th=light] .freq li.ok,[data-th=light] .setinfo .act,[data-th=light] .setinfo .pc.on{color:#1e7a36}
-[data-th=light] .bup{color:#1e7a36;text-shadow:none}
-[data-th=light] .delta .dn,[data-th=light] .tdiff .dn,[data-th=light] .freq,[data-th=light] .ilvl.hi,[data-th=light] .bpen{color:#c0291c}
+/* «краще за вдягнуте»: ялинка з 1–3 шевронів, зелена з чорним контуром */
+[data-th] .bup{top:2px;right:3px;line-height:0;text-shadow:none;--tree:#3fd45f}
+[data-th=dark] .bup{--tree:#6fe08a}
+[data-th] .bup svg{display:block;width:17px;height:25px;overflow:visible}
+[data-th] .bup path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+[data-th] .bup .tro{stroke:#111;stroke-width:5.2}
+[data-th] .bup .tri{stroke:var(--tree);stroke-width:2.5}
+[data-th] .bags{align-items:center;margin-top:-2px}
+[data-th] .bags .muted{font-size:12px;margin-right:2px}
+[data-th=light] .delta .dn,[data-th=light] .tdiff .dn,[data-th=light] .freq,[data-th=light] .bpen{color:#c0291c}
+/* рівень предмета: наліпка, читається в обох темах */
+[data-th] .ilvl{background:var(--sticker);color:var(--sticker-fg);border:2px solid var(--ink);border-radius:9px;min-width:17px;height:17px;line-height:13px;font-weight:700;right:-5px;bottom:-5px}
+[data-th] .ilvl.hi{background:var(--atk);color:var(--atk-fg);border-color:var(--ink)}
 [data-th=light] .healt{color:#1e7a36}[data-th=light] .dmgt,[data-th=light] .critt{color:#c0291c}
 [data-th=light] .blkt{color:#1f63c0}
 
@@ -321,3 +337,66 @@ body.nohov .stip:hover:not(:focus) .sttip{display:none}
  .hdr .mloc{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .hdr .mfoot .cbtns{display:flex;gap:5px}.hdr .mfoot .btn.sm{padding:3px 8px;font-size:11px;font-family:var(--f-body);min-height:0}
 }
+/* репліки NPC: бульбашка коміксу з хвостиком замість смужки зліва */
+[data-th] .dline{position:relative;margin-top:16px;padding:10px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--panel2);box-shadow:3px 3px 0 var(--shd)}
+[data-th] .dline::before,[data-th] .dline::after{content:"";position:absolute;left:22px;width:0;height:0;border-style:solid}
+[data-th] .dline::before{top:-12px;border-width:0 6px 12px 10px;border-color:transparent transparent var(--ink) transparent}
+[data-th] .dline::after{top:-8px;left:24.5px;border-width:0 4px 9px 6.5px;border-color:transparent transparent var(--panel2) transparent}
+/* дорога: фон сцени — темне фото, тож у світлій темі подія — світла панель коміксу, а заголовок світлий з обводкою */
+[data-th=light] .travel .scbox{background:var(--panel);color:var(--fg);border:3px solid var(--ink);border-radius:3px;box-shadow:5px 5px 0 #000}
+[data-th=light] .travel .scbox p{color:var(--fg)}
+[data-th=light] .travel .scin>.lbl{color:#f3ead8;text-shadow:0 1px 3px #000}
+[data-th=light] .travel .scin>h2{color:#fff;text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+/* мапа: назви районів без плашок — білі літери з товстим чорним контуром, поточний жовтий; вибраний район — біле кільце */
+[data-th] .mlbl{background:none;border:0;padding:0;border-radius:0;color:#fff;font:400 13px/1.1 var(--f-display);letter-spacing:.03em;text-transform:uppercase;-webkit-text-stroke:4px #111;paint-order:stroke fill;text-shadow:2px 2px 0 #111}
+[data-th] .mnode.here .mlbl{color:var(--sticker)}
+[data-th] .mnode.lock .mlbl{color:#bdb6a6}
+[data-th] .mnode.msel .mthumb{box-shadow:0 0 0 2px #000,0 0 0 6px #fff,0 0 0 8px #000}
+[data-th] .mnode:focus-visible{outline:none}
+@media (max-width:520px){[data-th] .mlbl{font-size:11px;-webkit-text-stroke:3px #111}}
+/* поточний і вибраний райони мають кільце навколо — відсунути назву, щоб не налазила */
+[data-th] .mnode.here .mlbl,[data-th] .mnode.msel .mlbl{margin-top:7px}
+[data-th] .mnode.here:hover .mthumb{transform:none}
+/* світла тема: мапа на папері, як сторінка коміксу */
+[data-th=light] .t-bg{fill:#fffaf0}
+[data-th=light] .terrain .t-blk{fill:#f6ead0}[data-th=light] .terrain .t-blk2{fill:#efe0bd}[data-th=light] .terrain .t-town{fill:#f3e3bd;opacity:1}
+[data-th=light] .terrain .t-st{stroke:#e0cfa6;stroke-width:3}
+[data-th=light] .terrain .t-w{fill:#9fd3e6;stroke:#111;stroke-width:2.5}
+[data-th=light] .terrain .t-riv{stroke:#5fb3d6;stroke-width:4}
+[data-th=light] .terrain .t-rail{stroke:#111;stroke-width:4}[data-th=light] .terrain .t-rail2{stroke:#111;stroke-width:11;stroke-dasharray:2 9}
+[data-th=light] .terrain .t-road{stroke:#111;stroke-width:12}[data-th=light] .terrain .t-road2{stroke:#f4c55a;stroke-width:6}
+[data-th=light] .roads line{stroke:#111;stroke-width:2.5;stroke-dasharray:1 6;stroke-linecap:round}
+[data-th=light] .mlabel{color:#6b6255;opacity:1;font-weight:700}
+[data-th=light] .mtitle{color:#111;text-shadow:none;background:var(--sticker);border:3px solid #111;box-shadow:3px 3px 0 #111;padding:2px 10px}
+/* світла мапа — простий папір: тільки траса, залізниця й запрєтка, без кварталів і дрібної води */
+[data-th=light] .terrain .t-blk,[data-th=light] .terrain .t-blk2,[data-th=light] .terrain .t-town,[data-th=light] .terrain .t-st,[data-th=light] .terrain .t-riv,[data-th=light] .terrain .t-w2{display:none}
+[data-th] .fld{background:var(--field);border:3px solid var(--ink);border-radius:3px;color:var(--fg)}
+/* прийоми: доступний = світлий, вибраний = залитий помаранчевим і втиснутий */
+[data-th] .mv:not(:disabled){background:var(--panel2);color:var(--fg)}
+[data-th] .mv:not(:disabled) span{color:var(--fg)}
+[data-th] .mv:not(:disabled) kbd{color:var(--atk)}
+[data-th] .mv.on:not(:disabled){background:var(--warn);transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shd)}
+[data-th] .mv.on:not(:disabled),[data-th] .mv.on:not(:disabled) span,[data-th] .mv.on:not(:disabled) kbd{color:#111}
+[data-th=light] :is(.idetail.tS1,.btile.tS1,.etile.tS1,.tipcol.sc1){--sc:#2f8a46;--s1:#b9e4c3;--s2:#a6dbb2;--sd:#0d4a1e}[data-th=light] :is(.idetail.tS2,.btile.tS2,.etile.tS2,.tipcol.sc2){--sc:#7a4bb8;--s1:#dccbf7;--s2:#cdb6f2;--sd:#3e1d6e}[data-th=light] :is(.idetail.tS3,.btile.tS3,.etile.tS3,.tipcol.sc3){--sc:#c99a1e;--s1:#f8e08a;--s2:#f3d46a;--sd:#5c4300}[data-th=light] :is(.idetail.tS4,.btile.tS4,.etile.tS4,.tipcol.sc4){--sc:#3a9ccc;--s1:#c4e8f9;--s2:#acdcf4;--sd:#0d4560}[data-th=light] :is(.idetail.tS5,.btile.tS5,.etile.tS5,.tipcol.sc5){--sc:#e8452a;--s1:#ffc6b8;--s2:#ffb3a1;--sd:#7a1a0a}
+[data-th=light] .idetail:is(.tS1,.tS2,.tS3,.tS4,.tS5):not(.cmpd),[data-th=light] :is(.btile,.etile):is(.tS1,.tS2,.tS3,.tS4,.tS5) .tipbox:not(.cmp){background:#fffaf0;border:8px solid var(--sc);border-image:repeating-linear-gradient(-45deg,var(--sc) 0 6px,var(--s1) 6px 12px) 8;padding:8px 10px;box-shadow:5px 5px 0 var(--sc)}
+[data-th=light] .tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5){background:#fffaf0;border:8px solid var(--sc);border-image:repeating-linear-gradient(-45deg,var(--sc) 0 6px,var(--s1) 6px 12px) 8}
+[data-th=light] .tipbox.cmp:has(>.tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5))>.tipcol,[data-th=light] .cmpd .cmpgrid:has(>.tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5))>.tipcol{border-width:8px;border-style:solid;border-color:transparent;padding:8px 10px}
+[data-th=light] .tipbox.cmp:has(>.tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5))>.tipcol:not(.tcur){margin:-10px 0 -10px -12px}[data-th=light] .tipbox.cmp:has(>.tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5))>.tipcol.tcur{margin:-10px -12px -10px 0}
+[data-th=light] .cmpd .cmpgrid:has(>.tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5))>.tipcol:not(.tcur){margin:-12px 0 0 -12px}[data-th=light] .cmpd .cmpgrid:has(>.tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5))>.tipcol.tcur{margin:-12px -12px 0 0}
+@media (max-width:560px){[data-th=light] .tipbox.cmp:has(>.tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5))>.tipcol:not(.tcur){margin:-10px -12px 0}[data-th=light] .tipbox.cmp:has(>.tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5))>.tipcol.tcur{margin:0 -12px -10px}[data-th=light] .cmpd .cmpgrid:has(>.tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5))>.tipcol:not(.tcur){margin:-12px -12px 0}[data-th=light] .cmpd .cmpgrid:has(>.tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5))>.tipcol.tcur{margin:0 -12px}}
+[data-th=light] .tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5)>.lbl,[data-th=light] .idetail:is(.tS1,.tS2,.tS3,.tS4,.tS5):not(.cmpd)>.lbl:first-child{display:inline-block;align-self:flex-start;background:var(--sc);color:#fff;padding:1px 7px;transform:rotate(-2deg);box-shadow:2px 2px 0 var(--ink,#111)}
+[data-th=light] .tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5) :is(.rarS1,.rarS2,.rarS3,.rarS4,.rarS5,.up),[data-th=light] .idetail:is(.tS1,.tS2,.tS3,.tS4,.tS5):not(.cmpd) :is(.rarS1,.rarS2,.rarS3,.rarS4,.rarS5,.up),[data-th=light] :is(.btile,.etile):is(.tS1,.tS2,.tS3,.tS4,.tS5) .tipbox:not(.cmp) :is(.rarS1,.rarS2,.rarS3,.rarS4,.rarS5,.up){color:var(--sd);font-weight:700}
+[data-th=light] .tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5) :is(.pc,.off,.muted,small,.help),[data-th=light] .idetail:is(.tS1,.tS2,.tS3,.tS4,.tS5):not(.cmpd) :is(.pc,.off,.muted,small,.help),[data-th=light] :is(.btile,.etile):is(.tS1,.tS2,.tS3,.tS4,.tS5) .tipbox:not(.cmp) :is(.pc,.off,.muted,small,.help){color:#3d362d}
+[data-th=light] .idetail:is(.t1,.t2,.tS1,.tS2,.tS3,.tS4,.tS5){background:#fff3d0;border-color:var(--ink,#111);box-shadow:5px 5px 0 var(--shd)}
+[data-th=light] :is(.tipbox.cmp,.cmpd .cmpgrid):has(>.tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5)){gap:0}
+.cmpd .cmpgrid>.tipcol:first-child{display:flex;flex-direction:column}.cmpd .cmpbtn{margin-top:auto!important;padding-top:10px}
+[data-th=light] .cmpd .cmpgrid:has(>.tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5))>.tipcol:not(.tcur){margin:-12px 0 -12px -12px}[data-th=light] .cmpd .cmpgrid:has(>.tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5))>.tipcol.tcur{margin:-12px -12px -12px 0}
+@media (max-width:560px){[data-th=light] .cmpd .cmpgrid:has(>.tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5))>.tipcol:not(.tcur){margin:-12px -12px 0}[data-th=light] .cmpd .cmpgrid:has(>.tipcol:is(.sc1,.sc2,.sc3,.sc4,.sc5))>.tipcol.tcur{margin:0 -12px -12px}}
+
+/* ---------- плашка району на мапі (планшет і телефон) ---------- */
+@media (max-width:820px){[data-th] .mbar{background:var(--panel);border-top:3px solid var(--ink);box-shadow:0 -3px 0 var(--shd)}}
+
+/* ---------- наліпки на вкладках ---------- */
+[data-th] .tbdg i{border:2px solid var(--ink);border-radius:3px;background:var(--sticker);color:var(--sticker-fg);box-shadow:2px 2px 0 var(--ink)}
+[data-th] .tbdg i:nth-child(odd){transform:rotate(-3deg)}[data-th] .tbdg i:nth-child(even){transform:rotate(2deg)}
+[data-th] .tbdg i.rdy{background:#3fa65a;color:#fff}[data-th] .tbdg i.rare{background:#8f5ad8;color:#fff}

@@ -6,7 +6,7 @@ const SLOTS={weapon:'Зброя',helmet:'Голова',armor:'Одяг',belt:'Р
 const SLOT_ZONES={helmet:[0],armor:[1,2],belt:[3],boots:[4]};
 const STATS={str:'Сила',agi:'Ухилянтство',int:'Чуєчка',end:'Витривалість'};
 const STAT_SH={str:'СИЛ',agi:'УХИЛ',int:'ЧУЄЧ',end:'ВИТ'};
-const STAT_DESC={str:'Шкода від ударів',agi:'Ухилятися від ударів і не давати ухилитися від своїх',int:'Чуєш, куди бити, щоб критично, і не пропускаєш такі удари сам',end:'Запас здоров’я'};
+const STAT_DESC={str:'Шкода від ударів',agi:'Ухилятися від ударів і не давати ухилитися від своїх',int:'Чуєш, куди бити, щоб критично, і не пропускаєш таких ударів у відповідь',end:'Запас здоров’я'};
 const POTION_PRICE=20;
 
 const ITEMS={};let _iid=0;
@@ -292,6 +292,9 @@ const DIST={
 };
 DIST.rivne={places:['Газотрон','Соборна','Гідропарк','Басів Кут','Чайка','Ювілейний','Автовокзал'],n:'Рівне',lvl:20,bg:'street3',flt:'hue-rotate(150deg) brightness(.7) saturate(1.2)',off:2,arch:null,gold:1.8,loot:1.8,merch:['just','bspace','bohush'],tav:'Байкерський бар «Посів»',host:'Палич',x:87,y:9,
   d:'Обласний центр за дванадцять кілометрів. Тут свої правила, своя репетиційна база «Цельсію» і свій Розсіяний Некроз, який сіє таблетки з Харлєя.'};
+// де в районі б'ються: показується на вкладці «Махач»
+{const RING={center:'П’ятак',bazar:'За рядами',posyolok:'Гаражі',bogdashiv:'Кінцева',zdovbytsia:'Переїзд',tsshk:'Запрєтка',negry:'Під мостом',rivne:'Гідропарк'};for(const k in RING)DIST[k].ring=RING[k];
+ const RING_G={center:'П’ятака',bazar:'Базару',posyolok:'Гаражів',bogdashiv:'Кінцевої',zdovbytsia:'Переїзду',tsshk:'Запрєтки',negry:'з-під мосту',rivne:'Гідропарку'};for(const k in RING_G)DIST[k].ringG=RING_G[k];}
 const ROADS=[['tsshk','rivne'],['posyolok','rivne'],['center','negry'],['center','bazar'],['bazar','bogdashiv'],['bazar','zdovbytsia'],['bogdashiv','zdovbytsia'],['center','tsshk'],['tsshk','posyolok'],['negry','tsshk']];
 const RIV_LOC={kachRing:'tsshk',hackerArmor:'negry',wolfArmor:'bogdashiv',guardArmor:'tsshk',moonScythe:'negry',ashMantle:'negry'};
 const ACT_F={2:'brightness(.6) hue-rotate(200deg)',4:'brightness(.55) saturate(1.3) hue-rotate(250deg)',5:'brightness(.65) saturate(.8)',6:'sepia(.4) hue-rotate(-20deg) brightness(.7)'};
@@ -300,4 +303,4 @@ const BG_EMB={};
 const bgPath=k=>BG_EMB[k]||`assets/bg/${k}.png`;
 const SHOP_BG={center:'center',bazar:'bazar'};
 const TAV_BG={negry:'rail',bogdashiv:'garagecafe',posyolok:'malva',zdovbytsia:'pereizd'};
-const PLACE_BG={'Манго (кафе)':'mango','Кастьол':'kostel','Зерносховища':'silos','АТБ':'center','Нова пошта №1':'khmeln','Автостанція':'khmeln','Базар':'market','Ряди':'market','Чебуречна':'bazar','Алєйка':'aleika','Гаражі':'garages','Дубки':'posyolok','Бараки':'baraky','ЖД Вокзал':'rail','Завод':'tsshk','Прохідна':'tsshk','РеМеЗе':'tsshk','Хати':'zd_haty','Переїзд':'pereizd','bogdashiv:Базарчік':'kater','Бібліотека (кінцева маршрутки 0800)':'biblio','Кафе «Гараж»':'garagecafe','Мальва (кафе)':'malva','Восьмьорка (озеро)':'lake','Старомильськ (озеро)':'lake','Запрєтка (ставки)':'lake'};
+const PLACE_BG={'Манго (кафе)':'mango','Кастьол':'kostel','Зерносховища':'silos','АТБ':'center','Нова пошта №1':'khmeln','Автостанція':'khmeln','Базар':'market','Ряди':'market','Чебуречна':'bazar','Алєйка':'aleika','Гаражі':'garages','Дубки':'posyolok','Бараки':'baraky','ЖД Вокзал':'rail','Завод':'tsshk','Прохідна':'tsshk','РеМеЗе':'tsshk','Хати':'zd_haty','Переїзд':'pereizd','Переїзд у Квасилові':'pereizd','bogdashiv:Базарчік':'kater','Бібліотека (кінцева маршрутки 0800)':'biblio','Кафе «Гараж»':'garagecafe','Мальва (кафе)':'malva','Восьмьорка (озеро)':'lake','Старомильськ (озеро)':'lake','Запрєтка (ставки)':'lake'};

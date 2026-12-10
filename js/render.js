@@ -18,7 +18,7 @@ function render(){applySetGrades(p&&p.sg);if(p)document.documentElement.classNam
   if(state.screen==='create')a.innerHTML=viewCreate();
   else if(state.screen==='fight'){a.innerHTML=viewHeader(true)+viewFight()+chestOverlay();Stage.attach($('stageHost'));fitStage();}
   else{if(!state.scene&&!p.q.msg&&sceneAct()>(p.seenAct||0))state.scene={act:sceneAct(),i:0};
-    checkEggs();a.innerHTML=viewHeader(false)+viewTabs()+`<div class="citybody">${viewCity()}</div>`+(state.travel?viewTravel():state.scene?viewScene():'')+(!p.cls&&!state.scene&&!state.travel?viewClassModal():'')+(p.cls&&!state.scene&&!state.travel&&!p.q.msg?viewGrowModal():'')+(state.egg&&!state.scene&&!state.travel?viewEgg():'');if($('doll'))ensureLoop();if(state.scene){typeScene();state.scene.sh=1;}}
+    checkEggs();a.innerHTML=viewHeader(false)+viewTabs()+`<div class="citybody">${(MBAR='',viewCity())}</div>`+MBAR+(state.travel?viewTravel():state.scene?viewScene():'')+(!p.cls&&!state.scene&&!state.travel?viewClassModal():'')+(p.cls&&!state.scene&&!state.travel&&!p.q.msg?viewGrowModal():'')+(state.egg&&!state.scene&&!state.travel?viewEgg():'');if($('doll'))ensureLoop();if(state.scene){typeScene();state.scene.sh=1;}}
 }
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600);}
 
@@ -39,7 +39,7 @@ function viewCreate(){
       <div class="row" style="gap:8px"><b class="num" style="min-width:24px;text-align:center">${draft.base[k]}</b>
       <button class="btn sm" data-act="cinc" data-k="${k}" ${draft.free<=0?'disabled':''} aria-label="Збільшити">+</button></div></div>`).join('')}
     <button class="btn main" data-act="create">Вийти на арену</button>
-  </div></div>`;
+  </div>${typeof cloudPanel==='function'?cloudPanel():''}</div>`;
 }
 
 function viewHeader(inFight){
@@ -52,7 +52,7 @@ function viewHeader(inFight){
     <div class="bars">
       ${bar('hp',p.hp/d.maxHp*100,'Здоров’я',`${Math.floor(p.hp)} / ${d.maxHp}`,'hpText','hpFill')}
       ${bar('xp',p.xp/need*100,'Досвід',`${p.xp} / ${need}`)}
-      ${bar('tired',p.tired||0,'Втома',TIRED_W[tiredPen()],'','',TIRED_W[tiredPen()])}
+      ${bar('tired',p.tired||0,'Втома',`${TIRED_W[tiredPen()]} · ${Math.round(p.tired||0)}%`,'','',TIRED_W[tiredPen()])}
     </div>
     <div class="mtop"><b class="mnm">${esc(p.name)}</b><span class="lvlb">${p.lvl}</span>${p.cls?clsTag(p.cls,p.cls,1):''}<span class="mres"><b class="coin">${p.gold}</b> грн · <b>${p.potions}</b> апт · <b>${p.wins}/${p.losses}</b></span></div>
     ${inFight?'':`<div class="mfoot"><span class="mloc">${dist().n} · ${clockTxt()}</span><span class="cbtns"><button class="btn sm" data-act="wait">Перечекати</button><button class="btn sm thbtn" data-act="theme" title="Світла чи темна тема">${document.documentElement.dataset.th==='dark'?'☀':'☾'}</button></span></div>`}
@@ -82,6 +82,7 @@ function npcState(w,here){{const S=sabOffer(w,here);if(S&&sabSt().heard!==S.id)r
   if(qs.some(s=>!p.q.taken.includes(s.id)&&!p.q.done.includes(s.id)&&p.lvl>=s.lvl))return 'new';
   if(qs.some(s=>p.q.taken.includes(s.id)&&!p.q.done.includes(s.id)))return 'wip';return '';}
 const talResetCost=()=>40*p.lvl;
+const NPC_IDLE={'Сєрий':'О, заходь. Пиво налити?','Едік':'Тсс. Ставок поки нема, але вуха в мене відкриті.','Людка':'Ти мене не бачив. І я тебе теж.','Вада':'Пінг є, ти тут. Поки все стабільно.','Палич':'Газ я перекрив. Поки шо тихо.'};
 function viewNpc(w,here){const [role,hi]=npcTalk(w),qs=SIDE.filter(s=>s.who===w&&s.loc===here);
   const ready=qs.filter(s=>p.q.taken.includes(s.id)&&!p.q.done.includes(s.id)&&p.lvl>=s.lvl&&qDone(s)),
     wip=qs.filter(s=>p.q.taken.includes(s.id)&&!p.q.done.includes(s.id)&&!ready.includes(s)),
@@ -97,32 +98,31 @@ function viewNpc(w,here){const [role,hi]=npcTalk(w),qs=SIDE.filter(s=>s.who===w&
     <div class="item-meta">${s.title} · ${goalText(s.goal)} · <span class="num">${pr}/${n}</span></div></div>`;});
   open.forEach(s=>{b+=`<div class="dline"><p class="say">«${s.d}»</p><div class="item-meta">${s.title} · ${goalText(s.goal)} · ${rwText(s.rw)}</div>
     <div class="opts"><button class="btn main" data-act="take" data-k="${s.id}">Добре, берусь</button><button class="btn" data-act="npc" data-k="">Не зараз</button></div></div>`;});
-  if(lock&&!open.length)b+=`<div class="dline"><p class="say">«Є в мене ще одна справа, але ти для неї поки зелений. Підкачайся, тоді поговоримо.»</p><div class="item-meta">з рів. ${lock.lvl}</div></div>`;
-  if(!b)b=`<div class="dline"><p class="say">«${qs.length?'Ти й так мені багато поміг. Заходь, як будеш поруч.':'Поки роботи нема. Заходь пізніше.'}»</p></div>`;
+  if(!b)b=`<div class="dline"><p class="say">«${qs.length&&qs.every(s=>p.q.done.includes(s.id))?'Ти й так мені багато поміг. Заходь, як будеш поруч.':lock?'Поки роботи для тебе нема. Підкачайся трохи, тоді шось підкину.':'Поки роботи нема. Заходь пізніше.'}»</p></div>`;
   return `<div class="panel pop" style="margin-top:16px"><div class="dlg">${npcFace(w,1)}<div class="grow" style="min-width:0"><div class="row"><div class="grow"><h2 style="margin:0">${esc(w)}</h2><div class="muted">${role}</div></div>
-    <button class="btn sm" data-act="npc" data-k="">Відійти</button></div><p class="say hi">«${hi}»</p>${b}</div></div></div>`;}
+    <button class="btn sm" data-act="npc" data-k="">Відійти</button></div><p class="say hi">«${!ready.length&&!wip.length&&!open.length&&!SO&&NPC_IDLE[w]||hi}»</p>${b}</div></div></div>`;}
 function doneLine(m){const h=[...m.id].reduce((a,c)=>a+c.charCodeAt(0),0);
   if(m.who==='Ти')return {self:1,t:['Ось ти й тут. Лишилось підбити підсумки.','Зроблено. Тепер можна видихнути й подумати, шо далі.'][h%2]};
   const L=m.goal.t==='story'?['Бачив я той бій. Ну, розказуй, як було.','Живий? Ну, значить, твоя взяла. Розказуй.','Кажуть, ти його поклав. Правда?']
     :m.goal.t==='go'||m.goal.t==='visit'?['Дійшов? Ну, розказуй, шо там.','О, вже на місці? Швидко ти.']
     :['Ну як там? Впорався?','О, вже? Швидко ти. Розказуй.','Бачу по очах, шо зроблено. Ну?','Ну шо, є новини?'];
   return {t:L[h%L.length]};}
+const LOCK_SAY=['Ти взагалі звідки? Тебе тут ще ніхто не знає. Приходь, як на районі про тебе почують.','Не зараз. Підкачайся трохи, тоді й поговоримо.','Рано тобі ще в такі діла лізти. Помахайся на районі, тоді приходь.','Я з ким попало не балакаю. Зроби собі ім’я, тоді й поговоримо.'];
 function viewStory(){
   let h='';
   if(p.q.msg){const m=p.q.msg;
     return `<div class="panel pop" style="display:flex;flex-direction:column;gap:12px"><div class="lbl">${m.lbl?esc(m.lbl):'Завершено: '+esc(m.title)}</div>
-      <p class="say">${m.text}</p>${m.rw?`<p class="coin">${m.rw}</p>`:''}<button class="btn main" data-act="msgok" style="align-self:flex-start">Далі</button></div>`;}
+      ${m.text?`<p class="say">${m.text}</p>`:''}${m.rw?`<p class="coin">${m.rw}</p>`:''}<button class="btn main" data-act="msgok" style="align-self:flex-start">Далі</button></div>`;}
   const m=curMain();
   if(!m){h+=`<div class="actban">${actImg(9)}<span class="acap">Епілог</span><div class="actt"><h2>Нова легенда Здолбунова</h2></div></div>
     <div class="panel pop" style="display:flex;flex-direction:column;gap:10px">${endingText().map(t=>`<p class="say">${t}</p>`).join('')}
     <button class="btn sm" data-act="replayend" style="align-self:flex-start">Переглянути фінал ще раз</button><p class="muted">Сюжет пройдено. Нічна ліга в Нєграх, вилазки в Шайбу, на Квасилів і на Басів Кут, побічні завдання — все це нікуди не ділося.</p></div>${flagsPanel()}`;}
   else{
-    h+=`<div class="actban">${actImg(m.act)}<b class="actno" aria-hidden="true">${m.act}</b><span class="acap">Дія ${m.act} <i>з 8</i></span><div class="actt"><h2>${ACTS[m.act]}</h2>
-      <div class="apips">${[1,2,3,4,5,6,7,8].map(i=>`<i class="${i<m.act?'done':i===m.act?'now':''}"></i>`).join('')}</div></div></div>`;
+    h+=`<div class="actban">${actImg(m.act)}<b class="actno" aria-hidden="true">${m.act}</b><span class="acap">Дія ${m.act}</span><div class="actt"><h2>${ACTS[m.act]}</h2></div></div>`;
     h+=`<div class="panel pop quest"><div class="row" style="align-items:flex-start;flex-wrap:nowrap">${portrait(m.who)}
-      <div class="grow"><div class="lbl">${esc(m.who)}</div><h3 style="font-size:20px;margin:2px 0 6px">${m.title}</h3>${m.goal.t!=='choice'&&p.lvl>=m.lvl&&qDone(m)?(d=>d.self?`<p class="say">${d.t}</p>`:`<p class="say">«${d.t}»</p>`)(doneLine(m)):`<p class="say">${tx(m.intro)}</p>`}</div></div>`;
-    if(p.lvl<m.lvl)h+=`<p class="lockmsg">Потрібен рівень ${m.lvl}. Набирайся досвіду на арені.</p>`;
-    else if(m.goal.t==='choice')h+=`<div class="chs">${m.choices.map((c,i)=>c.if&&!c.if(p.q.flags)?'':`<div class="ch"><button class="btn ${i?'':'main'}" data-act="choose" data-i="${i}" ${c.cost&&p.gold<c.cost?'disabled':''}>${c.label}</button></div>`).join('')}</div>`;
+      <div class="grow"><div class="lbl">${esc(m.who)}</div>${p.lvl<m.lvl?`<p class="say">«${LOCK_SAY[[...m.id].reduce((a,c)=>a+c.charCodeAt(0),0)%LOCK_SAY.length]}»</p>`:`<h3 style="font-size:20px;margin:2px 0 6px">${m.title}</h3>${m.goal.t!=='choice'&&p.lvl>=m.lvl&&qDone(m)?(d=>d.self?`<p class="say">${d.t}</p>`:`<p class="say">«${d.t}»</p>`)(doneLine(m)):`<p class="say">${tx(m.intro)}</p>`}`}</div></div>`;
+    if(p.lvl<m.lvl)h+=`<p class="lockmsg">Потрібен рівень ${m.lvl}. Набирайся досвіду на махачі.</p>`;
+    else if(m.goal.t==='choice')h+=`<div class="chs">${m.choices.map((c,i)=>c.if&&!c.if(p.q.flags)?'':`<div class="ch"><button class="btn" data-act="choose" data-i="${i}" ${c.cost&&p.gold<c.cost?'disabled':''}>${c.label}</button></div>`).join('')}</div>`;
     else if(qDone(m))h+=`<div class="row"><span class="muted grow">Нагорода: ${rwText(m.rw)}</span><button class="btn main" data-act="claim" data-k="${m.id}">Завершити завдання</button></div>`;
     else{const pr=qProg(m),n=qNeed(m);
       h+=`<div><div class="row" style="gap:8px;margin-bottom:6px"><span class="grow">${goalText(m.goal)}</span>${m.goal.t!=='story'?`<span class="num">${pr} / ${n}</span>`:''}</div>
@@ -150,15 +150,25 @@ function viewStory(){
         ${ok?`<button class="btn sm main" data-act="npc" data-k="${esc(s.who)}">Здати</button>`:'<span></span>'}</div>`}).join('')}</div>`;
   return h;
 }
+// чутки, які гравець уже чув у барі: зберігаємо короткий хеш тексту
+const rumH=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return h.toString(36);};
+function rumNew(){const r=rumorNow(p.loc,0);if(!r)return false;const h=rumH(r),H=p.rh||(p.rh=[]);
+  if(state.tab==='tavern'){if(!H.includes(h)){H.push(h);if(H.length>300)H.splice(0,H.length-300);}return false;}return !H.includes(h);}
 function viewTabs(){const claim=activeQuests().some(qReady)||!!p.q.msg||(curMain()&&curMain().goal.t==='choice'&&p.lvl>=curMain().lvl);
-  const t={map:'Мапа',story:'Завдання'+(claim?' •':''),arena:'Арена',char:'Персонаж'+(p.free?` (+${p.free})`:'')+(p.talentPts?' •':''),shop:'Крамниця',tavern:'Бар'};
+  const t={map:'Мапа',story:'Завдання',arena:'Махач',char:'Персонаж',shop:'Крамниця',tavern:'Бар'};
+  // наліпки на вкладках: що чекає на гравця
+  const nNew=SIDE.filter(s=>s.loc===p.loc&&p.lvl>=s.lvl&&!p.q.done.includes(s.id)&&!p.q.taken.includes(s.id)).length,
+    elseRdy=activeQuests().some(q=>q.loc&&q.loc!==p.loc&&qDone(q)),newIt=p.bag.some(id=>!(p.seen||[]).includes(id));
+  // ✓ є що здати, ! щось нове, + є куди вкласти очки чи прийоми, ★ на махачі рідкісний суперник, … у барі нова чутка
+  const rareOpp=(state.opps||[]).some(e=>e&&e.arch==='Рідкісний'),newRum=rumNew();
+  const tb={map:[elseRdy&&['✓','rdy']],arena:[rareOpp&&['★','rare']],tavern:[newRum&&['…']],story:[claim&&['✓','rdy'],nNew&&['!']],char:[(p.free||p.talentPts)&&['+'],newIt&&['!']]};
   const m=curMain(),gk=m&&Object.keys(NPC_LOOK).find(x=>m.who.includes(x));
-  const D=dist();const dot={story:!!claim,char:!!(p.free||p.talentPts||p.bag.some(id=>!(p.seen||[]).includes(id)))};
-  const loc={map:[bgPath(D.bg),{spr:'gop',filter:'saturate(.6)'},`Ти: ${D.n}`],story:[m?BANNER[m.act]:BANNER[7],gk?NPC_LOOK[gk]:NPC_LOOK['Тоха'],m?ACTS[m.act]:'Епілог',m?m.who:'Тоха'],arena:[bgPath(D.bg),{spr:'gop5',filter:'none'},`Арена: ${D.n}`],
+  const D=dist();const dot={map:elseRdy,arena:rareOpp,tavern:newRum,story:!!(claim||nNew),char:!!(p.free||p.talentPts||newIt)};
+  const loc={map:[bgPath(D.bg),{spr:'gop',filter:'saturate(.6)'},`Ти: ${D.n}`],story:[m?BANNER[m.act]:BANNER[7],gk?NPC_LOOK[gk]:NPC_LOOK['Тоха'],m?ACTS[m.act]:'Епілог',m?m.who:'Тоха'],arena:[bgPath(D.bg),{spr:'gop5',filter:'none'},`${D.n} · ${D.ring}`],
     char:[BANNER[7],heroLook(),`Рівень ${p.lvl} · ${p.cls}`],shop:[SHOP_BG[p.loc]?bgPath(SHOP_BG[p.loc]):BGS[5],MERCH[D.merch[0]].look,`${D.merch.length} торговці`,MERCH[D.merch[0]].who],tavern:[TAV_BG[p.loc]?bgPath(TAV_BG[p.loc]):BGS[1],NPC_LOOK[D.host]||NPC_LOOK['Сєрий'],D.tav,D.host]};
   return `<nav class="hub" aria-label="Місто">${Object.entries(t).map(([k,v])=>`<button class="loc ${state.tab===k?'on':''}" data-act="tab" data-k="${k}" style="--bg:url(${loc[k][0]})">
-    ${k==='char'?`<span class="locsp lpt">${heroPt('tpt')}</span>`:k==='shop'&&MERCH[D.merch[0]].rpt!=null?`<span class="locsp lpt">${rptImg(MERCH[D.merch[0]].rpt,'tpt')}</span>`:ptKey(loc[k][3])?`<span class="locsp lpt">${ptImg(ptKey(loc[k][3]),'tpt')}</span>`:''}<span class="loct"><b>${v}</b><small>${loc[k][2]}</small></span><span class="lsh">${NAVI[k]}<span>${NAVS[k]}</span>${dot[k]?'<i></i>':''}</span></button>`).join('')}</nav>`;}
-const NAVS={map:'Мапа',story:'Завдання',arena:'Арена',char:'Герой',shop:'Крамниця',tavern:'Бар'};
+    ${k==='char'?`<span class="locsp lpt">${heroPt('tpt')}</span>`:k==='shop'&&MERCH[D.merch[0]].rpt!=null?`<span class="locsp lpt">${rptImg(MERCH[D.merch[0]].rpt,'tpt')}</span>`:ptKey(loc[k][3])?`<span class="locsp lpt">${ptImg(ptKey(loc[k][3]),'tpt')}</span>`:''}${(b=>b.length?`<span class="tbdg">${b.map(([x,c])=>`<i class="${c||''}">${x}</i>`).join('')}</span>`:'')((tb[k]||[]).filter(Boolean))}<span class="loct"><b>${v}</b><small>${loc[k][2]}</small></span><span class="lsh">${NAVI[k]}<span>${k==='char'&&p.fem?'Героїня':NAVS[k]}</span>${dot[k]?'<i></i>':''}</span></button>`).join('')}</nav>`;}
+const NAVS={map:'Мапа',story:'Завдання',arena:'Махач',char:'Герой',shop:'Крамниця',tavern:'Бар'};
 const NAVI=(()=>{const sv=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   return {map:sv('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'),
   story:sv('<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6M8 11h6"/>'),
@@ -181,14 +191,14 @@ function oppCard(e,i){const d=derive(e),P=derive(p);
   </div>`;}
 function arenaQuests(){const A=activeQuests().filter(q=>q.loc&&['win','crits','blocks'].includes(q.goal.t)&&!qDone(q));if(!A.length)return '';
   const here=A.filter(q=>!q.goal.at||q.goal.at===p.loc),away=A.filter(q=>q.goal.at&&q.goal.at!==p.loc);
-  return `<div class="panel aq" style="margin-bottom:12px">${here.map(q=>`<div class="aql"><b>${q.title}</b> <span class="muted">· ${goalText(q.goal)}</span> <span class="num">${qProg(q)}/${qNeed(q)}</span>${q.goal.at?' <span class="tag cheap">рахується тут</span>':''}</div>`).join('')}
+  return `<div class="panel aq" style="margin-bottom:12px">${here.map(q=>`<div class="aql"><b>${q.title}</b> <span class="muted">· ${goalText(q.goal)}</span> <span class="num">${qProg(q)}/${qNeed(q)}</span>${q.goal.at?' <span class="tag cheap">ти тут</span>':''}</div>`).join('')}
     ${away.map(q=>`<div class="aql muted"><b>${q.title}</b> · бої рахуються лише в районі «${DIST[q.goal.at].n}». <button class="btn sm" data-act="tab" data-k="map">На мапу</button></div>`).join('')}</div>`;}
 function viewArena(){
   if(!state.opps.length)rollOpps();
   const bOff=Math.max(dist().off,activeQuests().some(q=>q.goal&&q.goal.boss&&q.goal.higher&&(!q.goal.at||q.goal.at===p.loc)&&!qDone(q))?0:-9);
   if(!state.boss||state.boss.loc!==p.loc||state.boss.lvl!==p.lvl+bOff){state.boss=makeEnemy(p.lvl+bOff,true);state.boss.loc=p.loc;state.boss.place=pick(dist().places);}
-  const low=p.hp<maxHp()*.3&&!p.inst;
-  return `<div class="row" style="margin-bottom:12px"><h2 class="grow">Суперники · ${dist().n}</h2><button class="btn sm" data-act="reroll">Шукати інших</button></div>
+  const low=p.hp<maxHp()*.3&&!p.inst;preloadFighters([...state.opps,state.boss]);
+  return `<div class="row" style="margin-bottom:12px"><h2 class="grow">Суперники · ${dist().ring}</h2><button class="btn sm" data-act="reroll">Шукати інших</button></div>
   ${low?`<p class="panel" style="border-color:#6e2e27">Ти надто поранений для бою (потрібно щонайменше 30% здоров’я). Зачекай — рани гояться самі, або зайди в бар.</p>`:''}
   ${instPanel()}${leaguePanel()}${arenaQuests()}
   <div class="grid">${state.opps.map(oppCard).join('')}${oppCard(state.boss,'boss')}</div>
@@ -206,10 +216,11 @@ function bonusSummary(d){const dm=(setN('ash')>=2?18:0)+(setN('adidas')>=2?15:0)
   ${sets.length?`<div style="margin-top:8px">${sets.map(([k,n])=>`<div class="item-meta"><b class="rarS${sTier(k)}">${SETS[k].n}</b> ${n}/4: ${SETS[k].b2}${n>=4?'; '+SETS[k].b4:''}</div>`).join('')}</div>`:''}`;}
 const SLOT_PH={weapon:'w_bat',helmet:'h_cap',armor:'a_sport',belt:'b_cheap',boots:'f_shoes',ring:'r_copper',charm:'r_copper'};
 const tierCls=it=>it.set?'tS'+(it.st||1):'t'+(it.rar||0);
+const scCls=it=>it&&it.set?' sc'+(it.st||1):'';
 const charmKnown=()=>p&&(p.bag.some(id=>ITEMS[id]&&ITEMS[id].slot==='charm')||!!p.equip.charm);
 const slotN=sl=>sl==='charm'?(charmKnown()?'Артефакт':'?'):SLOTS[sl];
 function eqTile(sl){const it=p.equip[sl]&&ITEMS[p.equip[sl]],on=state.sel&&state.sel.t==='e'&&state.sel.k===sl;
-  return `<div class="etile irow ${it?tierCls(it):'empty'} ${on?'on':''}" data-act="sel" data-k="e:${sl}" role="button" tabindex="0" aria-label="${slotN(sl)}">${it?icon(it):sl==='charm'?'<span class="eph eq">?</span>':`<img class="eph" src="assets/ic2/${SLOT_PH[sl]}.png" alt="">`}<span class="elbl">${slotN(sl)}</span>${it&&effQ(it)<1?'<i class="bpen">!</i>':''}${on?`<div class="epop" data-act="pop">${selDetail()}</div>`:''}</div>`;}
+  return `<div class="etile irow ${it?tierCls(it):'empty'} ${on?'on':''}" data-act="sel" data-k="e:${sl}" role="button" tabindex="0" aria-label="${slotN(sl)}">${it?icon(it):sl==='charm'?'<span class="eph eq">?</span>':`<img class="eph" src="assets/ic2/${SLOT_PH[sl]}.png" alt="">`}${sl==="charm"&&!it?"":`<span class="elbl">${slotN(sl)}</span>`}${it&&effQ(it)<1?'<i class="bpen">!</i>':''}${on?`<div class="epop" data-act="pop">${selDetail()}</div>`:''}</div>`;}
 function deltaOf(it){const A=derive({...p,me:1}),B=derive({...p,me:1,equip:{...p.equip,[it.slot]:it.id}}),sum=a=>a.reduce((x,y)=>x+y,0);
   return {hp:B.maxHp-A.maxHp,dmg:(B.dmgMin+B.dmgMax-A.dmgMin-A.dmgMax)/2,arm:sum(B.arm)-sum(A.arm),crit:B.critB-A.critB,dodge:B.dodgeB-A.dodgeB,vamp:B.vamp-A.vamp,thorns:B.thorns-A.thorns,s:Object.fromEntries(Object.keys(STATS).map(k=>[k,B.s[k]-A.s[k]]))};}
 function betterScore(it){if(p.equip[it.slot]===it.id)return 0;const D=deltaOf(it);return D.hp/6+D.dmg+D.arm*.6+(D.crit+D.dodge)*.5+(D.s.agi+D.s.int)*.8+D.vamp*.5+D.thorns*.2;}
@@ -220,19 +231,27 @@ function selDetail(){const S=state.sel;if(!S)return '';let it,act='';
   if(S.t==='e'){it=p.equip[S.k]&&ITEMS[p.equip[S.k]];if(!it)return `<p class="help" style="margin:8px 0 0;text-align:center">${S.k==='charm'?'Тут порожньо. Що сюди вдягти — невідомо.':`${SLOTS[S.k]}: порожньо. Підбери щось у торбі.`}</p>`;act=`<button class="btn sm" data-act="unequip" data-k="${S.k}">Зняти</button>`;}
   else{const i=p.bag.indexOf(S.k);it=ITEMS[S.k];if(i<0||!it){state.sel=null;return '';}act=`${p.equip[it.slot]===S.k?'<span class="tag">таке вже вдягнуто</span>':`<button class="btn sm main" data-act="equip" data-i="${i}" data-k="${S.k}">Вдягти</button>`}<button class="btn sm" data-act="sell" data-i="${i}">Продати за ${sellPr(it)}</button>`;}
   const cur=S.t==='b'&&it.slot!=='charm'&&p.equip[it.slot]&&ITEMS[p.equip[it.slot]];
-  if(cur&&cur.id!==it.id)return `<div class="idetail cmpd ${tierCls(it)}"><div class="cmpgrid"><div class="tipcol"><span class="lbl">Цей предмет</span>${tipInfo(it)}<div class="tdiff"><span class="lbl">Різниця</span>${diffHtml(it,cur)}</div></div><div class="tipcol tcur"><span class="lbl">Зараз на тобі</span>${tipInfo(cur)}</div></div><div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${act}${it.set?setWearBtn(it.set).replace('style="margin:6px 0" ',''):''}</div></div>`;
+  if(cur&&cur.id!==it.id)return `<div class="idetail cmpd ${tierCls(it)}"><div class="cmpgrid"><div class="tipcol${scCls(it)}"><span class="lbl">Цей предмет</span>${tipInfo(it)}<div class="tdiff"><span class="lbl">Різниця</span>${diffHtml(it,cur)}</div><div class="row cmpbtn" style="gap:6px;margin-top:10px;flex-wrap:wrap">${act}${it.set?setWearBtn(it.set).replace('style="margin:6px 0" ',''):''}</div></div><div class="tipcol tcur${scCls(cur)}"><span class="lbl">Зараз на тобі</span>${tipInfo(cur)}</div></div></div>`;
   return `<div class="idetail ${tierCls(it)}">${icon(it)}<div class="grow" style="min-width:0"><div class="item-name">${iname(it)}${penTag(it)}</div>
     <div class="muted" style="font-size:12px">${slotN(it.slot)} · рів. ${it.lvl} · ${it.set?TIER_N[it.st||1]+' сет':RAR_N[it.rar||0]}</div>
     <div class="item-meta">${it.d||bonusText(it)||'без бонусів'}</div>${S.t==='b'&&it.slot!=='charm'?(p.equip[it.slot]&&ITEMS[p.equip[it.slot]]?`<div class="muted" style="font-size:12px;margin-top:6px">Порівняно з тим, шо на тобі: ${iname(ITEMS[p.equip[it.slot]])}</div>`:'')+deltaText(it):''}${it.set?setInfo(it):''}<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${act}${it.set?setWearBtn(it.set).replace('style="margin:6px 0" ',''):''}</div></div></div>`;}
 function qiBag(){const ks=Object.keys(p.qi||{}).filter(k=>QI[k]);return ks.length?ks.map(k=>`<div class="item"><div class="irow">${qiIc(k)}<div><div class="item-name">${QI[k].n}</div>${QI[k].d?`<div class="item-meta">${QI[k].d}</div>`:''}</div></div><span></span></div>`).join(''):'<p class="muted">Дрібниць нема. Їх продають по крамницях, а дещо трапляється й після бійок.</p>';}
-function bagPanel(){const F=state.bagF||'all',seen=p.seen||[];
-  const items=p.bag.map(id=>ITEMS[id]).filter(it=>it&&(F==='all'||it.slot===F)).filter((it,i,a)=>a.findIndex(x=>x.id===it.id)===i)
-    .sort((a,b)=>b.lvl-a.lvl||(b.set?3:b.rar||0)-(a.set?3:a.rar||0));
+// наскільки річ краща за вдягнуте: 0 — ні, 1–3 яруси ялинки (межі підібрані на справжніх замінах: рідкісна той самий рівень ≈3–5, епічна ≈8–11)
+const upN=sc=>sc>=8?3:sc>=4?2:sc>.5?1:0;
+const treeSvg=n=>{let o='',g='';for(let i=0;i<n;i++){const y=4+i*6,d=`M3 ${y+6} L8 ${y} L13 ${y+6}`;o+=`<path class="tro" d="${d}"/>`;g+=`<path class="tri" d="${d}"/>`;}return `<svg viewBox="0 0 16 24" aria-hidden="true">${o}${g}</svg>`;};
+const BAG_SORT=[['best','Краще'],['rar','Рідкість'],['lvl','Рівень'],['price','Ціна'],['new','Нові']];
+const rarRank=it=>it.set?3+(it.st||1):it.rar||0;
+function bagPanel(){const F=state.bagF||'all',seen=p.seen||[],S=p.bagSort||'lvl',sc={};
+  const last=id=>p.bag.lastIndexOf(id),byLvl=(a,b)=>b.lvl-a.lvl||rarRank(b)-rarRank(a);
+  const items=p.bag.map(id=>ITEMS[id]).filter(it=>it&&(F==='all'||it.slot===F)).filter((it,i,a)=>a.findIndex(x=>x.id===it.id)===i);
+  items.forEach(it=>sc[it.id]=betterScore(it));
+  items.sort(S==='best'?(a,b)=>sc[b.id]-sc[a.id]||byLvl(a,b):S==='rar'?(a,b)=>rarRank(b)-rarRank(a)||b.lvl-a.lvl:S==='price'?(a,b)=>(b.price||0)-(a.price||0)||byLvl(a,b):S==='new'?(a,b)=>last(b.id)-last(a.id):byLvl);
   const cnt=sl=>p.bag.filter(id=>ITEMS[id]&&ITEMS[id].slot===sl).length,nn=id=>p.bag.filter(x=>x===id).length;
   return `<div class="panel"><div class="row" style="margin-bottom:8px"><h2 class="grow">Торба</h2><span class="muted">${p.bag.length} ${p.bag.length===1?'річ':'речей'}</span></div>
   <nav class="bagf">${[['all','Усе'],...Object.entries(SLOTS).filter(([k])=>k!=='charm'||charmKnown()).map(([k,n])=>[k,slotN(k)]),['qi','Дрібниці']].map(([k,n])=>`<button class="chip ${F===k?'on':''}" data-act="bagf" data-k="${k}">${n}${k==='qi'?` <small>${Object.keys(p.qi||{}).filter(x=>QI[x]).length}</small>`:k!=='all'?` <small>${cnt(k)}</small>`:''}</button>`).join('')}</nav>
-  ${F==='qi'?qiBag():items.length?`<div class="bgrid">${items.map(it=>{const up=betterScore(it)>.5,nw=!seen.includes(it.id),on=state.sel&&state.sel.t==='b'&&state.sel.k===it.id;
-    return `<div class="btile irow ${tierCls(it)} ${on?'on':''}" data-act="sel" data-k="b:${it.id}" role="button" tabindex="0">${icon(it)}${nw?'<i class="bnew">NEW</i>':''}${up?'<i class="bup" title="Краще за вдягнуте">▲</i>':''}${nn(it.id)>1?`<i class="bcnt">×${nn(it.id)}</i>`:''}${on?`<div class="epop bpop" data-act="pop">${selDetail()}</div>`:''}</div>`;}).join('')}</div>`
+  ${F!=='qi'&&items.length>1?`<nav class="bagf bags"><span class="muted">Сортувати:</span>${BAG_SORT.map(([k,n])=>`<button class="chip ${S===k?'on':''}" data-act="bags" data-k="${k}">${n}</button>`).join('')}</nav>`:''}
+  ${F==='qi'?qiBag():items.length?`<div class="bgrid">${items.map(it=>{const up=upN(sc[it.id]),nw=!seen.includes(it.id),on=state.sel&&state.sel.t==='b'&&state.sel.k===it.id;
+    return `<div class="btile irow ${tierCls(it)} ${on?'on':''}" data-act="sel" data-k="b:${it.id}" role="button" tabindex="0">${icon(it)}${nw?'<i class="bnew">NEW</i>':''}${up?`<i class="bup up${up}" title="Краще за вдягнуте">${treeSvg(up)}</i>`:''}${nn(it.id)>1?`<i class="bcnt">×${nn(it.id)}</i>`:''}${on?`<div class="epop bpop" data-act="pop">${selDetail()}</div>`:''}</div>`;}).join('')}</div>`
     :`<p class="muted">${p.bag.length?'Тут нічого. Обери інший розділ.':'Порожньо. Зазирни до крамниці.'}</p>`}
 </div>`;}
 function lootCardIn(o){return `${icon(ITEMS[o.loot])}<div style="text-align:left"><div class="lbl">Здобич · ${RAR_N[ITEMS[o.loot].rar||0]}</div>${iname(ITEMS[o.loot])}<div class="item-meta">${bonusText(ITEMS[o.loot])}</div>${p.bag.includes(o.loot)?deltaText(ITEMS[o.loot])+`<div class="row" style="gap:6px;margin-top:6px">${p.equip[ITEMS[o.loot].slot]===o.loot?'<span class="tag">таке вже вдягнуто</span>':`<button class="btn sm main" data-act="equip" data-i="${p.bag.lastIndexOf(o.loot)}" data-k="${o.loot}">Вдягти одразу</button>`}<button class="btn sm" data-act="sell" data-i="${p.bag.lastIndexOf(o.loot)}">Продати за <span class="coin">${sellPr(ITEMS[o.loot])}</span></button></div>`:Object.values(p.equip).includes(o.loot)?'<span class="tag cheap">вдягнуто</span>':'<span class="tag">продано</span>'}</div>`;}
@@ -266,9 +285,10 @@ function viewChar(){
     <div class="eqdoll"><div class="ecol">${['helmet','armor','belt'].map(eqTile).join('')}</div><canvas id="doll" class="doll" aria-label="Твій боєць у поточному спорядженні"></canvas><div class="ecol">${['weapon','ring','boots'].map(eqTile).join('')}</div></div><div class="charmrow">${eqTile('charm')}</div>
     ${d.wc?`<p class="help" style="margin:8px 0 0;text-align:center">${WC[d.wc].name} зброя: ${WC[d.wc].desc}</p>`:''}
     <div class="row" style="margin:16px 0 6px"><h2 class="grow">Характеристики</h2>${p.free?`<span class="pts">Вільних: ${left}</span>`:''}</div>${p.free&&p.cls&&CLS_SAY[p.cls]?`<p class="help" style="margin:0 0 8px"><i>${CLS_SAY[p.cls]}</i></p>`:''}
-    ${Object.keys(STATS).map(k=>`<div class="statline ${p.free?'alloc':''}"><div><div>${STATS[k]} <span class="muted num">(${p.base[k]}${d.s[k]-AL[k]!==p.base[k]?` +${d.s[k]-AL[k]-p.base[k]}`:''})</span>${AL[k]?` <span class="pend num">+${AL[k]}</span>`:''}</div><div class="desc">${STAT_DESC[k]}</div></div>
+    ${Object.keys(STATS).map(k=>`<div class="statline ${p.free?'alloc':''}"><div><div>${STATS[k]} <span class="muted num">(${p.base[k]}${(()=>{const tp=k==='str'||k==='agi'?tiredPen():0,b=d.s[k]-AL[k]-p.base[k]+tp;return (b?` ${b>0?'+':'−'}${Math.abs(b)}`:'')+(tp?` <span class="tpen" title="Втома">−${tp}</span>`:'');})()})</span>${AL[k]?` <span class="pend num">+${AL[k]}</span>`:''}</div><div class="desc">${STAT_DESC[k]}</div></div>
       <b class="num ${AL[k]?'pendv':''}">${d.s[k]}</b>${p.free?`<button class="btn sm" data-act="dec" data-k="${k}" ${AL[k]?'':'disabled'} aria-label="Забрати очко">−</button><button class="btn sm" data-act="inc" data-k="${k}" ${left?'':'disabled'} aria-label="Додати очко">+</button>`:''}</div>`).join('')}
     ${p.free?`<div class="row" style="margin-top:10px;gap:8px"><button class="btn main" data-act="applyst" ${used?'':'disabled'}>Застосувати</button><button class="btn" data-act="resetst" ${used?'':'disabled'}>Скинути</button><span class="muted grow" style="font-size:13px">${used?'Цифри вже показують, яким ти станеш.':'Розклади очки, потім натисни «Застосувати».'}</span></div>`:''}
+    ${(()=>{const tp=tiredPen(),hasB=Object.keys(STATS).some(k=>d.s[k]-AL[k]-p.base[k]+(k==='str'||k==='agi'?tp:0));return hasB||tp?`<p class="help stleg">У дужках: база${hasB?' <span class="num">+N</span> від речей і сетів':''}${tp?` · <span class="tpen num">−${tp}</span> до сили й ухилу від втоми (ти ${TIRED_W[tp]})`:''}</p>`:'';})()}
     ${respecBox()}
     <dl class="kv" style="margin-top:14px"><dt>Здоров’я</dt><dd class="num">${d.maxHp}</dd><dt>Шкода</dt><dd class="num">${d.dmgMin}–${d.dmgMax}</dd>
     ${Z.map((z,i)=>`<dt>Броня: ${z.toLowerCase()}</dt><dd class="num">${d.arm[i]}</dd>`).join('')}</dl>
@@ -292,45 +312,68 @@ function setWearBtn(k){const ids=setOwnedIds(k),miss=ids.filter(id=>p.equip[ITEM
 function equipSet(k){const before=maxHp();let n=0;for(const id of setOwnedIds(k)){const it=ITEMS[id];if(p.equip[it.slot]===id)continue;const bi=p.bag.indexOf(id);if(bi<0)continue;
     p.bag.splice(bi,1);bagBack(p.equip[it.slot]);p.equip[it.slot]=id;n++;}
   if(!n)return;p.hp=Math.min(maxHp(),p.hp+Math.max(0,maxHp()-before));state.sel=null;toast(`Вдягнуто сет «${SETS[k].n}»: ${setN(k)}/4`);save();render();}
-function viewMap(){const cur=p.loc||'center';
+// плашка району знизу: рендериться поза .citybody, бо її анімація ламає position:fixed
+let MBAR='';
+function viewMap(){const cur=p.loc||'center',S=DIST[state.mapSel]?state.mapSel:cur,SD=DIST[S],slock=p.lvl<SD.lvl,fare=fareOf(cur,S);
   const node=(k,D)=>{const lock=p.lvl<D.lvl,here=k===cur;
-    return `<button class="mnode ${here?'here':''} ${lock?'lock':''} ${k==='negry'||k==='rivne'?'danger':''}" style="left:${D.x}%;top:${D.y}%" data-act="${here||lock?'mapinfo':'travel'}" data-k="${k}" ${lock?`title="Відкриється з рівня ${D.lvl}"`:''}>
-      <span class="mthumb" style="background-image:url(${bgPath(D.bg)});filter:${D.flt}"></span><span class="mlbl">${D.n}${lock?` <small>рів. ${D.lvl}</small>`:!here&&fareOf(cur,k)?` <small>${fareOf(cur,k)} грн</small>`:''}</span>${(n=>!lock&&n?`<i class="qbadge" title="Нові завдання: ${n}">${n}</i>`:'')(SIDE.filter(s=>s.loc===k&&p.lvl>=s.lvl&&!p.q.done.includes(s.id)&&!p.q.taken.includes(s.id)).length)}${!lock&&SIDE.some(s=>s.loc===k&&p.q.taken.includes(s.id)&&!p.q.done.includes(s.id)&&p.lvl>=s.lvl&&qDone(s))?'<i class="qbadge rdy" title="Є що здати">✓</i>':''}</button>`;};
+    return `<button class="mnode ${here?'here':''} ${k===S&&!here?'msel':''} ${lock?'lock':''} ${k==='negry'||k==='rivne'?'danger':''}" style="left:${D.x}%;top:${D.y}%" data-act="mapinfo" data-k="${k}">
+      <span class="mthumb" style="background-image:url(${bgPath(D.bg)});filter:${D.flt}"></span><span class="mlbl">${D.n}</span>${(n=>!lock&&n?`<i class="qbadge" title="Нові завдання: ${n}">${n}</i>`:'')(SIDE.filter(s=>s.loc===k&&p.lvl>=s.lvl&&!p.q.done.includes(s.id)&&!p.q.taken.includes(s.id)).length)}${!lock&&SIDE.some(s=>s.loc===k&&p.q.taken.includes(s.id)&&!p.q.done.includes(s.id)&&p.lvl>=s.lvl&&qDone(s))?'<i class="qbadge rdy" title="Є що здати">✓</i>':''}</button>`;};
   const sel=DIST[state.mapSel||cur];
+  // кнопки переїзду: у панелі під мапою, а на вузькому екрані ще й у плашці знизу
+  const walkLbl=`Іти пішки · +${walkTiredShown(cur,S)}% втоми`;
+  const go=S===cur?'':slock?'<p class="muted" style="margin:0">Сюди тебе поки не пустять.</p>':`<div class="row mgob"><button class="btn" data-act="travel" data-k="${S}">Їхати маршруткою${fare?` · ${fare} грн`:''}</button><button class="btn" data-act="walk" data-k="${S}">${walkLbl}</button></div>`;
   return `<div class="mapwrap"><div class="map"><svg class="terrain" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-    <rect x="0" y="0" width="100" height="100" fill="#2a2c1c"/>
-    <path d="M0 0H30V40H0Z M0 48H18V70H0Z M86 40H100V70H86Z M0 74H12V100H0Z" fill="#33361f"/>
-    <path d="M2 4H26V14H2Z M4 20H24V28H4Z M88 46H98V58H88Z" fill="#3b3a22"/>
-    <path d="M36 40Q48 38 60 44Q66 50 58 56Q48 54 40 50Q34 46 36 40Z" fill="#23383a"/>
-    <path d="M54 43Q62 40 68 45Q66 51 60 50Z" fill="#2d4a48"/>
-    <path d="M20 52Q26 50 28 55Q24 58 20 56Z" fill="#23383a"/>
-    <path d="M74 76Q82 74 86 82Q88 92 80 96Q74 90 74 82Z" fill="#23383a"/>
-    <path d="M8 64Q20 58 34 62" stroke="#2d4a48" stroke-width=".8" fill="none"/>
-    <path d="M60 4Q64 20 68 34Q70 50 70 70Q70 86 66 100" stroke="#5c5346" stroke-width="1.6" fill="none"/>
-    <path d="M60 4Q64 20 68 34Q70 50 70 70Q70 86 66 100" stroke="#8a7d68" stroke-width=".5" stroke-dasharray="1 1" fill="none"/>
-    <path d="M18 0Q24 20 28 40Q30 60 30 80Q30 92 32 100" stroke="#a88a3c" stroke-width="1.2" fill="none"/>
-    <path d="M40 58H80 M44 70H74 M36 84H66 M50 60V90" stroke="#3e3a30" stroke-width=".6" fill="none"/>
-    <path d="M44 4H64V18H44Z" fill="#35332a"/><path d="M68 20H80V36H68Z" fill="#3a3530"/><path d="M34 56H82V96H34Z" fill="#35322b" opacity=".55"/>
+    <rect class="t-bg" x="0" y="0" width="100" height="100"/>
+    <path class="t-blk" d="M0 0H30V40H0Z M0 48H18V70H0Z M86 40H100V70H86Z M0 74H12V100H0Z"/>
+    <path class="t-blk2" d="M2 4H26V14H2Z M4 20H24V28H4Z M88 46H98V58H88Z M44 4H64V18H44Z M68 20H80V36H68Z"/>
+    <path class="t-town" d="M34 56H82V96H34Z"/>
+    <path class="t-st" d="M40 58H80 M44 70H74 M36 84H66 M50 60V90"/>
+    <path class="t-w" d="M36 40Q48 38 60 44Q66 50 58 56Q48 54 40 50Q34 46 36 40Z"/><path class="t-w t-w2" d="M20 52Q26 50 28 55Q24 58 20 56Z M74 76Q82 74 86 82Q88 92 80 96Q74 90 74 82Z"/>
+    <path class="t-riv" d="M8 64Q20 58 34 62"/>
+    <path class="t-rail" d="M60 4Q64 20 68 34Q70 50 70 70Q70 86 66 100"/><path class="t-rail2" d="M60 4Q64 20 68 34Q70 50 70 70Q70 86 66 100"/>
+    <path class="t-road" d="M18 0Q24 20 28 40Q30 60 30 80Q30 92 32 100"/><path class="t-road2" d="M18 0Q24 20 28 40Q30 60 30 80Q30 92 32 100"/>
   </svg>
   <svg class="roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ROADS.map(([a,b])=>`<line x1="${DIST[a].x}" y1="${DIST[a].y}" x2="${DIST[b].x}" y2="${DIST[b].y}"/>`).join('')}</svg>
-    <div class="mtitle" data-act="mtitle">Здолбунів</div><span class="mlabel" style="left:10%;top:44%">траса</span><span class="mlabel" style="left:71%;top:47%">залізниця</span><span class="mlabel" style="left:40%;top:45%">водосховище</span><span class="mlabel" style="left:12%;top:72%">Богдашів</span><span class="mlabel" style="left:64%;top:6%">траса на Рівне</span>${Object.entries(DIST).map(([k,D])=>node(k,D)).join('')}</div>
-    <div class="panel minfo"><div class="lbl">Ти зараз тут</div><h2>${DIST[cur].n}</h2><p class="say" style="font-size:15px">${DIST[cur].d}</p>
-      <dl class="kv"><dt>Суперники</dt><dd>${DIST[cur].off>0?`сильніші на ${DIST[cur].off} рів.`:DIST[cur].off<0?'слабші':'твого рівня'}</dd><dt>Гроші за бої</dt><dd class="num">×${DIST[cur].gold}</dd><dt>Шанс здобичі</dt><dd class="num">×${DIST[cur].loot}</dd>
-      <dt>Торговці</dt><dd>${DIST[cur].merch.map(m=>MERCH[m].n).join(', ')}</dd><dt>Завдання</dt><dd>${SIDE.filter(s=>s.loc===cur&&p.lvl>=s.lvl&&!p.q.done.includes(s.id)&&!p.q.taken.includes(s.id)).length} нових</dd><dt>Заклад</dt><dd>${DIST[cur].tav}</dd></dl>
-      ${(r=>r?`<div><div class="lbl">Шепочуть на районі</div><p class="say" style="font-size:14px;margin:4px 0 0">«${r}»</p></div>`:'')(rumorNow(cur,1))}
-      <div><div class="lbl">Місця</div><p style="margin:4px 0 0;font-size:14px">${DIST[cur].places.join(' · ')}</p></div>
-</div></div>`;}
+    <div class="mtitle" data-act="mtitle">Здолбунів</div><span class="mlabel" style="left:10%;top:44%">траса</span><span class="mlabel" style="left:71%;top:47%">залізниця</span><span class="mlabel" style="left:40%;top:45%">запрєтка</span><span class="mlabel" style="left:64%;top:6%">траса на Рівне</span>${Object.entries(DIST).map(([k,D])=>node(k,D)).join('')}</div>
+    <div class="panel minfo"><div class="lbl">${S===cur?'Ти зараз тут':'Район'}</div><h2>${SD.n}</h2><p class="say" style="font-size:15px">${SD.d}</p>
+      ${go?`<div class="mgo">${go}</div>`:''}${slock?'':`
+      <dl class="kv"><dt>Суперники</dt><dd>${SD.off>0?`сильніші на ${SD.off} рів.`:SD.off<0?'слабші':'твого рівня'}</dd><dt>Гроші за бої</dt><dd class="num">×${SD.gold}</dd><dt>Шанс здобичі</dt><dd class="num">×${SD.loot}</dd>
+      <dt>Торговці</dt><dd>${SD.merch.map(m=>MERCH[m].n).join(', ')}</dd><dt>Завдання</dt><dd>${SIDE.filter(s=>s.loc===S&&p.lvl>=s.lvl&&!p.q.done.includes(s.id)&&!p.q.taken.includes(s.id)).length} нових</dd><dt>Заклад</dt><dd>${SD.tav}</dd></dl>
+      ${(r=>r?`<div><div class="lbl">Шепочуть на районі</div><p class="say" style="font-size:14px;margin:4px 0 0">«${r}»</p></div>`:'')(rumorNow(S,1))}
+      <div><div class="lbl">Місця</div><p style="margin:4px 0 0;font-size:14px">${SD.places.join(' · ')}</p></div>
+`}</div></div>${(MBAR=go?`<div class="mbar"><div class="mbt"><b>${SD.n}</b><button class="btn sm" data-act="mdesc">Опис району</button></div>${go}</div>`:'','')}`;}
 function viewTravel(){const T=state.travel,D=DIST[T.to];
   return `<div class="scene travel"><div class="scbg"><img src="${bgPath(D.bg)}" alt="" style="filter:${D.flt}"></div><div class="scin">
-    <div class="lbl">${T.fare?`${T.to==='rivne'||T.from==='rivne'?'Маршрутка на Рівне':'Маршрутка'} · −${T.fare} грн`:'Пішки'}</div><h2 style="font-size:28px">${DIST[T.from].n} → ${D.n}</h2>
+    <div class="lbl">${T.bus?`${T.to==='rivne'||T.from==='rivne'?'Маршрутка на Рівне':'Маршрутка'}${T.fare?` · −${T.fare} грн`:''}`:'Пішки'}</div><h2 style="font-size:28px">${DIST[T.from].n} → ${D.n}</h2>
     ${T.ev?`<div class="scbox"><p class="say">${T.ev.text}</p>${T.ev.res?`<p>${T.ev.res}</p><div class="row"><button class="btn main" data-act="arrive">Іти далі</button></div>`
-      :`<div class="row">${T.ev.opts.map((o,i)=>`<button class="btn ${i?'':'main'}" data-act="tev" data-i="${i}" ${o.dis?'disabled':''}>${o.label}</button>`).join('')}</div>`}</div>`
-      :`<div class="walk">${sprBox(heroLook(),96)}</div><div class="bar xp travelbar"><i></i></div>`}</div></div>`;}
-const WALK=[['bazar','center','negry'],['bogdashiv','zdovbytsia']];
-const fareOf=(a,b)=>{if(a===b||hasT('pass')||hasT('auto')||WALK.some(w=>w.includes(a)&&w.includes(b)))return 0;return Math.max(15,tripMin(a,b));};
-function startTravel(to){const D=DIST[to];if(!D||p.lvl<D.lvl||to===p.loc||state.travel)return;if(p.inst){toast('Спершу закінчи вилазку або здайся');return;}
-  const fare=fareOf(p.loc||'center',to);if(p.gold<fare){toast(`На маршрутку треба ${fare} грн`);return;}p.gold-=fare;if(!fare)addTired(10);
-  state.travel={from:p.loc||'center',to,ev:null,fare};save();render();
+      :`<div class="row">${T.ev.opts.map((o,i)=>`<button class="btn" data-act="tev" data-i="${i}" ${o.dis?'disabled':''}>${o.label}</button>`).join('')}</div>`}</div>`
+      :`${T.bus?busRide(T):`<div class="trk ${trkRev(T)}"><div class="trkgo">${sprBox(heroLook(),96,'run',.11)}</div></div>`}`}</div></div>`;}
+// напрям по трасі Здовбиця → Рівне (ROUTE_POS): до Рівного вперед, від Рівного назад
+const trkRev=T=>(ROUTE_POS[T.to]??20)<(ROUTE_POS[T.from]??20)?'rev':'';
+// «Богдан» А091 збоку: увесь жовтий, плоский дах, майже вертикальний ніс, двоє дверей, табличка маршруту за склом
+function busRide(T){const rv=T.to==='rivne'||T.from==='rivne',sign=rv?'0800':'№'+(2+Object.keys(DIST).indexOf(T.to)%7);
+  const K='stroke="#111"',win=(x,w)=>`<rect x="${x}" y="6" width="${w}" height="22" rx="2" fill="#3e5d73" ${K} stroke-width="2"/>`,
+    door=x=>`<rect x="${x}" y="7.5" width="19" height="49" fill="#f2c80f" ${K} stroke-width="2"/><rect x="${x+2.5}" y="10" width="14" height="36" rx="1.5" fill="#3e5d73" ${K} stroke-width="1.5"/><path d="M${x+9.5} 8V56" ${K} stroke-width="1.2"/>`,
+    wh=x=>`<path d="M${x-13} 58A13 13 0 0 1 ${x+13} 58Z" fill="#111"/><g class="bwh" style="transform-origin:${x}px 60px"><circle cx="${x}" cy="60" r="9.5" fill="#1b1b1b" ${K} stroke-width="2"/><circle cx="${x}" cy="60" r="4.5" fill="#2f2f2f" stroke="#777" stroke-width="1.2"/><path d="M${x} 56V64M${x-4} 60H${x+4}" stroke="#888" stroke-width="1.2"/></g>`;
+  return `<div class="trk bus ${trkRev(T)}"><div class="trkgo"><div class="bogdan"><svg viewBox="0 0 182 72" width="182" height="72" aria-hidden="true">
+    <path d="M5 1H164Q170 1 172 7L176.5 27Q178.5 31 178.5 35V57H3V5Q3 1 5 1Z" fill="#ffd21f" ${K} stroke-width="2.5" stroke-linejoin="round"/>
+    ${win(5.5,15)}${door(21)}${win(42,19)}${win(63,40)}<path d="M63 13H103M83 6V13" ${K} stroke-width="1.2"/>${rv?`<rect x="64" y="6.8" width="38" height="5.6" fill="#fff" ${K} stroke-width=".8"/><text class="btx" x="83" y="11" text-anchor="middle" font-size="3.9" font-weight="800" font-family="sans-serif" fill="#111" textLength="35" lengthAdjust="spacingAndGlyphs">РІВНЕ – ЗДОЛБУНІВ</text>`:''}${door(105)}${win(126.5,19)}
+    <path d="M147.5 6H166Q168 6 169 8L174 28H147.5Z" fill="#7ea3bd" ${K} stroke-width="2" stroke-linejoin="round"/>
+    <rect x="157" y="21" width="15" height="6" fill="#fff" ${K} stroke-width="1"/><text class="btx" x="164.5" y="25.7" text-anchor="middle" font-size="4.6" font-weight="800" font-family="sans-serif" fill="#111" textLength="${sign.length>3?11:7}" lengthAdjust="spacingAndGlyphs">${sign}</text>
+    <path d="M3 47H21M40 47H105M124 47H178.5" ${K} stroke-width="1.5"/>
+    <rect x="173" y="9" width="4" height="7" rx="1" fill="#111"/>
+    <rect x="0" y="51" width="6" height="6" rx="1" fill="#111"/><rect x="175" y="50" width="6" height="7" rx="1" fill="#111"/>
+    <rect x="44" y="40" width="3" height="2" fill="#ff8a00"/><rect x="149" y="40" width="3" height="2" fill="#ff8a00"/>
+    ${wh(56)}${wh(154)}</svg><i class="bpax">${sprBox(heroLook(),50)}</i><i class="bsmoke"></i></div></div></div>`;}
+// у будь-який район можна і маршруткою, і пішки: різниця лише в часі, втомі й ціні
+const busOk=(a,b)=>a!==b;
+// скільки втоми додасть дорога пішки (з урахуванням таланту «tough», який ділить її на 3)
+const walkTired=(a,b)=>Math.round(Math.min(35,8+tripMin(a,b)/2)*.6);
+const walkTiredShown=(a,b)=>Math.round(walkTired(a,b)/(hasT('tough')?3:1));
+const fareOf=(a,b)=>{if(!busOk(a,b)||hasT('pass')||hasT('auto'))return 0;return Math.max(15,tripMin(a,b));};
+function startTravel(to,walk){const D=DIST[to];if(!D||p.lvl<D.lvl||to===p.loc||state.travel)return;if(p.inst){toast('Спершу закінчи вилазку або здайся');return;}
+  const from=p.loc||'center',bus=!walk&&busOk(from,to),fare=bus?fareOf(from,to):0;if(p.gold<fare){toast(`На маршрутку треба ${fare} грн`);return;}p.gold-=fare;if(!bus)addTired(walkTired(from,to));
+  state.travel={from,to,ev:null,fare,bus};save();render();
   setTimeout(()=>{if(!state.travel)return;const r=Math.random(),dang=(to==='negry'||p.loc==='negry')?.2:0;
     if(r<.22+dang){const e=makeEnemy(p.lvl+Math.max(0,D.off),false,{});e.name=(e.fem?pick(['Вулична хуліганка','Злодійка з ножем','Місцева бой-баба']):pick(['Вуличний задирака','Злодюжка з ножем','Місцевий бугай','П’яний вантажник','Бандит у спортивках з Кордону']))+' '+e.name.split(' ')[0];
       state.travel.ev={k:'ambush',e,text:`Із-за рогу виходить ${esc(e.name)} і перегороджує дорогу: «Гроші або бійка».`,opts:[{label:'Битися'},{label:`Відкупитися (${10*p.lvl} грн)`,dis:p.gold<10*p.lvl},{label:'Тікати'}]};}
@@ -344,9 +387,9 @@ function startTravel(to){const D=DIST[to];if(!D||p.lvl<D.lvl||to===p.loc||state.
     save();render();},REDUCED?300:1700);}
 function autoCharm(){if(!hasT('auto'))return null;const L=LOC_FX[p.loc];if(!L)return null;const cur=p.equip.charm&&ITEMS[p.equip.charm];if(cur&&cur.ward===L.w)return null;
   const i=p.bag.findIndex(id=>ITEMS[id]&&ITEMS[id].slot==='charm'&&ITEMS[id].ward===L.w);if(i<0)return null;const id=p.bag[i];p.bag.splice(i,1);if(p.equip.charm)p.bag.push(p.equip.charm);p.equip.charm=id;return ITEMS[id].name;}
-function arrive(){const T=state.travel;if(!T)return;advT(tripMin(p.loc,T.to));p.loc=T.to;state.travel=null;state.mapSel=null;state.boss=null;rollOpps();state.tev=null;const ac=autoCharm();toast(`${DIST[p.loc].n}: ${pick(DIST[p.loc].places)}${ac?` · вдягнуто: ${ac}`:''}`);markVisit();save();render();}
+function arrive(){const T=state.travel;if(!T)return;advT(tripMin(p.loc,T.to)*(T.bus?1:3));p.loc=T.to;state.travel=null;state.mapSel=null;state.boss=null;rollOpps();state.tev=null;const ac=autoCharm();toast(`${DIST[p.loc].n}: ${pick(DIST[p.loc].places)}${ac?` · вдягнуто: ${ac}`:''}`);markVisit();save();render();}
 function travelAct(i){const T=state.travel,ev=T&&T.ev;if(!ev||ev.res)return;
-  if(ev.k==='ambush'){if(i===0){advT(tripMin(p.loc,T.to));p.loc=T.to;autoCharm();state.travel=null;rollOpps();markVisit();startFight(ev.e);if(state.screen!=='fight'){toast('Ти надто поранений, тож доводиться тікати');render();}return;}
+  if(ev.k==='ambush'){if(i===0){advT(tripMin(p.loc,T.to)*(T.bus?1:3));p.loc=T.to;autoCharm();state.travel=null;rollOpps();markVisit();startFight(ev.e);if(state.screen!=='fight'){toast('Ти надто поранений, тож доводиться тікати');render();}return;}
     if(i===1&&p.gold>=10*p.lvl){p.gold-=10*p.lvl;ev.res=`Ти віддаєш ${10*p.lvl} грн і йдеш далі.`;}
     else{const ok=Math.random()<clamp(.4+derive(p).s.agi*.015,.4,.85);if(ok)ev.res='Ти зриваєшся з місця й губишся в дворах.';else{const d=Math.round(maxHp()*.15);p.hp=Math.max(1,p.hp-d);ev.res=`Не встигаєш: удар у спину, −${d} здоров’я. Але ти вириваєшся.`;}}}
   else if(ev.k==='peddler'){if(i===0&&p.gold>=ev.pr){p.gold-=ev.pr;p.bag.push(ev.id);ev.res='Річ уже в торбі.';}else{arrive();return;}}
@@ -455,8 +498,8 @@ function storyTip(m){const n=(p.q.sfail||{})[m.id]||0;if(n<5)return '';
   if(tMe>tHim*1.3)t.push(tMe>12?'Ти його гладиш, а не б’єш. Треба більше сили або нормальна зброя.':'Б’єш заслабко. Ще трохи сили, і він ляже.');
   if(tHim<7)t.push('Він б’є як молотом. Вдягни броню або підкачай витривалість.');
   if(critCh(E,P)>=20)t.push('Він часто б’є критом. Чуєчка допоможе таке не пропускати.');
-  if(dodgeCh(E,P)>=20)t.push('Він вертлявий, ти маже. Ухилянтство не дасть йому так викручуватися.');
+  if(dodgeCh(E,P)>=20)t.push('Він вертлявий, ти мажеш. Ухилянтство не дасть йому так викручуватися.');
   if(!(p.moves||[]).length)t.push('Обери прийом за лють, він сильно рятує.');
-  t.splice(2);t.push('Не виходить — підкачайся на арені або візьми аптечок і енергетик у барі.');
+  t.splice(2);t.push('Не виходить — підкачайся на махачі або візьми аптечок і енергетик у барі.');
   const fn=e.name||'',w=m.who||'',bad=!w||w==='Бос'||w==='Ти'||fn.includes(w.split(' ').pop())||w.includes(fn.split(' ')[0]),who=bad?'Бармен Сєрий':w;
   return `<p class="say qtip"><b>${esc(who)}:</b> «${t.join(' ')}»</p>`;}

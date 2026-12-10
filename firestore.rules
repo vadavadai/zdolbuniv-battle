@@ -1,0 +1,12 @@
+rules_version = '2';
+// Кожен гравець бачить і змінює лише свій сейв: saves/<uid>.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /saves/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.d is string
+        && request.resource.data.d.size() < 900000;
+    }
+  }
+}

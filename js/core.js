@@ -26,7 +26,7 @@ function derive(f){
   for(const k in f.equip){const id=f.equip[k];if(!id||!ITEMS[id])continue;const it=ITEMS[id],q=me?effQ(it):1,Q=v=>Math.round((v||0)*q);
     for(const b in it.bonus)s[b]+=Q(it.bonus[b]);if(it.dmg)dmg=q<1?[Math.max(1,Q(it.dmg[0])),Math.max(2,Q(it.dmg[1]))]:it.dmg;(SLOT_ZONES[k]||[]).forEach(z=>arm[z]+=Q(it.armor));
     critB+=Q(it.critB);dodgeB+=Q(it.dodgeB);vamp+=Q(it.vamp);thorns+=Q(it.thorns);}
-  if(me&&setN('rivne')>=2)for(const k in s)s[k]+=4;if(f===p){const tp=tiredPen();if(tp){s.str=Math.max(1,s.str-tp);s.agi=Math.max(1,s.agi-tp);}}const PA=me&&f.sab?f.sab.act:null,PG=me&&f.sab?f.sab.got.length:0;if(PA==='reb')s.int+=4;if(PA==='dpsu')s.end+=3;if(PA==='omb14')s.str+=4;if(PA==='dshv80')s.str+=4;if(PA==='azov')s.str+=5;if(me&&setN('wolf')>=4)s.agi+=5;
+  if(me&&setN('rivne')>=2)for(const k in s)s[k]+=4;if(me){const tp=tiredPen();if(tp){s.str=Math.max(1,s.str-tp);s.agi=Math.max(1,s.agi-tp);}}const PA=me&&f.sab?f.sab.act:null,PG=me&&f.sab?f.sab.got.length:0;if(PA==='reb')s.int+=4;if(PA==='dpsu')s.end+=3;if(PA==='omb14')s.str+=4;if(PA==='dshv80')s.str+=4;if(PA==='azov')s.str+=5;if(me&&setN('wolf')>=4)s.agi+=5;
   let maxHp=Math.round((40+s.end*8+(f.lvl-1)*6)*(f.hpMul||1));
   const wc=wclass(f);if(wc==='sword')critB+=4;
   let dmul=1,critM=2;
@@ -107,8 +107,10 @@ const RAR_N=['Звичайна','Рідкісна','Легендарна'];
 const EPI=['Кривавого місяця','Сивого вовка','Бараків','Бурі','Старого району','Нічного міста','Нічної зміни','Тихої смерті','Чорного ворона','Семи ран'];
 function makeLoot(lvl,minRar){
   const opts=Object.values(ITEMS).filter(i=>!i.u&&!i.ex&&i.lvl<=Math.max(1,lvl)).sort((a,b)=>b.lvl-a.lvl);
-  const slot=pick(Object.keys(SLOTS).filter(x=>x!=='charm')),pool=opts.filter(i=>i.slot===slot).slice(0,2),b=pick(pool.length?pool:opts);
   const r=Math.random();let rar=r<.12?2:r<.45?1:0;rar=Math.max(rar,minRar||0);
+  // звичайні речі відстають на 1–2 сходинки від найновішої бази: свіже — в крамниці, з боїв — рідкісне
+  const slot=pick(Object.keys(SLOTS).filter(x=>x!=='charm')),sl=opts.filter(i=>i.slot===slot),tiers=[...new Set(sl.map(i=>i.lvl))];
+  const tl=tiers.length?tiers[rar?0:Math.min(tiers.length-1,1+rndi(2))]:0,pool=sl.filter(i=>i.lvl===tl),b=pick(pool.length?pool:opts);
   if(!rar)return b.id;
   const it={id:'g'+Date.now().toString(36)+rndi(1e6).toString(36),slot:b.slot,lvl:b.lvl,base:b.name,rar,bonus:{...b.bonus},dmg:b.dmg?[b.dmg[0]+rar,b.dmg[1]+rar]:null,armor:b.armor?b.armor+rar:0,u:true};
   for(let i=0;i<rar+Math.floor(lvl/8);i++){const k=pick(['str','agi','int','end']);it.bonus[k]=(it.bonus[k]||0)+1;}

@@ -19,8 +19,8 @@ const PATCH_ORDER=['reb','tro','horyn','inzh','rozvid','ng5','sbs','dpsu','omb14
 const PATCH_HOW={dshv80:'Командира ДРГ узяти без жодної аптечки',azov:'Три бої з ДРГ поспіль без поразки',kraken:'Зібрати всі інші шеврони'};
 const SAB_LOOK=(spr)=>({spr,filter:/^drg|^itx|^majx|^gopx/.test(spr)?'none':'saturate(.45) hue-rotate(35deg) brightness(.82)',k:spr==='drg4'?1.05:1});
 const SAB=[
- {id:'z1',lvl:5,loc:'posyolok',who:'Назарчік',title:'Тип з телефоном',place:'Бараки',patch:'reb',rw:{xp:250,gold:120},
-  intro:'Біля Бараків третій день крутиться тип. Каже «сєводня», ходить у новеньких кросах і фоткає кожен потяг, шо йде на ЖД. Хлопці з РЕБ кажуть, шо такі «фотографи» потім наводять ракети. Поговори з ним. По-нашому.',
+ {id:'z1',lvl:5,loc:'posyolok',who:'Назарчік',title:'Тип з телефоном',place:'Переїзд у Квасилові',patch:'reb',rw:{xp:250,gold:120},
+  intro:'У Квасилові біля переїзду третій день крутиться тип. Каже «сєводня», ходить у новеньких кросах і фоткає кожен потяг, шо йде на ЖД. Хлопці з РЕБ кажуть, шо такі «фотографи» потім наводять ракети. Поговори з ним. По-нашому.',
   foes:[{name:'Коригувальник «Турист»',arch:'Айтішнік',spr:'itx3',say:['Я просто турист! Фотографую архітектуру!']}],
   outro:'Телефон «Туриста» тепер у РЕБівців. Їхній старший мовчки чіпляє тобі на долоню шеврон: «Заглушили. Дякую, шо не пройшов мимо».'},
  {id:'z2',when:'ранок',hook:'«Турист» переписувався з «Індезітом». Номер «Індезіта» хтось уже бачив: той, хто на Базарі знає всіх, хто краде.',get tclue(){return edikOut()?'Юру, Едікового брата, можна застати, тільки поки торговці ще розкладають товар. Потім він «на справах».':'Едіка можна застати, тільки поки торговці ще розкладають товар. Потім він «на справах».';},lvl:6,loc:'zdovbytsia',get who(){return edikOut()?'Юра':'Едік';},title:'Пральки не літають',place:'Хати',patch:'tro',rw:{xp:400,gold:200},
@@ -140,7 +140,7 @@ function qProg(q){const g=q.goal;
 function qNeed(q){return q.goal.t==='story'?1:q.goal.n||1;}
 function qDone(q){return q.goal.t!=='choice'&&p.lvl>=q.lvl&&qProg(q)>=qNeed(q);}
 const plU=(n,a,b,c)=>{const m10=n%10,m100=n%100;return m10===1&&m100!==11?a:m10>=2&&m10<=4&&(m100<12||m100>14)?b:c;};
-function goalText(g){const at=g.at?` на арені в районі «${DIST[g.at].n}»`:'',n=g.n||1;
+function goalText(g){const at=g.at?` на махачі в районі «${DIST[g.at].n}»`:'',n=g.n||1;
   switch(g.t){
     case'visit':return `Віднести в район «${DIST[g.to].n}» і повернутися`;
     case'go':return `Дістатися району «${DIST[g.to].n}»${DIST[g.to].lvl>1?` (відкривається з рів. ${DIST[g.to].lvl})`:''}`;
@@ -162,7 +162,7 @@ function giveRw(rw){let ups=0;if(rw.xp)ups=gainXp(rw.xp);if(rw.gold)p.gold+=rw.g
 function claim(id){const q=MAIN.find(x=>x.id===id)||SIDE.find(x=>x.id===id);if(!q||!qReady(q))return;
   if(q.id==='a2'&&!p.q.a2step){delete p.qi.karbkia;p.q.a2step=1;p.q.msg={title:q.title,lbl:q.title,text:'Джаст довго дивиться на карбюратор. Дзеркальні окуляри запотівають, по щоці котиться сльоза. «Це… це до «Кіа». А в мене… «Сітроен С4». Я переплутав. Я завжди все плутаю». Він шмигає носом і все одно ховає карбюратор під себе: своє не віддає. «Привези до «Сітроена», і пояс твій. Чесно».',rw:''};save();render();return;}if(q.goal.t==='fetch')delete p.qi[q.goal.k];
   giveRw(hasT('talk')&&q.id[0]!=='m'?{...q.rw,gold:q.rw.gold&&Math.round(q.rw.gold*1.2),xp:q.rw.xp&&Math.round(q.rw.xp*1.2)}:q.rw);
-  if(q.id[0]==='m'){advanceMain();p.q.msg={title:q.title,text:tx(q.outro),rw:rwText(q.rw)};cutAfter(q);}
+  if(q.id[0]==='m'){advanceMain();p.q.msg={title:q.title,text:tx(q.outro),rw:rwText(q.rw)};cutAfter(q,1);}
   else{p.q.done.push(q.id);toast(`Завдання «${q.title}» виконано: ${rwText(q.rw)}`);}
   save();render();}
 function choose(i){const q=curMain();if(!q||q.goal.t!=='choice')return;const c=q.choices[i];if(!c||(c.if&&!c.if(p.q.flags)))return;
@@ -199,7 +199,7 @@ function rollOpps(){const l=p.lvl,D=dist(),mk=o=>{const e=makeEnemy(Math.max(1,l
   state.opps=[mk(-1),mk(0),mk(1)].map((e,i)=>(i===0&&l===1&&D.off<=0?makeEnemy(1):e));
   if(COLIAD()&&p.loc==='center'&&p.lvl>=8&&!(p.eggs||[]).includes('coliad')&&Math.random()<.5){const e=makeEnemy(l+1,true,{name:'Колядник на Харлєї',arch:'Гопнік',say:['Сію, сію, посіваю, з Новим роком вас вітаю!','Відчиняй, бо засію!','Щедрий вечір, добрий вечір!'],look:{spr:'gop4',filter:'grayscale(.3) hue-rotate(-30deg) brightness(1.1)',k:1.15}});e.arch='Свято';e.coliad=1;e.place='Біля ялинки на площі';state.opps[0]=e;}
   const tq=SIDE.find(s=>p.q.thief&&p.q.thief[s.id]&&s.goal.to===p.loc&&p.q.taken.includes(s.id)&&!p.q.done.includes(s.id));
-  if(tq){const e=makeEnemy(l+1,false,{});e.name=p.q.thief[tq.id];e.thief=tq.id;e.place='Біля дверей адресата';state.opps[0]=e;}
+  if(tq){const e=makeEnemy(l,false,{});e.name=p.q.thief[tq.id];e.thief=tq.id;e.place='Біля дверей адресата';state.opps[0]=e;}
   const rv=RIVALS.filter(r=>l>=r.lvl&&!owned(SETI[r.drop])&&RIV_LOC[r.drop]===p.loc);
   if(rv.length&&Math.random()<(p.loc==='negry'?.5:.35)){const r=pick(rv),e=makeEnemy(Math.max(l,r.lvl),true,{name:r.name,arch:r.arch});e.arch='Рідкісний';e.drop=SETI[r.drop];e.place=pick(D.places);state.opps[2]=e;}}
 

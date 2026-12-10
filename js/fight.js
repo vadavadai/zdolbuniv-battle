@@ -33,7 +33,7 @@ function startFight(e){
   if(e.place&&!e.story)state.fight.log.unshift({n:0,lines:[`<span class="muted">Місце бою: ${esc(e.place)}, ${dist().n}</span>`]});
   prepRound(state.fight);
   Stage.reset(e);if(e.place&&!e.story)ftxt(SW/2,70,e.place.toUpperCase(),'#d0a54c',30,{life:4,still:1,id:'place'});if(state.fight.lfx)ftxt(SW/2,104,state.fight.lfx.n,'#e08a6f',20,{life:4,still:1,id:'place'});
-  state.screen='fight';render();SCR().scrollTo(0,0);
+  state.screen='fight';render();SCR().scrollTo(0,0);showVS(e);
 }
 function aiChoose(F){
   const e=F.enemy,m=F.mem,smart=(e.boss||e.ai==='smart')?.8:.4+Math.min(.3,e.lvl*.02);
@@ -108,12 +108,13 @@ function doRound(){
       if(who==='p'&&r.t==='crit'&&setN('moon')>=4&&!(fx.e.bleed&&fx.e.bleed.n>0)){const d=Math.max(3,Math.round(r.d*.4));fx.e.bleed={n:clsOf(F.enemy)==='Качок'?1:3,d};extra.push(`Кривавий місяць: ${nm('e')} <span class="critt">кровоточить</span>`);ev.fx='КРОВОТЕЧА';}
       const sc=(A.wc==='club'?.2:0)+(who==='p'&&hasT('stun')?(A.wc==='club'?.15:.08):0);
       const sr=sc&&Math.random()<sc;
-      if(sr&&(def==='e'?clsOf(F.enemy):p.cls)==='Качок')extra.push(`${nm(def)} навіть не моргнув — <span class="blkt">Масса</span>, оглушення не діє`);
-      else if(sr){fx[def].stun=true;extra.push(`${nm(def)} <span class="critt">оглушений</span> на наступний раунд`);ev.fx='ОГЛУШЕНО';}
+      if(sr&&(def==='e'?clsOf(F.enemy):p.cls)==='Качок')extra.push(`${nm(def)} навіть не ${(def==='e'?F.enemy.fem:p.fem)?'моргнула':'моргнув'} — <span class="blkt">Масса</span>, оглушення не діє`);
+      else if(sr){fx[def].stun=true;extra.push(`${nm(def)} <span class="critt">${(def==='e'?F.enemy.fem:p.fem)?'оглушена':'оглушений'}</span> на наступний раунд`);ev.fx='ОГЛУШЕНО';}
     }
     if(def==='p'&&r.d>0&&F.slab>0){const t=Math.max(1,Math.round(r.d*.4));F.enemy.hp-=t;F.stats.dealt+=t;extra.push(`Бетонна плита: ${nm('e')} отримує назад <span class="dmgt">−${t}</span>`);}
     if(def==='p'&&p.hp<=0&&setN('rivne')>=4&&!F.second){F.second=true;p.hp=Math.round(P.maxHp*.3);extra.push(`<span class="healt">Друге дихання!</span> ${nm('p')} встає з ${p.hp} здоров’я <span class="muted">(Рівненська варта)</span>`);}
-    ev.hpE=F.enemy.hp;ev.hpP=p.hp;if((def==='e'?F.enemy.hp:p.hp)<=0)ev.kill=true;evs.push(ev);extra.forEach(x=>lines.push(x));
+    if(def==='p'&&p.hp<=0&&F.enemy.hp<=0){p.hp=1;extra.push(`${nm('p')} тримається на ногах з останніх сил: <span class="healt">1</span>`);}
+    ev.hpE=F.enemy.hp;ev.hpP=p.hp;if((def==='e'?F.enemy.hp:p.hp)<=0)ev.kill=true;if((who==='e'?F.enemy.hp:p.hp)<=0)ev.killA=true;evs.push(ev);extra.forEach(x=>lines.push(x));
   }
   if(!dead()){
     if(s.potion){const h=Math.max(0,Math.min(Math.round(P.maxHp*((hasT('potion')||hasT('thick'))?.6:.4)*(setN('second')>=4?1.4:1)),P.maxHp-Math.floor(p.hp)));p.hp+=h;p.potions--;F.stats.pots++;F.potCd=2;
@@ -142,7 +143,7 @@ function doRound(){
         land('p',rc,P,E,{who:'p',type:'atk',zone:rc.z,r:rc,quick:true,tag:'контратака',counter:true});}
       else lines.push(`<span class="muted">Контратака не вдалася: удар не відбито</span>`);}}
   F.mem.pblk[s.blk]++;F.lastP={atk:s.potion?null:s.atk,blk:s.blk};
-  lines.push(`<span class="muted">${esc(F.enemy.name)} прикривав: ${eBlk.map(z=>Z[z].toLowerCase()).join(' і ')}</span>`);
+  lines.push(`<span class="muted">${esc(F.enemy.name)} ${F.enemy.fem?'прикривала':'прикривав'}: ${eBlk.map(z=>Z[z].toLowerCase()).join(' і ')}</span>`);
   if(F.enemy.rage&&!F.enemy.raged&&F.enemy.hp>0&&F.enemy.hp<E.maxHp*.5){F.enemy.raged=true;F.enemy.critB+=15;
     lines.push(`<span class="critt">${esc(F.enemy.name)} впадає в лють! Його крити стають небезпечнішими.</span>`);evs.push({who:'e',type:'rage'});}
   if(clsOf(F.enemy)==='Мажор'&&!F.enemy.drank&&F.enemy.hp>0&&p.hp>0&&F.enemy.hp<E.maxHp*.3){F.enemy.drank=true;const h=Math.round(E.maxHp*.12);F.enemy.hp+=h;
@@ -169,7 +170,7 @@ function finish(res){
   let xp=0,gold=0,loot=null,setDrop=null,forged=null,fgd=null,matDrop=0,lg=null;
   if(res==='win'){xp=Math.round((25+12*e.lvl)*mult);gold=Math.round((8+e.lvl*6)*(e.boss?3:1)*(.8+Math.random()*.4)*(e.story?1:dist().gold)*(setN('second')>=2?1.2:1));p.wins++;p.streak=(p.streak||0)+1;
     if(e.boss)p.bossKills=(p.bossKills||0)+1;if(Math.random()<.15){p.potions++;F.potionDrop=true}
-    const dc=e.story?1:Math.min(1,(e.boss?.8:e.drunk?.5:.3)*dist().loot);if(Math.random()<dc){loot=makeLoot(e.lvl,(e.story||e.boss)?1:0);p.bag.push(loot);}
+    const dc=e.story?1:Math.min(1,(e.boss?.45:e.drunk?.25:.12)*dist().loot);if(Math.random()<dc){loot=makeLoot(e.lvl,(e.story||e.boss)?1:0);p.bag.push(loot);}
     if(e.coliad)egg('coliad','Засіяно','Колядник сідає на сніг і сміється: «Добре засіяв, добре й пожнеш». З кишені в нього випадає мішечок зерна.',{item:EGGI.seed});
     if(e.drop&&!owned(e.drop)){p.bag.push(e.drop);setDrop=e.drop;}
     else if(e.boss&&!e.story&&!e.drop&&p.lvl>=13&&!owned(SETI.moonBelt)&&Math.random()<.25){p.bag.push(SETI.moonBelt);setDrop=SETI.moonBelt;}

@@ -50,8 +50,8 @@ function forgeView(){p.metK=1;const sets=Object.keys(SETS).filter(k=>Object.keys
 const qiLoc=k=>Object.keys(DIST).find(d=>DIST[d].merch.includes(QI[k].m));
 function setBuyPanel(){const ids=Object.keys(SET_BUY).filter(k=>SET_BUY[k]===p.loc).map(k=>SETI[k]);if(!ids.length)return '';
   return `<div class="panel" style="border-color:#2f8a46"><h2 style="margin-bottom:6px">Під замовлення</h2>
-   ${ids.map(id=>{const it=ITEMS[id],pr=Math.round(it.price*2.5),own=owned(id);return `<div class="item "><div class="irow">${icon(it)}<div style="min-width:0"><div class="item-name">${iname(it)}</div><div class="item-meta">${bonusText(it)} · рів. ${it.lvl}</div></div></div>
-   ${own?'<span class="tag">є</span>':`<button class="btn sm" data-act="buyset" data-k="${id}" ${p.gold<pr?'disabled':''}><span class="coin">${pr}</span></button>`}</div>`}).join('')}</div>`;}
+   ${ids.map(id=>{const it=ITEMS[id],pr=Math.round(it.price*2.5),own=owned(id);return `<div class="item "><div class="irow">${icon(it)}<div style="min-width:0"><div class="item-name">${iname(it)}</div><div class="item-meta">${bonusText(it)}</div></div></div>
+   <span class="buyw">${own?OWN_IC:''}<button class="btn sm" data-act="buyset" data-k="${id}" ${own||p.gold<pr?'disabled':''}><span class="coin">${pr}</span></button></span></div>`}).join('')}</div>`;}
 function shopSells(M,it){return !!M.slots&&!it.u&&(it.ex?it.ex===Object.keys(MERCH).find(k=>MERCH[k]===M):M.slots.includes(it.slot)&&it.lvl>=M.lo&&it.lvl<=(it.slot==='weapon'&&M.whi||M.hi));}
 const shopPrice=(M,it)=>Math.round(it.price*(M.pm||1));
 const potBase=()=>{const l=(p&&p.lvl)||1;return 15+l*5+Math.round(l*l*.4);};
@@ -65,14 +65,14 @@ function viewShop(){const D={...dist(),merch:merchOf(p.loc)};if(!D.merch.include
   const head=`<div class="row" style="margin-bottom:6px;align-items:flex-start">${merchFace(M,'qpt',64)}<div class="grow"><h2>${M.n}</h2><div class="muted" style="font-size:13px">${M.who} ${pmTxt}</div><p class="say" style="font-size:14px">«${M.t}»</p></div></div>`;
   const row=(it,exc)=>{const own=owned(it.id),pr=shopPrice(M,it);
     if(it.slot==='charm')return `<div class="item"><div class="irow">${ic3Of(it)!=null?ic3Span(ic3Of(it),'r0'):`<img class="ic" src="assets/ic2/${ICON[it.name]||'c_coin'}.png" alt="" style="filter:${ICON_F[it.name]||'none'}">`}<div style="min-width:0"><div class="item-name">${it.name}</div><div class="item-meta">${it.d||''}</div></div></div>
-    <span class="buyw">${own?OWN_IC:''}<button class="btn sm" data-act="buy" data-k="${it.id}" ${p.gold<pr?'disabled':''}><span class="coin">${pr}</span></button></span></div>`;
-    return `<div class="item"><div class="irow">${icon(it)}<div style="min-width:0"><div class="item-name">${it.name} <span class="muted">· ${SLOTS[it.slot]}</span>${exc?' <span class="tag exc">тільки тут</span>':''}${penTag(it)}</div><div class="item-meta">${bonusText(it)} · рів. ${it.lvl}</div></div></div>
-    <span class="buyw">${own?OWN_IC:''}<button class="btn sm" data-act="buy" data-k="${it.id}" ${p.gold<pr?'disabled':''}><span class="coin">${pr}</span></button></span></div>`;};
+    <span class="buyw">${own?OWN_IC:''}<button class="btn sm" data-act="buy" data-k="${it.id}" ${own||p.gold<pr?'disabled':''}><span class="coin">${pr}</span></button></span></div>`;
+    return `<div class="item"><div class="irow">${icon(it)}<div style="min-width:0"><div class="item-name">${it.name} <span class="muted">· ${SLOTS[it.slot]}</span>${exc?' <span class="tag exc">тільки тут</span>':''}${penTag(it)}</div><div class="item-meta">${bonusText(it)}</div></div></div>
+    <span class="buyw">${own?OWN_IC:''}<button class="btn sm" data-act="buy" data-k="${it.id}" ${own||p.gold<pr?'disabled':''}><span class="coin">${pr}</span></button></span></div>`;};
   let goods='';
   if(M.forge)goods=forgeView();
   else if(M.junk){const J=p.junk,mins=Math.max(1,Math.ceil((J.until-Date.now())/60000));
     goods=`<p class="muted" style="margin:0 0 6px">Новий товар через ${mins} хв</p>${J.ids.map((id,i)=>{const it=ITEMS[id];if(!it)return '';const pr=Math.round(it.price*(p.loc==='negry'?.9:.75)),sold=J.sold.includes(i);
-      return `<div class="item ${sold?'locked':''}"><div class="irow">${icon(it)}<div style="min-width:0"><div class="item-name">${iname(it)} <span class="muted">· ${SLOTS[it.slot]}</span></div><div class="item-meta">${bonusText(it)} · рів. ${it.lvl}</div></div></div>
+      return `<div class="item ${sold?'locked':''}"><div class="irow">${icon(it)}<div style="min-width:0"><div class="item-name">${iname(it)} <span class="muted">· ${SLOTS[it.slot]}</span></div><div class="item-meta">${bonusText(it)}</div></div></div>
       ${sold?'<span class="muted">продано</span>':`<button class="btn sm" data-act="buyjunk" data-i="${i}" ${p.gold<pr?'disabled':''}><span class="coin">${pr}</span></button>`}</div>`;}).join('')}
       `;}
   else if(M.slots){const ex=M.ex.map(id=>ITEMS[id]).filter(i=>i.lvl<=p.lvl+4);
@@ -89,7 +89,7 @@ function viewShop(){const D={...dist(),merch:merchOf(p.loc)};if(!D.merch.include
     ${p.qi[k]?'<span class="tag">у торбі</span>':`<button class="btn sm" data-act="buyqi" data-k="${k}" ${p.gold<QI[k].pr?'disabled':''}><span class="coin">${QI[k].pr}</span></button>`}</div>`).join('');
   const R=M.rare&&p.rare&&ITEMS[p.rare.id],rp=R?Math.round(R.price*1.5):0,rmins=R?Math.max(1,Math.ceil((p.rare.until-Date.now())/60000)):0;
   const rpan=M.rare?`<div class="panel showcase"><div class="row"><h2 class="grow">З-під прилавка</h2><span class="muted">нове через ${rmins} хв</span></div>
-    ${R&&!p.rare.sold?`<div class="item"><div class="irow">${icon(R)}<div style="min-width:0"><div class="item-name">${iname(R)} <span class="muted">· ${SLOTS[R.slot]}</span></div><div class="item-meta">${bonusText(R)} · рів. ${R.lvl}</div></div></div>
+    ${R&&!p.rare.sold?`<div class="item"><div class="irow">${icon(R)}<div style="min-width:0"><div class="item-name">${iname(R)} <span class="muted">· ${SLOTS[R.slot]}</span></div><div class="item-meta">${bonusText(R)}</div></div></div>
       <button class="btn sm" data-act="buyrare" ${p.gold<rp?'disabled':''}><span class="coin">${rp}</span></button></div>`:'<p class="muted">Розпродано. Обіцяють дістати щось нове.</p>'}</div>`:'';
   if(qrows){if(goods&&!M.forge)goods+=qrows;else food+=qrows;}
   const side=[setBuyPanel(),rpan,goods&&food?`<div class="panel"><h2 style="margin-bottom:6px">Їжа й аптечки</h2>${food}</div>`:''].filter(Boolean).join('');
@@ -106,7 +106,7 @@ function viewTavern(){
   const betRow=`<div class="row" style="gap:6px"><span class="lbl">Ставка</span>${[10,25,50,100,250].map(v=>`<button class="btn sm ${(state.bet||25)===v?'on':''}" data-act="bet" data-k="${v}" ${p.gold<v?'disabled':''}>${v}</button>`).join('')}</div>`;
   const ev=state.tev;
   return `${ev?`<div class="panel pop event">${EV_PT[ev.k]!=null?rptImg(EV_PT[ev.k],'qpt'+(ev.k==='thief'?' shade':'')):sprBox(ev.look,72)}<div class="grow" style="display:flex;flex-direction:column;gap:10px"><div class="lbl">Подія в барі</div><p class="say">${ev.text}</p>
-      ${ev.res?`<p>${ev.res}</p><div class="row"><button class="btn" data-act="evok">Гаразд</button></div>`:`<div class="row">${ev.opts.map((o,i)=>`<button class="btn ${i?'':'main'}" data-act="ev" data-i="${i}" ${o.cost&&p.gold<o.cost?'disabled':''}>${o.label}</button>`).join('')}</div>`}</div></div>`:''}
+      ${ev.res?`<p>${ev.res}</p><div class="row"><button class="btn" data-act="evok">Гаразд</button></div>`:`<div class="row">${ev.opts.map((o,i)=>`<button class="btn" data-act="ev" data-i="${i}" ${o.cost&&p.gold<o.cost?'disabled':''}>${o.label}</button>`).join('')}</div>`}</div></div>`:''}
   <div class="cols" style="margin-top:${ev?16:0}px">
   <div style="display:flex;flex-direction:column;gap:16px">
    <div class="panel" style="display:flex;flex-direction:column;gap:12px">
@@ -135,7 +135,7 @@ function viewTavern(){
     ${betRow}
    </div>
    ${p.loc==='center'?`<div class="panel" style="display:flex;flex-direction:column;gap:8px"><h2>Погоняло</h2><p class="muted" style="margin:0">«Хочеш, шоб тебе інакше кликали? За ${RENAME_COST()} грн усім розкажу».</p>
-     <div class="row" style="gap:8px"><input id="rn" maxlength="20" placeholder="${esc(p.name)}" style="flex:1;min-width:0;background:#111318;border:1px solid var(--line);border-radius:6px;padding:8px 10px;color:var(--fg);font:inherit"><button class="btn" data-act="rename" ${p.gold<RENAME_COST()?'disabled':''}>Змінити</button></div></div>`:''}
+     <div class="row" style="gap:8px"><input id="rn" class="fld" maxlength="20" placeholder="${esc(p.name)}"><button class="btn" data-act="rename" ${p.gold<RENAME_COST()?'disabled':''}>Змінити</button></div></div>`:''}
    ${(r=>r?`<div class="panel" style="display:flex;flex-direction:column;gap:8px"><h2>Чутки</h2><p class="say">«${r}»</p><span class="muted">— ${esc(dist().host)}, ${esc(dist().tav)}</span></div>`:'')(rumorNow(p.loc,0))}
    <div class="panel" style="display:flex;flex-direction:column;gap:12px">
     <h2>Літопис</h2>
@@ -143,6 +143,7 @@ function viewTavern(){
     ${state.confirmReset?`<p>Стерти героя назавжди? Це не можна скасувати.</p><div class="row"><button class="btn danger" data-act="reset2">Так, стерти</button><button class="btn" data-act="reset0">Ні</button></div>`
       :`<button class="btn danger" data-act="reset1">Почати новим героєм</button>`}
    </div>
+   ${typeof cloudPanel==='function'?cloudPanel():''}
   </div></div>`;
 }
 function makeBout(){const l=p.lvl,a=makeEnemy(l+rndi(2)),b=makeEnemy(l+rndi(2));let wa=0;

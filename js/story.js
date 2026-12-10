@@ -17,7 +17,7 @@ const MAIN=[
  {id:'m4',act:1,lvl:3,title:'Сєрьога',who:'Сергій Блат',
   intro:'Сєрьога стоїть на дверях у підвалі під Базаром. Тоху останнім бачив він. Б’є в голову, тільки в голову, завжди. Сам думай, шо прикривати.',
   goal:{t:'story'},foe:()=>({name:'Сєрьога',lvl:3,arch:'Гопнік',hpMul:1.4,pts:4,ai:'head'}),
-  rw:{xp:120,gold:60,item:U.tesak},outro:'Сєрьога витирає кров з губи: «Тоха? Та його хлопці з «Баракі» забрали. Питай Едіка на Базарі, він з ними шось мутить». Його ножара тепер твоя. Наостанок він сплюває: «І не лупи куди попало. Я от б’ю в одне місце, поки не дійде»'},
+  rw:{xp:120,gold:60,item:U.tesak},outro:'Сєрьога витирає кров з губи: «Тоха? Та його хлопці з «Бараків» забрали. Питай Едіка на Базарі, він з ними шось мутить». Його ножара тепер твоя. Наостанок він спльовує: «І не лупи куди попало. Я от б’ю в одне місце, поки не дійде»'},
  {id:'m5',act:2,lvl:4,title:'Боржники Едіка',who:'Едік з Базару',
   intro:'Як тебе там звати? А, пофіг, тут усі по погонялах. Інфа, брат, не безплатна. Мені троє мажорчиків винні. Поклади трьох таких, тоді й про «Баракі» побалакаєм.',
   goal:{t:'win',n:3,arch:'Мажор'},rw:{xp:150,gold:80},outro:'Едік перераховує гроші, слинячи палець: «Ну, добре. Але є ще одне діло. Тобі не сподобається».'},
@@ -28,7 +28,7 @@ const MAIN=[
    {label:'Здати Едіка поліції',flag:['shulga','reported'],rw:{xp:200,item:U.badge},hint:'Чесно, але в Едіка є рідня.',text:'Патруль забирає Едіка просто з ларька. У його блокноті запис: «Т. — гаражі, Назарчік». Патрульний віддає тобі старий жетон «на пам’ять». «Баракі» тепер точно знають твоє ім’я.'}]},
  {id:'m6a',act:2,lvl:6,title:'Десятина',who:'Едік з Базару',if:f=>f.shulga==='helped',
   intro:'Ну шо, ти тепер свій. А свої в нас працюють. У Здовбиці троє десятину зажали. Поясни їм на арені, шо так не робиться.',
-  goal:{t:'win',n:3,at:'zdovbytsia'},rw:{xp:180,gold:140},outro:'Останній боржник сплюває кров і сміється: «Думаєш, Едік собі збирає? Та він сам конверти Хорвату носить. Хто такий Хорват? Не питай. Хто питав, той тепер під мостом у Нєграх рибу годує».'},
+  goal:{t:'win',n:3,at:'zdovbytsia'},rw:{xp:180,gold:140},outro:'Останній боржник спльовує кров і сміється: «Думаєш, Едік собі збирає? Та він сам конверти Хорвату носить. Хто такий Хорват? Не питай. Хто питав, той тепер під мостом у Нєграх рибу годує».'},
  {id:'m6b',act:2,lvl:5,title:'Брат Едіка',who:'Юра',if:f=>f.shulga==='reported',
   intro:'О, явився. Брата мого здав, а тепер по Базару ходиш, як у себе вдома? Ану виходь. Прямо зараз.',
   goal:{t:'story'},foe:()=>({name:'Юра',lvl:5,arch:'Гопнік',hpMul:1.4,pts:5,ai:'smart'}),
@@ -92,7 +92,7 @@ const MAIN=[
    {label:'Взяти Тоху з собою',flag:['toha','with'],rw:{xp:300},hint:'Удвох легше. Але тепер у тебе є слабке місце.',text:'Тоха стискає кулаки: «Разом, до кінця». З ним «Баракі» розбігатимуться швидше. Але тепер кожен, хто захоче тебе дістати, знає, кого хапати першим.'},
    {label:'Відправити Тоху додому',flag:['toha','home'],rw:{potions:3},hint:'Безпечніше для нього. Тобі доведеться самому.',text:'«Добре. Тільки ти там обережно». Тоха віддає тобі свої аптечки й шкандибає додому. Далі ти сам.'}]},
  {id:'m21',act:6,lvl:18,title:'Крізь «Баракі»',who:'Тоха',if:f=>f.toha!=='with',
-  intro:'Зараз «Баракі» на тебе всіх випустять, кого мають. Протримайся вісім бійок, а я поки з дому старим знайомим подзвоню. Знайду, як до офісу пролізти.',
+  intro:'Зараз «Бараків» на тебе всіх випустять, кого мають. Протримайся вісім бійок, а я поки з дому старим знайомим подзвоню. Знайду, як до офісу пролізти.',
   goal:{t:'win',n:8},rw:{xp:900,gold:300},outro:'Дзвонить Тоха: «Є, знайшов. Тільки біля Боса вічно Лумич і Скевич стоять».'},
  {id:'m21w',act:6,lvl:18,title:'Удвох крізь «Баракі»',who:'Тоха',if:f=>f.toha==='with',
   intro:'Удвох ми їх швидко розкидаємо. П’ять бійок, і ми під офісом.',
@@ -234,7 +234,7 @@ const SIDE=[
  {id:'n1',lvl:10,title:'Флешка для Зюзіка',who:'Зюзік',get loc(){return zyuzOut()&&!sideLive('n1')?'_':'negry';},d:'У Макса в ломбарді лежить флешка, на ній мій код. Викупи, будь другом. Сам я в Центр не ходок.',goal:{t:'fetch',k:'fleshka'},rw:{xp:350,gold:200,item:SETI.hackerHood}},
  {id:'n3',lvl:20,title:'Реванш',who:'Дикій',loc:'negry',d:'Боса нема, а чемпіони в Нєграх лишились. Поклади п’ятьох, і віддам тобі одну штуку, шо в його офісі знайшов.',goal:{t:'win',n:5,boss:1,at:'negry'},rw:{xp:2000,gold:800,item:SETI.crownRing}},
  {id:'n2',lvl:12,title:'Під мостом',who:'Зюзік',get loc(){return zyuzOut()&&!sideLive('n2')?'_':'negry';},d:'Під мостом свої правила: або б’єш точно, або не б’єш взагалі. Покажи, шо вмієш.',goal:{t:'crits',n:15,at:'negry'},rw:{xp:200,gold:350,item:SETI.hackerRing}},
- {id:'c3',lvl:3,title:'Посилка без накладної',who:'Тарас',loc:'center',d:'Тут посилка Ваді на Посьолок, а накладна кудись ділась. Віднеси, будь ласка, бо в мене черга аж до дверей. Повернешся — дам щось на пам’ять. У мене тут паперу хоч стіни обклеюй.',goal:{t:'visit',to:'posyolok'},rw:{xp:90,gold:30,item:NPCI.paper}},
+ {id:'c3',lvl:3,title:'Посилка без накладної',who:'Тарас',loc:'center',d:'Тут посилка для Ваді на Посьолок, а накладна кудись ділась. Віднеси, будь ласка, бо в мене черга аж до дверей. Повернешся — дам щось на пам’ять. У мене тут паперу хоч стіни обклеюй.',goal:{t:'visit',to:'posyolok'},rw:{xp:90,gold:30,item:NPCI.paper}},
  {id:'c4',lvl:20,title:'Терміново, до Рівного',who:'Тарас',loc:'center',d:'Посилка в Рівне, якомусь Джасту. Написано «терміново» і «не кантувати». Ну, кантувати її й без нас знайдеться кому, а ти просто довези, добре? Я заклею так, шо не відкриє ніхто.',goal:{t:'visit',to:'rivne'},rw:{xp:1500,gold:400,item:NPCI.np}},
  {id:'p4',lvl:8,title:'Барижки на Алєйці',who:'Ромічь',loc:'posyolok',d:'Слухай… тільки нікому. На Алєйці барижки продають ті самі таблетки, шо з «Бараків». Я на них сів, і злізти не можу, поки їх тут продають на кожному розі. Прожени їх, га? Мажорчики такі, в чистих кросах. А я тобі свої кроси віддам, на них я від усіх тікав.',goal:{t:'win',n:3,arch:'Мажор',at:'posyolok'},rw:{xp:250,gold:20,item:NPCI.romich}},
  {id:'p5',lvl:20,title:'Ромічь зав’язав',who:'Ромічь',loc:'posyolok',d:'Ромічь сидить на лавці біля гаражів, худий, але з ясними очима. «Таблеток більше нема, Бос впав. Тиждень чистий, уявляєш? Ляжу в центр у Центрі, хочу до кінця. Проведеш? Сам боюсь, шо зверну по дорозі».',goal:{t:'visit',to:'center'},rw:{xp:1200,potions:5}},
@@ -348,7 +348,29 @@ function endingCut(){const f=p.q.flags,boss=f.horvat==='stayed',a=[{bg:'pereizd'
   if(!boss)a.push({who:'Джаст',t:'Шо там Зюзік про мене плів? Хай плете. У Рівному на базі для тебе завжди є місце, хоч біля пульта, хоч біля барабанів.'});
   else a.push({t:'У Рівному Джаст вимикає світло на базі раніше, ніж зазвичай. Твій номер у нього більше не зберігається.'});
   a.push({t:'А підвали не сплять. Десь уже домовляються про новий бій. І десь якийсь малий шукає свого брата.'},{end:1});return a;}
-function cutAfter(q){let fr=CUTS[q.id]?CUTS[q.id]():[];const fin=storyDone()&&!p.endSeen;if(fin){fr=fr.concat(endingCut());p.endSeen=1;p.seenAct=9;}
+// Пряма мова: розбити текст на оповідь ['n',…] і репліки ['s',…]; null, якщо реплік нема
+function dlgSeg(s){const seg=[];let i=0,last=0;
+  while(i<s.length){const a=s.indexOf('«',i);if(a<0)break;let d=0,j=a;for(;j<s.length;j++){if(s[j]==='«')d++;else if(s[j]==='»'&&--d===0)break;}if(j>=s.length)break;
+    const inner=s.slice(a+1,j),bt=s.slice(last,a).replace(/\s+$/,''),nx=s[j+1]||'';
+    if(/\s/.test(inner.trim())&&nx!==','&&(bt===''||/[:.!?…]$/.test(bt))){seg.push(['n',s.slice(last,a)]);let k=j+1;const tail=/[.!?…]$/.test(inner)?'':'.';if(nx==='.'||nx===';')k++;seg.push(['s',inner+tail]);last=k;}
+    i=j+1;}
+  if(!seg.length)return null;seg.push(['n',s.slice(last)]);return seg;}
+const OUTRO_WHO={m6a:'Боржник',m30r:'Тип на Харлєї'};
+// Фінал сюжетного завдання як комікс: оповідь у підписах, репліки з портретом того, хто говорить
+function outroFrames(q){const t=tx(q.outro);if(!t||t.indexOf('«')<0)return [];const seg=dlgSeg(t);if(!seg)return [];
+  const NM=Object.keys(PTN),stem=n=>n.replace(/(ий|ій)$/,'').replace(/[аояьйеу]$/,'');
+  const findIn=(x,first)=>{let best=null,bi=first?1e9:-1,bl=0;for(const n of NM){const st=stem(n);if(st.length<3)continue;const i=first?x.indexOf(st):x.lastIndexOf(st);if(i>=0&&((first?i<bi:i>bi)||(i===bi&&st.length>bl))){bi=i;best=n;bl=st.length;}}return best;};
+  let foe=null;try{if(q.goal.t==='story')foe=qFoe(q).name;}catch(e){}
+  let last=null;const fr=[];
+  seg.forEach(([k,x],i)=>{let s=x.trim();if(!s)return;
+    if(k==='n'){fr.push({t:s.replace(/:$/,'.')});return;}
+    const prev=i&&seg[i-1][0]==='n'?seg[i-1][1].trim():'',ls=prev.split(/(?<=[.!?…])\s+/).pop()||'';
+    if(/блокнот|повідомлен|переписк|логах|записк|напис/.test(ls)){fr.push({t:'«'+s+'»'});return;}
+    const me=/(?:^|[.!?…—]\s*)Я ([А-ЯІЇЄҐ][а-яіїєґ’]+)/.exec(s),self=me&&NM.find(n=>n===me[1]);
+    let who=self||findIn(ls,1)||(/(^|\s)Ти\s/.test(ls)?'Ти':null)||OUTRO_WHO[q.id]||findIn(prev,0)||last||foe||q.who;who=NM.find(n=>who.includes(n))||who;
+    last=who;fr.push({who,t:s});});
+  return fr.some(f=>f.who)?fr:[];}
+function cutAfter(q,fight){const of=fight?outroFrames(q):[];if(of.length&&p.q.msg)p.q.msg.text='';let fr=of.concat(CUTS[q.id]?CUTS[q.id]():[]);const fin=storyDone()&&!p.endSeen;if(fin){fr=fr.concat(endingCut());p.endSeen=1;p.seenAct=9;}
   if(fr.length)state.scene={cut:q.id,i:0,frames:fr,act:fin?9:q.act,ending:fin};}
 function creditsView(){const a=Object.keys(FLAG_TXT).filter(k=>p.q.flags[k]&&FLAG_TXT[k][p.q.flags[k]]).map(k=>FLAG_TXT[k][p.q.flags[k]]);
   return `<div class="scene cine credits${state.scene&&state.scene.sh?' still':''}" role="dialog" aria-label="Кінець"><div class="scbg">${actImg(9)}</div><div class="crin">
