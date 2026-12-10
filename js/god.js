@@ -1,7 +1,7 @@
 // ---------- Режим бога для тестування ----------
 // Доступ: вхід через Google акаунтом автора (кнопка ⚙ завжди є, тьмяна — вимкнено) або код на клавіатурі (перемикає).
 // Пошта й код зберігаються лише як SHA-256. На localhost ще працює ?god / ?god=0.
-// Коли увімкнено: ?kia=N — одразу на крок N «Вкраденої мрії» (1–9), ?main=id — на основне завдання (напр. m35).
+// Коли увімкнено: ?kia=N — одразу на крок N «Кургана і Агрегата» (1–9), ?main=id — на основне завдання (напр. m35).
 (function(){
   const Q=new URLSearchParams(location.search),LOCAL=/^(localhost|127\.)/.test(location.hostname);
   const H_MAIL='4685bcfd8d22bc39e47a8fa5c9ed4fa54a40df95de1c1d9ac6dcd2ca1b35d5a4',H_CODE='8da14e7ea28ecf512984e118857d22292cb0b42936b4a6b2c80c4c96f6c52f82';
@@ -54,7 +54,7 @@
       ${[...new Set(MAIN.map(q=>q.act))].map(a=>`<button data-g="act" data-v="${a}" title="${esc(ACTS[a]||'')}" ${curMain()&&curMain().act===a?'class="m"':''}>${a}. ${esc(ACTS[a]||'Акт '+a)}</button>`).join('')}<br>
       <select id="g_main">${MAIN.map((q,i)=>`<option value="${q.id}" ${p.q.main===i?'selected':''}>${q.act}. ${q.title} (${q.id})</option>`).join('')}</select> <button data-g="main">Перейти</button><br>
       <select id="g_hv">${['refused','betray','stayed','joined'].map(v=>`<option value="${v}" ${p.q.flags.horvat===v?'selected':''}>${FLAG_TXT.horvat[v]}</option>`).join('')}</select> <button data-g="end">Сюжет пройдено</button>
-      <h4>Вкрадена мрія</h4>
+      <h4>Курган і Агрегат</h4>
       <select id="g_kia">${KIA.map((s,i)=>`<option value="${i+1}" ${p.kia&&p.kia.s===i?'selected':''}>${i+1}. ${s.title}</option>`).join('')}<option value="${KIA.length+1}">Завершено</option></select> <button class="m" data-g="kia">Почати з кроку</button><br>
       <select id="g_cut">${Object.keys(KIA_CUT).map(k=>`<option value="${k}">${KIA_CUT_N[k]||k}</option>`).join('')}</select> <button data-g="cut">Показати катсцену</button>
       <p style="color:#888;margin:8px 0 0;font-size:11px">Адреса з ?kia=N або ?main=m35 робить те саме при завантаженні.</p><button data-g="off">Вимкнути режим бога</button>`;}
@@ -66,8 +66,8 @@
     else if(g==='tod'){const d=Math.floor((p.tm??600)/1440)+(t.dataset.v==='ніч'?1:0);p.tm=d*1440+H[t.dataset.v]*60;done(clockTxt());}
     else if(g==='main'){if(mainJump(document.getElementById('g_main').value))done('Сюжет: '+curMain().title);}
     else if(g==='end'){endStory(document.getElementById('g_hv').value);done('Сюжет пройдено');}
-    else if(g==='cut'){const k=document.getElementById('g_cut').value;kiaProbe();P.classList.remove('on');state.scene={cut:'kia',i:0,frames:KIA_CUT[k](),act:9,lbl:'Вкрадена мрія'};render();}
-    else if(g==='kia'){kiaJump(v('g_kia'));done('Вкрадена мрія: крок '+v('g_kia'));}
+    else if(g==='cut'){const k=document.getElementById('g_cut').value;kiaProbe();P.classList.remove('on');state.scene={cut:'kia',i:0,frames:KIA_CUT[k](),act:9,lbl:'Курган і Агрегат'};render();}
+    else if(g==='kia'){kiaJump(v('g_kia'));done('Курган і Агрегат: крок '+v('g_kia'));}
     else if(g==='off')setOn(false);
     else if(g==='act'){const q=MAIN.find(x=>x.act===+t.dataset.v);if(q&&mainJump(q.id))done('Акт '+q.act+': '+q.title);}});
   if(on&&typeof p!=='undefined'&&p){let j=false;

@@ -93,6 +93,7 @@ function doRound(){
     if(def==='e'){F.enemy.hp-=r.d;F.stats.dealt+=r.d;}else{p.hp-=r.d;F.stats.taken+=r.d;}
     if(who==='p'&&(r.t==='crit'||r.t==='pierce'))F.stats.crits++;
     if(def==='p'&&(r.t==='block'||r.t==='dodge')){F.stats.blocks++;gain(18);if(r.t==='dodge'&&setN('wolf')>=4)gain(15);if(r.t==='dodge'&&setN('disco')>=4)F.disco=true;}
+    if(def==='p'&&r.d>0&&setN('kurgan')>=4&&!F.kurgCd)F.kurg=true;
     if(def==='p'&&r.d>0)gain(12);
     if(def==='e'&&(r.t==='block'||r.t==='dodge'))F.erage=Math.min(100,F.erage+18);
     if(def==='e'&&r.d>0)F.erage=Math.min(100,F.erage+12);
@@ -123,7 +124,8 @@ function doRound(){
       if(hasT('head')&&s.atk===0)o.mul*=1.4;if(hasT('last')&&p.hp<P.maxHp*.3)o.mul*=1.4;
       if(p.cls==='Гопнік'){if(F.round===1)o.mul*=1.15;if(p.hp<P.maxHp/3)o.mul*=1.1;}
       if(hasT('first')&&!F.firstDone)o.forceCrit=true;F.firstDone=true;
-      if(setN('adidas')>=4&&F.round<=2)o.mul*=1.5;if(F.disco){o.forceCrit=true;F.disco=false;lines.push(`${nm('p')} виходить з ухилу просто в <span class="critt">диско-контратаку</span>`);}
+      if(setN('adidas')>=4&&F.round<=2)o.mul*=1.5;if(F.kurgCd)F.kurgCd--;if(F.kurg&&!o.forceCrit){o.forceCrit=true;F.kurg=false;F.kurgCd=3;lines.push(`${nm('p')} заводиться, як <span class="critt">агрегат</span>`);}else F.kurg=false;
+      if(F.disco){o.forceCrit=true;F.disco=false;lines.push(`${nm('p')} виходить з ухилу просто в <span class="critt">диско-контратаку</span>`);}
       F.heads=s.atk===0?(F.heads||0)+1:0;if(F.heads>=10)egg('klima','Учень Сєрьоги','Десять ударів поспіль у голову. Десь на дверях підвалу під Базаром Сєрьога витирає сльозу гордості й передає тобі свою кепку. З дірочкою.',{item:EGGI.klima});
       const r=strike(P,E,s.atk,eBlk,o);F.mem.patk[s.atk]++;
       land('p',r,P,E,{who:'p',type:'atk',zone:r.z,r,tag:mv==='power'?'потужний удар':mv==='ace'?'коронний':'',power:mv==='power'||mv==='ace'});

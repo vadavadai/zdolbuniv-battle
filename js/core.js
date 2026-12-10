@@ -31,7 +31,7 @@ function derive(f){
   const wc=wclass(f);if(wc==='sword')critB+=4;
   let dmul=1,critM=2;
   if(me){const sw=setN('wolf'),sg=setN('guard'),sm=setN('moon'),sa=setN('ash');if(sw>=2)dodgeB+=10;if(sg>=2)maxHp=Math.round(maxHp*1.2);if(sm>=2)critB+=10;if(sa>=2)dmul+=.18;if(setN('second')>=2)dodgeB+=5;const sc=setN('crown');if(sc>=2){maxHp=Math.round(maxHp*1.15);critB+=8;}
-    if(setN('adidas')>=2)dmul+=.15;if(setN('kach')>=2)maxHp=Math.round(maxHp*1.22);if(setN('disco')>=2){dodgeB+=9;critB+=5;}if(setN('hacker')>=2)critB+=9;if(setN('harley')>=2)vamp+=12;if(setN('horvat')>=2)critB+=8;
+    if(setN('adidas')>=2)dmul+=.15;if(setN('kach')>=2)maxHp=Math.round(maxHp*1.22);if(setN('disco')>=2){dodgeB+=9;critB+=5;}if(setN('hacker')>=2)critB+=9;if(setN('harley')>=2)vamp+=12;if(setN('horvat')>=2)critB+=8;if(setN('kurgan')>=2){dmul+=.1;maxHp=Math.round(maxHp*1.1);}
     if(setN('hacker')>=4)critM=2.6;
     if(f.equip.armor&&ITEMS[f.equip.armor]&&ITEMS[f.equip.armor].name==='Кожанка Равновєсія'&&f.equip.boots&&ITEMS[f.equip.boots]&&ITEMS[f.equip.boots].name==='Ковбойські сапогі'){dodgeB+=3;critB+=3;}
     if(PA==='tro')for(let z=0;z<arm.length;z++)arm[z]+=2;if(PA==='inzh')dodgeB+=6;if(PA==='sbs'){critB+=3;dodgeB+=3;}if(PA==='rozvid')critB+=6;if(PA==='ng5')thorns+=8;if(PA==='horyn')maxHp=Math.round(maxHp*1.1);if(PA==='kraken')dmul+=.06;if(PG>=3)maxHp=Math.round(maxHp*1.05);if(PG>=6)dmul+=.05;if(PG>=9)critB+=5;

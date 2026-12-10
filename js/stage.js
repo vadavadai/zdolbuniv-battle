@@ -25,7 +25,7 @@ const IMG={};
 function img(src){if(!IMG[src]){const i=new Image();i.src=src;IMG[src]=i;}return IMG[src];}
 const sheet=(spr,anim)=>img(`assets/lpc/${RES(spr)}.webp?v=2`);
 const BGS={arena:'assets/bg/center.png',1:'assets/bg/center.png',2:'assets/bg/pidval.png',3:'assets/bg/garages.png',4:'assets/bg/rail.png',5:'assets/bg/bosoffice.png',6:'assets/bg/baraky.png'};
-const BANNER={1:'assets/bg_s/sky3.png',2:'assets/bg_s/sky4.png',3:'assets/bg/garages.png',4:'assets/bg_s/sky6.png',5:'assets/bg_s/sky1.png',6:'assets/bg_s/sky7.png',7:'assets/bg_s/sky4.png',8:'assets/bg/gazotron.png',9:'assets/bg_s/sky2.png'};
+const BANNER={1:'assets/bg/center.png',2:'assets/bg/pidval.png',3:'assets/bg/garages.png',4:'assets/bg/rail.png',5:'assets/bg/bosoffice.png',6:'assets/bg/baraky.png',7:'assets/bg/pidmostom.png',8:'assets/bg/gazotron.png',9:'assets/bg/soborna.png'};
 const NPC_LOOK={'Сєрий':{spr:'n_serij',filter:'none'},'Блат':{spr:'n_bulat',filter:'none'},'Едік':{spr:'n_edik',filter:'none'},'Назарчік':{spr:'n_pezdyur',filter:'none'},
   'Дикій':{spr:'b_gucal',filter:'none'},'Вампір':{spr:'b_vampir',filter:'none'},'Тоха':{spr:'n_toha',filter:'none'},'Кум':{spr:'b_kum',filter:'none'},'Ромічь':{spr:'n_romich',filter:'saturate(.45) brightness(.85)'},'Бос':{spr:'b_boss',filter:'none'},'Людка':{spr:'n_pindra',filter:'none'},
   'Вадя':{spr:'n_vadia',filter:'none'},'Макс':{spr:'n_maks',filter:'none'},'Зюзік':{spr:'b_zyuzik',filter:'none'},'Ілюха':{spr:'b_ilyuha',filter:'none'},'Михал':{spr:'b_mykhal',filter:'none'},

@@ -1,6 +1,17 @@
-// ---------- «Вкрадена мрія»: побічна історія Джаста після фіналу (якщо не лишився з Хорватом) ----------
+// ---------- «Курган і Агрегат»: побічна історія Джаста після фіналу (якщо не лишився з Хорватом) ----------
 const KIA_BOOTS=addItem('boots',25,'Чоботи «Рєквізит»',{a:13,b:{agi:4,end:3,str:2},u:1});
 ICON['Чоботи «Рєквізит»']='f_berc';
+// сет «Курган і Агрегат»: чоботи вже були окремою річчю, тепер це частина сету (id не змінюється)
+ITEMS[KIA_BOOTS].set='kurgan';ITEMS[KIA_BOOTS].src='';
+const KURG={boots:KIA_BOOTS,
+  helm:addSet('kurgan','helmet',25,'Кепка з бази «Цельсію»',{a:15,b:{agi:3,int:3,end:2}},''),
+  belt:addSet('kurgan','belt',26,'Ремінь від «Варвіка»',{a:13,b:{str:3,end:3,agi:2}},''),
+  ring:addSet('kurgan','ring',26,'Болванка Ключника',{b:{agi:4,int:3,str:2,end:2}},'')};
+SETS.kurgan={n:'Курган і Агрегат',c:'будь-хто · удар у відповідь',b2:'+10% шкоди, +10% здоров’я',b4:'після пропущеного удару наступний твій удар — гарантований крит (не частіше ніж раз на 3 раунди)'};
+STIER.kurgan=3;SAFX.kurgan=['critB',3,5,7,9];
+for(const id of Object.values(KURG)){const i=ITEMS[id];SBASE[id]={lvl:i.lvl,bonus:{...i.bonus},dmg:i.dmg&&[...i.dmg],armor:i.armor};}
+// іконки сету: клітинки 161–164 атласу ic3c
+IC3[KURG.helm]=161;IC3[KURG.belt]=162;IC3[KURG.ring]=163;IC3[KURG.boots]=164;
 // фони: нові файли assets/bg/kia/<k>.webp; поки їх нема — схожі старі
 const KIA_ART={gazotron:'gazotron',celsius:'garagecafe',kia:'gazotron',sto:'garages',nafta:'pereizd',zdgar:'garages',kiadead:'garages',c4:'gazotron'};
 for(const k in KIA_ART)BG_EMB['kia_'+k]=bgPath(KIA_ART[k]);
@@ -9,7 +20,7 @@ function kiaProbe(){if(kiaProbed)return;kiaProbed=1;for(const k in KIA_ART){cons
 Object.assign(PLACE_BG,{'Газотрон, будка завідувача':'kia_gazotron','СТО на Газотроні':'kia_sto','Заправка «Нафта»':'kia_nafta','Гаражі за переїздом':'kia_zdgar'});
 const KIA=[
  {id:'k1',who:'Джаст',title:'Дзвінок',intro:'Телефон вібрує так, шо аж з кишені лізе. На екрані: «Джаст». На фоні хтось ірже й дзенькає ключами.',btn:'Взяти слухавку',cut:'call'},
- {id:'k2',who:'Джаст',title:'Обмити тачку',loc:'rivne',place:'Газотрон, база «Цельсію»',when:'вечір',tclue:'Джаст казав: увечері. Зараз на базі тільки барабанщик, і той спить.',intro:'«Газотрон, база, сьогодні ввечері. Піца з «Орегано» за мною. Палич везе пиво, Анатоліч віскі, Вада вже тут. Не приїдеш — ображусь»',btn:'Зайти на базу',cut:'party',
+ {id:'k2',who:'Джаст',title:'Обмити тачку',rw:{item:KURG.helm},loc:'rivne',place:'Газотрон, база «Цельсію»',when:'вечір',tclue:'Джаст казав: увечері. Зараз на базі тільки барабанщик, і той спить.',intro:'«Газотрон, база, сьогодні ввечері. Піца з «Орегано» за мною. Палич везе пиво, Анатоліч віскі, Вада вже тут. Не приїдеш — ображусь»',btn:'Зайти на базу',cut:'party',
   after(){p.tm=(Math.floor((p.tm??600)/1440)+1)*1440+9*60;}},
  {id:'k3',who:'Джаст',title:'Ранок після',intro:'Ти прокидаєшся вдома й не пам’ятаєш, як доїхав. У кишені чек з таксі й серветка з «Орегано». Голова гуде. Дзвонить телефон. Джаст.',btn:'Взяти слухавку',cut:'stolen'},
  {id:'k4',who:'Дід Толік',title:'Дід Толік',loc:'rivne',place:'Газотрон, будка завідувача',
@@ -19,11 +30,11 @@ const KIA=[
     foes:[{name:'Сторож Вітальок',arch:'Гопнік',say:['Діда не чіпай!','Я тут сторож, а не хто попало!','Шлагбаум бачиш? Зараз ним і отримаєш.']}]}]},
  {id:'k5',who:'Олексій',title:'СТО на Газотроні',loc:'rivne',place:'СТО на Газотроні',
   intro:'СТО на Газотроні, тільки французи: «Пежо», «Рено», «Сітроени». Підйомник, ноут з діагностикою і радіо «Люкс». Олексій лежить під чиїмсь «Рено Меган» й робить вигляд, шо тебе не чує. «Нічо я не бачив. На СТО свої правила: шо бачив — забув. А хто багато питає, той сам на запчастини йде»',
-  foes:[{name:'Олексій',arch:'Качок',look:{spr:'kachx2',filter:'none'},say:['На СТО свої правила!','Я тобі зараз розвал-сходження зроблю!','Ключ на дванадцять є, а совісті нема.']}],cut:'sto',rw:{xp:2500,gold:600}},
+  foes:[{name:'Олексій',arch:'Качок',look:{spr:'kachx2',filter:'none'},say:['На СТО свої правила!','Я тобі зараз розвал-сходження зроблю!','Ключ на дванадцять є, а совісті нема.']}],cut:'sto',rw:{xp:2500,gold:600,item:KURG.belt}},
  {id:'k6',who:'Олексій',title:'Заправка «Нафта»',loc:'rivne',place:'Заправка «Нафта»',when:'ніч',tclue:'Олексій казав: Ключник приїжджає на «Нафту» тільки вночі, коли камери на заправці вимкнені, а касир спить.',
   intro:'«Нафта» біля Газотрону світиться жовтим, як акваріум. Касир дрімає над кросвордом. Біля колонки чорний бус, водій курить прямо біля пістолета. А Ключник у магазинчику вибирає хот-дог.',
   foes:[{name:'Водій «Бус»',arch:'Качок',say:['Тут не курять. Тільки я.','Тобі шо, бензину мало?','Заправлю тебе по самі вуха.']},
-   {name:'Ключник',arch:'Айтішнік',say:['Я просто програміст!','Будь-яку «Кіа» за сорок секунд. Тебе за десять.','Я ключі не дублюю, я їх ловлю.']}],cut:'nafta',rw:{xp:3000,gold:900}},
+   {name:'Ключник',arch:'Айтішнік',say:['Я просто програміст!','Будь-яку «Кіа» за сорок секунд. Тебе за десять.','Я ключі не дублюю, я їх ловлю.']}],cut:'nafta',rw:{xp:3000,gold:900,item:KURG.ring}},
  {id:'k7',who:'Ключник',title:'Шо з ним робити',loc:'rivne',place:'Заправка «Нафта»',
   intro:'Ключник сидить на бордюрі біля колонки й тулить до грудей свою коробочку з антеною. Касир уже прокинувся й тримає палець над кнопкою виклику поліції.',
   choices:[{label:'Викликати поліцію',k:'police',cut:'police'},{label:'Відпустити за адресу',k:'deal',cut:'deal'}]},
@@ -109,22 +120,22 @@ const kiaFoes=S=>{const c=kiaChoice(S);return c?c.foes||null:S.choices?null:S.fo
 const kiaGapOk=S=>!S.gap||kiaDay()>=(kiaSt().d||0)+S.gap;
 // чи можна просунути історію просто зараз (для позначки на вкладці)
 function kiaReady(){if(!kiaOn())return false;const S=kiaCur();return !!S&&kiaGapOk(S)&&(!S.loc||S.loc===p.loc)&&(!S.when||S.when===curPeriod());}
-function kiaFoe(S){const Z=kiaSt(),D=kiaFoes(S)[Z.f],L=Math.max(24,p.lvl)+(D.boss?2:1);
-  const e=makeEnemy(L,false,{name:D.name,arch:D.arch,say:D.say,look:D.look,hpMul:D.boss?1.4:1.15,pts:Math.round(L*(D.boss?.8:.35))});e.kia=S.id;e.place=S.place;return e;}
+function kiaFoe(S){const Z=kiaSt(),D=kiaFoes(S)[Z.f],L=Math.max(25,p.lvl)+(D.boss?4:3);
+  const e=makeEnemy(L,false,{name:D.name,arch:D.arch,say:D.say,look:D.look,hpMul:D.boss?2.2:1.5,pts:Math.round(L*(D.boss?1.2:.7))});e.kia=S.id;e.place=S.place;return e;}
 function kiaFinish(S,c){const Z=kiaSt();if(c)Z.fl[S.id]=c.k;if(S.after)S.after();if(S.rw)giveRw(S.rw);Z.cq=(c&&c.cut)||S.cut;Z.rw=S.rw?rwText(S.rw):'';Z.s++;Z.f=0;Z.ch=null;Z.d=kiaDay();}
 function kiaAfter(F,res){const Z=kiaSt(),S=kiaCur();if(!S||S.id!==F.enemy.kia)return null;
   if(res!=='win'){Z.f=0;return{lost:1};}
   const L=kiaFoes(S);if(Z.f<L.length-1){Z.f++;return{next:L[Z.f].name};}
   kiaFinish(S,kiaChoice(S));return{done:1};}
 function kiaPlay(){const Z=kiaSt(),k=Z.cq;delete Z.cq;const f=KIA_CUT[k];if(!f)return;kiaProbe();
-  state.scene={cut:'kia',i:0,frames:f(),act:9,lbl:'Вкрадена мрія'};if(Z.rw){toast(Z.rw);Z.rw='';}save();}
+  state.scene={cut:'kia',i:0,frames:f(),act:9,lbl:'Курган і Агрегат'};if(Z.rw){toast(Z.rw);Z.rw='';}save();}
 function kiaAct(a,i){const S=kiaCur();if(!kiaOn()||!S||!kiaGapOk(S))return;
   if(S.loc&&S.loc!==p.loc)return;if(S.when&&S.when!==curPeriod())return;
   if(a==='kch'){const c=S.choices&&S.choices[+i];if(!c||kiaChoice(S))return;if(c.foes){kiaSt().ch=c.k;save();render();}else{kiaFinish(S,c);save();render();}return;}
   if(a==='kfight'){if(kiaFoes(S))startFight(kiaFoe(S));return;}
   if(a==='kgo'&&!kiaFoes(S)&&!S.choices){kiaFinish(S);save();render();}}
 function kiaPanel(){if(!kiaOn())return '';kiaProbe();const Z=kiaSt(),S=kiaCur();
-  let h=`<div class="panel pop quest" style="margin-top:16px"><div class="lbl">Вкрадена мрія${S?` · ${Z.s+1} з ${KIA.length}`:''}</div>`;
+  let h=`<div class="panel pop quest" style="margin-top:16px"><div class="lbl">Курган і Агрегат${S?` · ${Z.s+1} з ${KIA.length}`:''}</div>`;
   if(!S)return h+`<p class="say">Червоний «Сітроен» стоїть під вікнами в Джаста, а над ним камера Палича. На базу Джаст тепер їздить на ньому, а посеред репетиції кожні пів години кладе бас і вибігає глянути, чи машина ще на місці.</p></div>`;
   const C=kiaChoice(S);
   h+=`<div class="row" style="align-items:flex-start;flex-wrap:nowrap">${portrait(S.who)}<div class="grow"><div class="lbl">${esc(S.who)}</div><h3 style="font-size:20px;margin:2px 0 6px">${S.title}</h3><p class="say">${(C&&C.intro)||S.intro}</p></div></div>`;
