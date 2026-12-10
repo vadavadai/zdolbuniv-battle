@@ -116,7 +116,19 @@ function cloudAsk(c,m){
 }
 
 // --- Панель у таверні та на екрані створення ---
+// На першому екрані — без рамки, скромним рядком праворуч від заголовка.
+function cloudLine(){
+  const C=Cloud,b=[];let h='<div class="lbl">Вже маєш героя?</div>';
+  if(C.st==='in'){h+=`<div class="muted">${esc(C.user.email||C.user.displayName||'')}</div>`;b.push(`<button class="btn sm" data-cl="out">Вийти</button>`);}
+  if(C.st==='out')b.push(`<button class="btn sm" data-cl="in">Увійти через Google</button>`);
+  b.push(`<button class="btn sm" data-cl="imp">Ввести код героя</button>`);
+  h+=`<div class="row">${b.join('')}</div>`;
+  if(C.err)h+=`<div class="muted">${esc(C.err)}</div>`;
+  if(C.view==='imp')h+=`<div class="row"><input class="fld" id="cloudin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2-QXP4"><button class="btn sm" data-cl="load">Завантажити</button></div>`;
+  return`<div id="cloudp" class="cloudline">${h}</div>`;
+}
 function cloudPanel(){
+  if(!p)return cloudLine();
   const C=Cloud;let h='';
   const who=C.st==='in'?esc(C.user.email||C.user.displayName||''):'';
   if(C.st==='in')h+=`<p class="muted" style="margin:0">${p?`Ти увійшов як ${who}. Прогрес зберігається сам.`:`Ти увійшов як ${who}. Новий герой збережеться в акаунті.`}</p>`;
