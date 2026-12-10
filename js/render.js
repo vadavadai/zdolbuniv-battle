@@ -25,8 +25,7 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTim
 function viewCreate(){
   return `<div class="create">
   <div><div class="lbl">Нова легенда</div><h1>Битва за Здолбунів</h1>
-  <p class="muted">Покрокові бої один на один. Кожен раунд обираєш, куди бити, і які дві зони прикрити. Райони Здолбунова і Рівне, вісім дій сюжету з розгалуженнями, рішення, що змінюють, хто тобі допоможе і чим усе скінчиться, вилазки з трьома босами поспіль і сети під кожен стиль бою.</p>
-  <p class="say">Пів року тому твій брат Тоха поліз у підпільні бої Здолбунова і зник. Тепер твоя черга.</p></div>
+  <p class="say">Пів року тому твій брат Тоха поліз у підпільні бої Здолбунова і зник. Тепер твоя черга.</p>${typeof cloudPanel==='function'?`<div style="margin-top:16px">${cloudPanel()}</div>`:''}</div>
   <div class="panel" style="display:flex;flex-direction:column;gap:14px">
     <label class="lbl" for="nm">Ім’я бійця</label>
     <input id="nm" maxlength="20" placeholder="Напр. Вадим Сокира" value="${esc(draft.name)}">
@@ -39,7 +38,7 @@ function viewCreate(){
       <div class="row" style="gap:8px"><b class="num" style="min-width:24px;text-align:center">${draft.base[k]}</b>
       <button class="btn sm" data-act="cinc" data-k="${k}" ${draft.free<=0?'disabled':''} aria-label="Збільшити">+</button></div></div>`).join('')}
     <button class="btn main" data-act="create">Вийти на арену</button>
-  </div>${typeof cloudPanel==='function'?cloudPanel():''}</div>`;
+  </div></div>`;
 }
 
 function viewHeader(inFight){

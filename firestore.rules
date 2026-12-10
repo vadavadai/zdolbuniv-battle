@@ -1,12 +1,22 @@
 rules_version = '2';
-// Кожен гравець бачить і змінює лише свій сейв: saves/<uid>.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Вхід через Google: кожен гравець бачить і змінює лише свій сейв saves/<uid>.
     match /saves/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.d is string
         && request.resource.data.d.size() < 900000;
+    }
+    // Код героя: хто знає 8-значний код, той читає й оновлює цього героя.
+    // Переглядати список героїв не можна, видаляти — теж.
+    match /heroes/{id} {
+      allow get: if id.matches('^[A-Z2-9]{8}$');
+      allow create, update: if id.matches('^[A-Z2-9]{8}$')
+        && request.resource.data.keys().hasOnly(['d', 't', 'n', 'l'])
+        && request.resource.data.d is string
+        && request.resource.data.d.size() < 900000
+        && request.resource.data.t is number;
     }
   }
 }
