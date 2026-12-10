@@ -50,7 +50,7 @@ function tipBox(it){const cur=p&&p.equip&&p.equip[it.slot]&&ITEMS[p.equip[it.slo
 const QI_IC='<span class="ic qic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#c9b48a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span>';
 const OWN_IC='<span class="ownic" title="Вже є в тебе" aria-label="Вже є в тебе"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.5 14.5l2 2 3.5-4"/></svg></span>';
 const POTION_IC='<img class="ic ic4" src="assets/ic4/potion.jpg" alt="">';
-const qiIc=k=>{const f=k==='karbkia'||k==='karbcit'?'zapchast':k;return QI4.includes(f)?`<img class="ic ic4" src="assets/ic4/${f}.jpg" alt="">`:QI_IC;},QI4=['trava','ryba','zapchast','bleshnia','chebureky','fleshka'];
+const qiIc=k=>{const f=k;return QI4.includes(f)?`<img class="ic ic4" src="assets/ic4/${f}.jpg" alt="">`:QI_IC;},QI4=['trava','ryba','zapchast','bleshnia','chebureky','fleshka'];
 for(const k of ['rage','whet','agil','iron','cheburek','uzvar','yushka','semki','sigi','kompot','hotdog','nichnyi','kava'])if(CONS[k])CONS[k].i4=k;
 function actImg(n){return `<img src="${BANNER[n]}" alt="" class="${BANNER[n].endsWith('.png')?'pix':''}">`;}
 
@@ -94,7 +94,7 @@ function viewFight(){
       ${o.forged?`<div class="loot setdrop"><div style="text-align:left"><div class="lbl">Олексійович гартує</div><b class="rarS${sTier(o.forged)}">${SETS[o.forged].n}</b><div class="item-meta">Тепер це ${TIER_N[sTier(o.forged)].toLowerCase()} сет. Речі стали сильніші й тягнуть на вищий рівень.</div></div></div>${(o.fgd||[]).map(f=>{const it=ITEMS[f.id];return `<div class="loot setdrop fgd">${icon(it)}<div style="text-align:left;min-width:0">${iname(it)}<div class="item-meta up"><b>${f.d||'без змін'}</b></div></div></div>`;}).join('')}`:''}
       ${o.lg?`<p class="pts" style="font-size:15px">${o.lg.up?`Нічну лігу пройдено! Починається ${o.lg.season+1}-й сезон, і там тебе вже чекають.`:o.lg.win?`Нічна ліга: тепер ти на ${o.lg.rank+1}-му ранзі.`:`Нічна ліга: тебе відкинуло на ${o.lg.rank+1}-й ранг.`}</p>`:''}
       ${o.qiF?`<div class="loot">${qiIc(o.qiF)}<div style="text-align:left"><div class="lbl">Знахідка</div><b>${QI[o.qiF].n}</b><div class="item-meta">${QI[o.qiF].found}</div></div></div>`:''}
-      ${o.stolen?`<p class="pts" style="font-size:15px;color:#e08a6f">Поки ти бився, хтось у натовпі обчистив тобі кишені: −${o.stolen} грн.</p>`:''}${o.del?`<p class="pts" style="font-size:15px">${o.del}</p>`:''}${o.zs?zsHtml(o.zs):''}
+      ${o.stolen?`<p class="pts" style="font-size:15px;color:#e08a6f">Поки ти бився, хтось у натовпі обчистив тобі кишені: −${o.stolen} грн.</p>`:''}${o.del?`<p class="pts" style="font-size:15px">${o.del}</p>`:''}${o.zs?zsHtml(o.zs):''}${o.ks?ksHtml(o.ks):''}
       ${o.ins?o.ins.fail?`<p class="pts" style="font-size:15px;color:var(--blood,#d66)">«${o.ins.n}»: вилазку провалено. Уся здобич лишилась там.</p>`:o.ins.next?`<p class="pts" style="font-size:15px">Бій ${o.ins.stage} з 3 позаду. Ти переводиш дух: +${o.ins.h} здоров’я. Далі: ${esc(o.ins.next)}.</p>`
         :`<div class="panel" style="border-color:var(--brass);margin:8px 0"><div class="lbl">Скриня вилазки «${o.ins.n}»</div><div class="irw">${[...o.ins.rw.items,o.ins.rw.set].filter(Boolean).map(id=>{const it=ITEMS[id];return `<div class="loot ${it.set?'setdrop':''}">${icon(it)}<div style="text-align:left;min-width:0"><div class="lbl">${it.set?'Сет «'+SETS[it.set].n+'»':RAR_N[it.rar||0]}</div>${iname(it)}<div class="item-meta">${bonusText(it)}</div></div></div>`;}).join('')}</div>
           <p class="coin" style="margin:0">+${o.ins.rw.gold} грн · +2 аптечки${o.ins.rw.mat?` · +${o.ins.rw.mat} заготовк.`:''}</p></div>`:''}
@@ -104,7 +104,7 @@ function viewFight(){
       ${o.loot?(F.chestOpen===true&&!F.chestShow?`<div class="loot rar-bg${ITEMS[o.loot].rar||0}">${lootCardIn(o)}</div>`
         :`<div class="cstage cl r${ITEMS[o.loot].rar||0}"><div class="chest closed ${F.chestOpen==='shake'?'charging':''}">${CHEST}<i class="leak"></i></div></div>${F.chestOpen==='shake'?'<p class="muted" style="text-align:center">…</p>':'<button class="btn main chgo2" data-act="chest">Відкрити скриню</button>'}`):''}
       ${o.ups?`<p class="pts">Новий рівень ${p.lvl}! +${o.ups*3} очок характеристик і талант на вибір</p>`:''}
-      ${(o.zs&&o.zs.next)||(o.ins&&o.ins.next)?`<div class="row" style="gap:8px;justify-content:center"><button class="btn main" data-act="fnext">До бою: ${esc((o.zs&&o.zs.next)||o.ins.next)}</button><button class="btn" data-act="leave">До міста</button></div>`:'<button class="btn main" data-act="leave">До міста</button>'}</div>`;
+      ${(o.zs&&o.zs.next)||(o.ins&&o.ins.next)||(o.ks&&o.ks.next)?`<div class="row" style="gap:8px;justify-content:center"><button class="btn main" data-act="fnext">До бою: ${esc((o.zs&&o.zs.next)||(o.ks&&o.ks.next)||o.ins.next)}</button><button class="btn" data-act="leave">До міста</button></div>`:'<button class="btn main" data-act="leave">До міста</button>'}</div>`;
   }else{
     const cost=k=>mvCost(k),MV=(p.moves||[]).filter(k=>MOVES[k]);
     center=`<div class="panel" style="display:flex;flex-direction:column;gap:14px">

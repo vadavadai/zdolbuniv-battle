@@ -17,7 +17,7 @@ function render(){applySetGrades(p&&p.sg);if(p)document.documentElement.classNam
   const a=$('app');document.body.classList.add('nohov');
   if(state.screen==='create')a.innerHTML=viewCreate();
   else if(state.screen==='fight'){a.innerHTML=viewHeader(true)+viewFight()+chestOverlay();Stage.attach($('stageHost'));fitStage();}
-  else{if(!state.scene&&!p.q.msg&&sceneAct()>(p.seenAct||0))state.scene={act:sceneAct(),i:0};
+  else{if(!state.scene&&p.kia&&p.kia.cq)kiaPlay();if(!state.scene&&!p.q.msg&&sceneAct()>(p.seenAct||0))state.scene={act:sceneAct(),i:0};
     checkEggs();a.innerHTML=viewHeader(false)+viewTabs()+`<div class="citybody">${(MBAR='',viewCity())}</div>`+MBAR+(state.travel?viewTravel():state.scene?viewScene():'')+(!p.cls&&!state.scene&&!state.travel?viewClassModal():'')+(p.cls&&!state.scene&&!state.travel&&!p.q.msg?viewGrowModal():'')+(state.egg&&!state.scene&&!state.travel?viewEgg():'');if($('doll'))ensureLoop();if(state.scene){typeScene();state.scene.sh=1;}}
 }
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600);}
@@ -116,7 +116,7 @@ function viewStory(){
     return `<div class="panel pop" style="display:flex;flex-direction:column;gap:12px"><div class="lbl">${m.lbl?esc(m.lbl):'Завершено: '+esc(m.title)}</div>
       ${m.text?`<p class="say">${m.text}</p>`:''}${m.rw?`<p class="coin">${m.rw}</p>`:''}<button class="btn main" data-act="msgok" style="align-self:flex-start">Далі</button></div>`;}
   const m=curMain();
-  if(!m){h+=`<div class="actban">${actImg(9)}<span class="acap">Епілог</span><div class="actt"><h2>Нова легенда Здолбунова</h2></div></div>
+  if(!m){h+=`<div class="actban">${actImg(9)}<span class="acap">Епілог</span><div class="actt"><h2>Нова легенда Здолбунова</h2></div></div>${kiaPanel()}
     <div class="panel pop" style="display:flex;flex-direction:column;gap:10px">${endingText().map(t=>`<p class="say">${t}</p>`).join('')}
     <button class="btn sm" data-act="replayend" style="align-self:flex-start">Переглянути фінал ще раз</button><p class="muted">Сюжет пройдено. Нічна ліга в Нєграх, вилазки в Шайбу, на Квасилів і на Басів Кут, побічні завдання — все це нікуди не ділося.</p></div>${flagsPanel()}`;}
   else{
@@ -156,7 +156,7 @@ function viewStory(){
 const rumH=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return h.toString(36);};
 function rumNew(){const r=rumorNow(p.loc,0);if(!r)return false;const h=rumH(r),H=p.rh||(p.rh=[]);
   if(state.tab==='tavern'){if(!H.includes(h)){H.push(h);if(H.length>300)H.splice(0,H.length-300);}return false;}return !H.includes(h);}
-function viewTabs(){const claim=activeQuests().some(qReady)||!!p.q.msg||(curMain()&&curMain().goal.t==='choice'&&p.lvl>=curMain().lvl);
+function viewTabs(){const claim=activeQuests().some(qReady)||kiaReady()||!!p.q.msg||(curMain()&&curMain().goal.t==='choice'&&p.lvl>=curMain().lvl);
   const t={map:'Мапа',story:'Завдання',arena:'Махач',char:'Персонаж',shop:'Крамниця',tavern:'Бар'};
   // наліпки на вкладках: що чекає на гравця
   const nNew=SIDE.filter(s=>s.loc===p.loc&&p.lvl>=s.lvl&&!p.q.done.includes(s.id)&&!p.q.taken.includes(s.id)).length,
@@ -166,7 +166,7 @@ function viewTabs(){const claim=activeQuests().some(qReady)||!!p.q.msg||(curMain
   const tb={map:[elseRdy&&['✓','rdy']],arena:[rareOpp&&['★','rare']],tavern:[newRum&&['…']],story:[claim&&['✓','rdy'],nNew&&['!']],char:[(p.free||p.talentPts)&&['+'],newIt&&['!']]};
   const m=curMain(),gk=m&&Object.keys(NPC_LOOK).find(x=>m.who.includes(x));
   const D=dist();const dot={map:elseRdy,arena:rareOpp,tavern:newRum,story:!!(claim||nNew),char:!!(p.free||p.talentPts||newIt)};
-  const loc={map:[bgPath(D.bg),{spr:'gop',filter:'saturate(.6)'},`Ти: ${D.n}`],story:[m?BANNER[m.act]:BANNER[7],gk?NPC_LOOK[gk]:NPC_LOOK['Тоха'],m?ACTS[m.act]:'Епілог',m?m.who:'Тоха'],arena:[bgPath(D.bg),{spr:'gop5',filter:'none'},`${D.n} · ${D.ring}`],
+  const loc={map:[bgPath(D.bg),{spr:'gop',filter:'saturate(.6)'},`Ти: ${D.n}`],story:[m?BANNER[m.act]:BANNER[7],gk?NPC_LOOK[gk]:NPC_LOOK['Тоха'],m?ACTS[m.act]:'Епілог',m?m.who:'Тоха'],arena:[bgPath(D.rbg||D.bg),{spr:'gop5',filter:'none'},`${D.n} · ${D.ring}`],
     char:[BANNER[7],heroLook(),`Рівень ${p.lvl} · ${p.cls}`],shop:[SHOP_BG[p.loc]?bgPath(SHOP_BG[p.loc]):BGS[5],MERCH[D.merch[0]].look,`${D.merch.length} торговці`,MERCH[D.merch[0]].who],tavern:[TAV_BG[p.loc]?bgPath(TAV_BG[p.loc]):BGS[1],NPC_LOOK[D.host]||NPC_LOOK['Сєрий'],D.tav,D.host]};
   return `<nav class="hub" aria-label="Місто">${Object.entries(t).map(([k,v])=>`<button class="loc ${state.tab===k?'on':''}" data-act="tab" data-k="${k}" style="--bg:url(${loc[k][0]})">
     ${k==='char'?`<span class="locsp lpt">${heroPt('tpt')}</span>`:k==='shop'&&MERCH[D.merch[0]].rpt!=null?`<span class="locsp lpt">${rptImg(MERCH[D.merch[0]].rpt,'tpt')}</span>`:ptKey(loc[k][3])?`<span class="locsp lpt">${ptImg(ptKey(loc[k][3]),'tpt')}</span>`:''}${(b=>b.length?`<span class="tbdg">${b.map(([x,c])=>`<i class="${c||''}">${x}</i>`).join('')}</span>`:'')((tb[k]||[]).filter(Boolean))}<span class="loct"><b>${v}</b><small>${loc[k][2]}</small></span><span class="lsh">${NAVI[k]}<span>${k==='char'&&p.fem?'Героїня':NAVS[k]}</span>${dot[k]?'<i></i>':''}</span></button>`).join('')}</nav>`;}
@@ -452,10 +452,10 @@ const QI={trava:{n:'Трав’яний збір',m:'nina',pr:25,drop:'bogdashiv
     rum:{loc:['bazar','bogdashiv'],t:'Карасі на Базарі не ловляться, ясно. Їх або в діда на ставку купують, або в браконьєрів відбирають. Браконьєри, правда, б’ються.'}},
   zapchast:{n:'Карбюратор до «Пежо 308»',m:'tolik',pr:120,drop:'zdovbytsia',found:'За ареною стоїть розібрана «Пежо 308». Переможений власник махає рукою: «Бери вже той карбюратор, мені не жалко».',
     rum:{loc:['posyolok','zdovbytsia'],t:'Запчастини до французів у нас тільки за переїздом. Або в гаражі, де дорого, або з машин, власники яких програли бійку.'}},
-  karbkia:{n:'Карбюратор до «Кіа Спортедж»',m:'tolik',pr:300,drop:'zdovbytsia',found:'За ареною стоїть розібрана «Кіа Спортедж». Переможений власник махає рукою: «Бери той карбюратор, вона однаково на інжекторі їздить».',
-    rum:{loc:['rivne','zdovbytsia'],t:'Толік за переїздом тримає запчастини навіть до корейців. Карбюратор до «Спортеджа», уяви собі. Хто таке шукає, той або дуже хитрий, або Джаст.'}},
-  karbcit:{n:'Карбюратор до «Сітроена С4»',m:'tolik',pr:350,drop:'zdovbytsia',found:'За ареною стоїть «Сітроен С4» без коліс. Переможений власник зітхає: «Бери карбюратор. Все одно вона вже нікуди не поїде».',
-    rum:{loc:['rivne','zdovbytsia'],t:'Кажуть, Джаст у Рівному плакав над карбюратором. Тепер шукає такий самий, тільки до «Сітроена». Толік за переїздом уже потирає руки.'}},
+basswar:{n:'Бас-гітара Warwick',m:'lombard',pr:400,drop:'negry',found:'Переможений патлатий під мостом рятує зуби й віддає чохол. Усередині бас «Warwick», п’ятиструнка, тільки однієї струни бракує.',
+    rum:{loc:['rivne','center','negry'],t:'У Макса в ломбарді висить бас «Warwick». Хтось заклав і не викупив. А ще під мостом у Нєграх один патлатий з таким самим ходить і всім розказує, шо він музикант.'}},
+  bassiba:{n:'Бас-гітара Ibanez',get m(){return 'barakholka';},pr:450,drop:'bazar',found:'Переможений вантажник з Базару зітхає й витягає з-під ряду чохол: «Ібанез». «Бери. Я на ньому все одно тільки «Кіно» вмів».',
+    rum:{loc:['rivne','bazar'],get t(){return `Кажуть, Джаст у Рівному плакав над чужим басом. Тепер шукає «Ібанез». А на Базарі ${edikOut()?'Юра':'Едік'} якраз один такий «знайшов», і вантажники там шось подібне під рядами ховають.`;}}},
   bleshnia:{n:'Блешня «Мепс»',m:'sport',pr:50,drop:'bogdashiv',found:'У кишені переможеного рибалки — блешня «Мепс», ще в коробочці.',
     rum:{loc:['bogdashiv','center'],t:'Нормальну блешню продають у фірмовому магазині, де все з чеками. А ще в рибалок на Восьмьорці по кишенях. Тільки хто ж віддасть.'}},
   chebureky:{n:'Пакет чебуреків',m:'cheburek',pr:60,drop:'bazar',found:'Переможений вантажник з Базару віддає тобі пакет чебуреків: «На, тільки відчепись. Ще теплі».',

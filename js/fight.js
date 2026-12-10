@@ -189,12 +189,12 @@ function finish(res){
   let qiF=null;if(res==='win'&&!e.inst){const k=Object.keys(QI).find(k=>QI[k].drop===p.loc&&qiWanted(k));if(k&&Math.random()<(hasT('sniff')?.6:.3)){(p.qi=p.qi||{})[k]=1;qiF=k;}}
   let del=null;if(res==='win'&&e.thief&&p.q.thief&&p.q.thief[e.thief]){delete p.q.thief[e.thief];p.q.prog[e.thief]=1;const s=SIDE.find(x=>x.id===e.thief);del=s?`Посилку відбито й доставлено. Повертайся до: ${s.who} (${DIST[s.loc].n})`:'Посилку доставлено';}
   let ins=null;if(e.inst&&p.inst&&p.inst.k===e.inst){if(res==='win'){if(p.inst.stage<2){p.inst.stage++;const m=derive(p).maxHp,h=Math.max(0,Math.min(Math.round(m*.25),m-Math.floor(Math.max(0,p.hp))));p.hp=Math.max(0,p.hp)+h;ins={next:INST[e.inst].foes[p.inst.stage].n,stage:p.inst.stage,h};}else{p.inst=null;ins={done:1,rw:instReward(e.inst),n:INST[e.inst].n};}}else{p.inst=null;ins={fail:1,n:INST[e.inst].n};}}
-  const zs=e.sab?sabAfter(F,res):null;
+  const zs=e.sab?sabAfter(F,res):null,ks=e.kia?kiaAfter(F,res):null;
   if(hasT('scholar'))xp=Math.round(xp*1.15);if(hasT('gold'))gold=Math.round(gold*1.5);if(hasT('local')&&p.loc!=='center'&&!e.inst)gold=Math.round(gold*1.2);
   let stolen=0;if(res==='win'&&F.lfx&&F.lfx.steal&&gold>0){stolen=Math.max(1,Math.round(gold*F.lfx.steal));gold-=stolen;}
   addTired(7);advT(30);p.hp=Math.max(0,p.hp);p.gold+=gold;
   const qs=questEvents(F,res);
   const ups=gainXp(xp);
-  F.over={res,xp,gold,stolen,ups,qs,loot,setDrop,forged,fgd,matDrop,lg,ins,qiF,del,zs,trialLost:res!=='win'&&!!e.trial};
+  F.over={res,xp,gold,stolen,ups,qs,loot,setDrop,forged,fgd,matDrop,lg,ins,qiF,del,zs,ks,trialLost:res!=='win'&&!!e.trial};
 }
 

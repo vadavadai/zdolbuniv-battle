@@ -32,6 +32,7 @@ document.addEventListener('click',ev=>{
     case'msgok':p.q.msg=null;save();render();break;
     case'sabok':{const Z=sabSt(),S=SAB[Z.i];if(S&&p.lvl>=S.lvl){Z.heard=S.id;save();toast('Домовились');}render();break;}
     case'zfight':{const Z=sabSt(),S=SAB[Z.i];if(S&&p.lvl>=S.lvl&&p.loc===S.loc&&Z.heard===S.id)startFight(sabFoe(S,Z.f));break;}
+    case'kch':case'kgo':case'kfight':kiaAct(a,i);break;
     case'patch':{const Z=sabSt();if(Z.got.includes(k)){Z.act=k;save();render();toast(`На куртці: ${PATCH[k].n}`);}break;}
     case'sfight':{const m=curMain();if(m&&m.goal.t==='story'&&p.lvl>=m.lvl&&!p.q.won[m.id])startFight(storyFoe(m));break;}
     case'tab':if(state.tab==='char'&&k!=='char'){p.seen=[...new Set(p.bag)];state.sel=null;}state.tab=k;state.confirmReset=false;if(k==='tavern')maybeEvent();render();break;
@@ -106,9 +107,9 @@ document.addEventListener('click',ev=>{
     case'evok':state.tev=null;render();break;
     case'flee':if(!state.fight.over){finish('lose');Stage.q=[];Stage.onDone=null;state.fight.shown=true;render();save();}break;
     case'fnext':{const F=state.fight;if(!F||!F.over)break;const o=F.over;let e=null;
-      if(o.ins&&o.ins.next&&p.inst)e=instFoe(p.inst.k,p.inst.stage);else if(o.zs&&o.zs.next){const Z=sabSt(),S=SAB[Z.i];if(S)e=sabFoe(S,Z.f);}
+      if(o.ins&&o.ins.next&&p.inst)e=instFoe(p.inst.k,p.inst.stage);else if(o.zs&&o.zs.next){const Z=sabSt(),S=SAB[Z.i];if(S)e=sabFoe(S,Z.f);}else if(o.ks&&o.ks.next){const S=kiaCur();if(S&&kiaFoes(S))e=kiaFoe(S);}
       if(!e)break;if(p.hp<maxHp()*.3&&!e.inst){toast('Спершу підлікуйся — потрібно 30% здоров’я');break;}state.fight=null;save();startFight(e);break;}
-    case'leave':{const F=state.fight;if(F.enemy.story||F.over.qs.length)state.tab='story';if(F.enemy.inst)state.tab='arena';state.screen='city';state.fight=null;rollOpps();state.boss=null;save();render();SCR().scrollTo(0,0);break;}
+    case'leave':{const F=state.fight;if(F.enemy.story||F.enemy.kia||F.over.qs.length)state.tab='story';if(F.enemy.inst)state.tab='arena';state.screen='city';state.fight=null;rollOpps();state.boss=null;save();render();SCR().scrollTo(0,0);break;}
   }
 });
 function placeTip(row){const t=row&&row.querySelector('.tipbox');if(!t)return;t.classList.remove('up');t.style.left='0px';
@@ -151,12 +152,14 @@ if(p&&p.gen&&p.pv!==2){for(const g of p.gen){const b=Object.values(ITEMS).find(i
 if(p&&!p.gv){p.talents=[];p.moves=[];p.talentOffer=null;p.gv=2;}if(p&&!p.moves)p.moves=[];if(p&&p.talents)talSync();
 if(p){if(p.bag&&p.equip)for(const k in WARD_I){const nw=WARD_I[k],old=WARD_OLD[k];p.bag=p.bag.map(x=>x===old?nw:x);for(const sl in p.equip)if(p.equip[sl]===old){p.equip[sl]=null;if(!p.equip.charm)p.equip.charm=nw;else p.bag.push(nw);}}if(p.sg&&!p.sgv){for(const k in p.sg){const m=STIER[k]?gMax(k):0;while(p.sg[k]>m){p.sg[k]--;const C=FORGE_OLD[p.sg[k]];if(C){p.mat=(p.mat||0)+C.mat;p.gold+=C.gold;}}}p.sgv=1;}applySetGrades(p.sg);if(p.q)skipMain();p.bag=(p.bag||[]).filter(id=>ITEMS[id]||(p.gen||[]).some(g=>g.id===id));for(const k in p.equip){const id=p.equip[k];if(id&&!ITEMS[id]&&!(p.gen||[]).some(g=>g.id===id))p.equip[k]=null;}if(!p.q)p.q=initQ();if(!p.q.taken)p.q.taken=SIDE.filter(s=>/^s\d+$/.test(s.id)&&p.lvl>=s.lvl&&!p.q.done.includes(s.id)).map(s=>s.id);if(!p.qi)p.qi={};if(!p.seen)p.seen=[...p.bag];if(p.streak==null)p.streak=0;if(!p.talents)p.talents=[];if(!p.tal3){p.talents=[];p.talentOffer=null;p.tal3=1;p.tal4=1;}if(!p.tal4){const a=p.talents[3],b=p.talents[4],rest=p.talents.slice(5);if(a){p.talents=p.talents.slice(0,3);if(b)p.talents.push(b,a,...rest);}p.tal4=1;}talSync();if(!p.gen)p.gen=[];p.gen.forEach(it=>{const nb=RENAME[it.base];if(nb){it.name=it.name.replace(it.base,nb);it.base=nb;}ITEMS[it.id]=it;});if(p.seenAct==null)p.seenAct=sceneAct()-1;if(!p.buffs)p.buffs={};retroSets();if(!p.loc||!DIST[p.loc])p.loc='center';regen(Math.max(0,(Date.now()-(p.lastTick||Date.now()))/1000));state.screen='city';rollOpps();}
 if(p&&!p.rh)p.rh=[];
+if(p&&p.qi){if(p.qi.karbkia){delete p.qi.karbkia;p.qi.basswar=1;}if(p.qi.karbcit){delete p.qi.karbcit;p.qi.bassiba=1;}}
+if(p&&!p.kia)p.kia={s:0,f:0,ch:null,fl:{},d:0};
 render();
 
 // ---------- Тихий прогрів картинок: поки гравець на першому екрані, тягнемо те, що знадобиться у вкладках ----------
 const WARM=[];
 function warmImgs(){
-  const s=new Set(['assets/ic3c.webp?v=1','assets/pt2c.webp?v=2','assets/ptrc.webp?v=2']);
+  const s=new Set(['assets/ic3c.webp?v=1','assets/pt2c.webp?v=3','assets/ptrc.webp?v=2']);
   try{if(p)s.add(`assets/lpc/${RES(heroLook().spr)}.webp`);}catch(e){}
   document.querySelectorAll('[style*="--bg"]').forEach(e=>{const m=/url\(([^)]+)\)/.exec(e.getAttribute('style'));if(m)s.add(m[1].replace(/['"]/g,''));});
   try{if(p){const m=MAIN[p.q.main];s.add(BANNER[m?m.act:9]);s.add(bgPath(DIST[p.loc].bg));}}catch(e){}

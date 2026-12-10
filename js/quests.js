@@ -160,7 +160,7 @@ function gainXp(x){p.xp+=x;let ups=0;while(p.xp>=xpNeed(p.lvl)){p.xp-=xpNeed(p.l
 function giveRw(rw){let ups=0;if(rw.xp)ups=gainXp(rw.xp);if(rw.gold)p.gold+=rw.gold;if(rw.potions)p.potions+=rw.potions;if(rw.item)p.bag.push(rw.item);
   if(rw.stat)for(const k in rw.stat)p.base[k]+=rw.stat[k];if(ups)toast(`Новий рівень ${p.lvl}! +${ups*3} очок характеристик`);}
 function claim(id){const q=MAIN.find(x=>x.id===id)||SIDE.find(x=>x.id===id);if(!q||!qReady(q))return;
-  if(q.id==='a2'&&!p.q.a2step){delete p.qi.karbkia;p.q.a2step=1;p.q.msg={title:q.title,lbl:q.title,text:'Джаст довго дивиться на карбюратор. Дзеркальні окуляри запотівають, по щоці котиться сльоза. «Це… це до «Кіа». А в мене… «Сітроен С4». Я переплутав. Я завжди все плутаю». Він шмигає носом і все одно ховає карбюратор під себе: своє не віддає. «Привези до «Сітроена», і пояс твій. Чесно».',rw:''};save();render();return;}if(q.goal.t==='fetch')delete p.qi[q.goal.k];
+  if(q.id==='a2'&&!p.q.a2step){delete p.qi.basswar;p.q.a2step=1;p.q.msg={title:q.title,lbl:q.title,text:'Джаст довго дивиться на «Варвік». Дзеркальні окуляри запотівають, по щоці котиться сльоза. «Це… «Варвік». А я… на «Ібанезі» граю. Я переплутав. Я завжди все плутаю». Він шмигає носом і все одно ставить бас до себе в шафу: своє не віддає. «Привези «Ібанез», і пояс твій. Чесно».',rw:''};save();render();return;}if(q.goal.t==='fetch')delete p.qi[q.goal.k];
   giveRw(hasT('talk')&&q.id[0]!=='m'?{...q.rw,gold:q.rw.gold&&Math.round(q.rw.gold*1.2),xp:q.rw.xp&&Math.round(q.rw.xp*1.2)}:q.rw);
   if(q.id[0]==='m'){advanceMain();p.q.msg={title:q.title,text:tx(q.outro),rw:rwText(q.rw)};cutAfter(q,1);}
   else{p.q.done.push(q.id);toast(`Завдання «${q.title}» виконано: ${rwText(q.rw)}`);}
