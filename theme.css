@@ -310,7 +310,7 @@ html[data-th],[data-th] body,[data-th] #scr{background:var(--tex),var(--bg)}
 /* катсцени: портрети без фону (вирізані атласи) */
 .cpanel .npt.cpt{background-image:url(assets/pt2c.webp?v=3);background-color:transparent!important;border:0!important;box-shadow:none!important;
   filter:drop-shadow(0 0 0 #fff) drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(7px 7px 0 rgba(0,0,0,.75));bottom:0!important;width:min(86cqw,70cqh,380px)}
-.cpanel .npt.cpt.rp{background-image:url(assets/ptrc.webp?v=2)}.cpanel .npt.cpt.rp2{background-image:url(assets/ptr2c.webp?v=1)}
+.cpanel .npt.cpt.rp{background-image:url(assets/ptrc.webp?v=2)}.cpanel .npt.cpt.rp2{background-image:url(assets/ptr2c.webp?v=1)}.cpanel .npt.cpt.rp3{background-image:url(assets/ptr3c.webp?v=1)}
 /* кадр у приміщенні: місце розмите й темне, по краях віньєтка */
 .cpanel.inn .cbg{filter:blur(3px) brightness(.38) saturate(.7) contrast(1.1)!important}
 .cpanel.inn .tone{background-image:radial-gradient(ellipse at 50% 45%,transparent 30%,rgba(0,0,0,.75) 100%),radial-gradient(rgba(0,0,0,.38) 1.2px,transparent 1.7px);background-size:100% 100%,6px 6px}

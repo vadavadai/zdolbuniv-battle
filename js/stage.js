@@ -287,8 +287,10 @@ const EV_PT={brawl:13,merchant:39,healer:11,thief:14,veteran:28};
 const heroPt=cls=>rptImg((p&&p.fem?HERO_PT_F:HERO_PT)[(p&&p.pt)||0],cls);
 // звичайні суперники: свій портрет на кожен варіант спрайта (ptr2: 24 чоловічі, потім 24 жіночі; рядок — клас, стовпець — колір)
 const RPT2_ROW={'Айтішнік':0,'Гопнік':1,'Качок':2,'Мажор':3};
-function rpt2Of(f){if(!f||f.boss||f.look||altSpr(f)||STORY_LOOK[f.name]||!(f.arch in RPT2_ROW))return null;return (f.fem?24:0)+RPT2_ROW[f.arch]*6+Math.floor((f.hue||0)/60)%6;}
-function rpt2Img(i,cls){return `<span class="npt rp2 fr ${cls||''}" style="background-position:${(i%8)/7*100}% ${Math.floor(i/8)/5*100}%"></span>`;}
+// портрети другого бійця класу — атлас ptr3, індекси від 48
+const RPT3_ROW={gopy:0,ity:1,kachy:2,majy:3,itg:0,gopg:1,kachg:2,majg:3};
+function rpt2Of(f){if(!f||f.boss||f.look||STORY_LOOK[f.name]||!(f.arch in RPT2_ROW))return null;const al=altSpr(f);if(al)return 48+(f.fem?24:0)+RPT3_ROW[al]*6+Math.floor((f.hue||0)/60)%6;return (f.fem?24:0)+RPT2_ROW[f.arch]*6+Math.floor((f.hue||0)/60)%6;}
+function rpt2Img(i,cls){const s=i>=48?'rp3':'rp2';i%=48;return `<span class="npt ${s} fr ${cls||''}" style="background-position:${(i%8)/7*100}% ${Math.floor(i/8)/5*100}%"></span>`;}
 function faceOf(f,cls,size){if(FIX_PT[f.name]!=null)return fixPt(FIX_PT[f.name],cls);const k=f.name&&(ptKey(f.name)||(f.name==='Тінь Безликого'?'bezlykyi':null));if(k)return ptImg(k,cls+(f.name==='Тінь Безликого'?' shade':''));const r2=rpt2Of(f);if(r2!=null)return rpt2Img(r2,cls);const r=rptOf(f);return r!=null?rptImg(r,cls):sprBox(look(f,'e'),size);}
 function sexPick(fem,act){return `<div class="ptpick">${['Хлопець','Дівчина'].map((t,i)=>`<button class="btn sm ${(!!fem)===!!i?'on':''}" data-act="${act}" data-k="${i}">${t}</button>`).join('')}</div>`;}
 function ptPick(sel,act,fem){return `<div class="ptpick">${(fem?HERO_PT_F:HERO_PT).map((x,i)=>`<button class="ptb ${sel===i?'on':''}" data-act="${act}" data-k="${i}" aria-label="Обличчя ${i+1}">${rptImg(x,'pkpt')}</button>`).join('')}</div>`;}
