@@ -117,8 +117,9 @@ function viewStory(){
       ${m.text?`<p class="say">${m.text}</p>`:''}${m.rw?`<p class="coin">${m.rw}</p>`:''}<button class="btn main" data-act="msgok" style="align-self:flex-start">Далі</button></div>`;}
   const m=curMain();
   if(!m){h+=`<div class="actban">${actImg(9)}<span class="acap">Епілог</span><div class="actt"><h2>Нова легенда Здолбунова</h2></div></div>${kiaPanel()}
-    <div class="panel pop" style="display:flex;flex-direction:column;gap:10px">${endingText().map(t=>`<p class="say">${t}</p>`).join('')}
-    <button class="btn sm" data-act="replayend" style="align-self:flex-start">Переглянути фінал ще раз</button><p class="muted">Сюжет пройдено. Нічна ліга в Нєграх, вилазки в Шайбу, на Квасилів і на Басів Кут, побічні завдання — все це нікуди не ділося.</p></div>${flagsPanel()}`;}
+    <div class="panel pop" style="display:flex;flex-direction:column;gap:10px"><p class="say">Сюжет пройдено. Але підвали кличуть.</p>
+    <button class="btn sm" data-act="replayend" style="align-self:flex-start">Переглянути фінал ще раз</button></div>
+    <details class="panel flags" style="margin-top:12px;max-width:720px"><summary class="lbl">Чим усе скінчилось</summary>${endingText().map(t=>`<p class="say">${t}</p>`).join('')}</details>${flagsPanel()}`;}
   else{
     h+=`<div class="actban">${actImg(m.act)}<b class="actno" aria-hidden="true">${m.act}</b><span class="acap">Дія ${m.act}</span><div class="actt"><h2>${ACTS[m.act]}</h2></div></div>`;
     h+=`<div class="panel pop quest"><div class="row" style="align-items:flex-start;flex-wrap:nowrap">${portrait(m.who)}
