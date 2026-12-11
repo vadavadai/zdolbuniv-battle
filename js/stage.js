@@ -52,7 +52,7 @@ const STORY_LOOK={'Сєрьога':{...NPC_LOOK['Сєрьога'],k:1.15},'Ді�
   'Розсіяний Некроз':{...NPC_LOOK['Некроз'],k:1.2},'Льоха Мякіш':{...NPC_LOOK['Мякіш'],k:1.12},'Хорват':{...NPC_LOOK['Зюзік'],k:1.1},'Юра':{...NPC_LOOK['Юра'],k:1.05},
   'Кабан':{...NPC_LOOK['Кабан'],k:1.2},'Закон':{...NPC_LOOK['Закон'],k:1.1},'Міша Форсунка':{...NPC_LOOK['Форсунка'],k:1.05}};
 const FEM_SPR={'Гопнік':'gopf','Мажор':'majf','Айтішнік':'itf','Качок':'kachf'};
-const ARCH_SPR={'Гопнік':'gopx','Качок':'kachx','Мажор':'majx','Айтішнік':'itx','Чемпіон':'kachx'};
+const ARCH_SPR={'Гопнік':'gopx','Качок':'kachx','Мажор':'majx','Айтішнік':'itx','Авторитет':'kachx'};
 function gearOv(f){return{};}
 // шари одягу поверх базового героя: кадри в атласах assets/lay/lay<N>.webp, координати в LAYM (js/laymap.js)
 const LAY_V=12,layImg=k=>LAYM[k]?img(`assets/lay/lay${LAYM[k][0]}.webp?v=${LAY_V}`):null,LAYF={};
@@ -316,7 +316,10 @@ const ptKey=w=>{if(!w)return null;const k=Object.keys(PTN).find(x=>w.includes(x)
 function ptImg(id,cls){const i=PT[id];if(i==null)return '';return `<span class="npt ${PT_FR.includes(i)?'fr':PT_FL.includes(i)?'fl':''} ${cls||''}" style="background-position:${(i%PTC)/(PTC-1)*100}% ${Math.floor(i/PTC)/(PTR-1)*100}%"></span>`;}
 const RPT={'Айтішнік':[[4,5,1,0,8],[9]],'Гопнік':[[17,18,12,22,14],[21,23]],'Качок':[[27,30,29],[32]],'Мажор':[[39,36,42],[45,37]]},RPT_BOSS=[[25,27,29,30,31],[32,34,26]],HERO_PT=[24,41,15,0],HERO_PT_F=[10,33,35,40];
 const hstr=x=>{let h=7;for(const ch of String(x))h=(h*31+ch.charCodeAt(0))>>>0;return h;};
-function rptOf(f){if(!f)return null;const B=f.boss||f.arch==='Чемпіон',a=B?'Качок':RPT[f.cls]?f.cls:RPT[f.arch]?f.arch:null;if(!a)return null;const S=B?RPT_BOSS:RPT[a],L=S[f.fem&&S[1].length?1:0];return L[hstr((f.name||'')+'|'+(f.hue||0))%L.length];}
+// чемпіони арени: свій портрет під кожен спрайт champ0..11 (атлас ptch, 4x3)
+function champOf(f){if(!f||!f.boss||f.fem)return null;const m=/^champ(\d+)$/.exec(look(f,'e').spr||'');return m?+m[1]:null;}
+function chImg(i,cls){return `<span class="npt rpch fr ${cls||''}" style="background-position:${(i%4)/3*100}% ${Math.floor(i/4)/2*100}%"></span>`;}
+function rptOf(f){if(!f)return null;const B=f.boss||f.arch==='Авторитет',a=B?'Качок':RPT[f.cls]?f.cls:RPT[f.arch]?f.arch:null;if(!a)return null;const S=B?RPT_BOSS:RPT[a],L=S[f.fem&&S[1].length?1:0];return L[hstr((f.name||'')+'|'+(f.hue||0))%L.length];}
 const RPT_FR=[0,1,2,5,6,7,8,9,10,11,17,20,23,28,33,35,37,41,42],RPT_FL=[15,16,21,24,32,40],PT_FR=[3,6,12,20,22,31,34],PT_FL=[1,5,8,17,23,29,32,33,39];
 function rptImg(i,cls){return `<span class="npt rp ${RPT_FR.includes(i)?'fr':RPT_FL.includes(i)?'fl':''} ${cls||''}" style="background-position:${(i%8)/7*100}% ${Math.floor(i/8)/5*100}%"></span>`;}
 const KUZ_PT=28; // дід Олексійович: сивий у майці, лише його
@@ -332,7 +335,7 @@ const RPT2_ROW={'Айтішнік':0,'Гопнік':1,'Качок':2,'Мажор
 const RPT3_ROW={gopy:0,ity:1,kachy:2,majy:3,itg:0,gopg:1,kachg:2,majg:3};
 function rpt2Of(f){if(!f||f.boss||f.look||STORY_LOOK[f.name]||!(f.arch in RPT2_ROW))return null;const al=altSpr(f);if(al)return 48+(f.fem?24:0)+RPT3_ROW[al]*6+Math.floor((f.hue||0)/60)%6;return (f.fem?24:0)+RPT2_ROW[f.arch]*6+Math.floor((f.hue||0)/60)%6;}
 function rpt2Img(i,cls){const s=i>=48?'rp3':'rp2';i%=48;return `<span class="npt ${s} fr ${cls||''}" style="background-position:${(i%8)/7*100}% ${Math.floor(i/8)/5*100}%"></span>`;}
-function faceOf(f,cls,size){if(FIX_PT[f.name]!=null)return fixPt(FIX_PT[f.name],cls);const k=f.name&&(!rndName(f.name)&&ptKey(f.name)||(f.name==='Тінь Безликого'?'bezlykyi':null));if(k)return ptImg(k,cls+(f.name==='Тінь Безликого'?' shade':''));const r2=rpt2Of(f);if(r2!=null)return rpt2Img(r2,cls);const r=rptOf(f);return r!=null?rptImg(r,cls):sprBox(look(f,'e'),size);}
+function faceOf(f,cls,size){if(FIX_PT[f.name]!=null)return fixPt(FIX_PT[f.name],cls);const k=f.name&&(!rndName(f.name)&&ptKey(f.name)||(f.name==='Тінь Безликого'?'bezlykyi':null));if(k)return ptImg(k,cls+(f.name==='Тінь Безликого'?' shade':''));const ch=champOf(f);if(ch!=null)return chImg(ch,cls);const r2=rpt2Of(f);if(r2!=null)return rpt2Img(r2,cls);const r=rptOf(f);return r!=null?rptImg(r,cls):sprBox(look(f,'e'),size);}
 function sexPick(fem,act){return `<div class="ptpick">${['Хлопець','Дівчина'].map((t,i)=>`<button class="btn sm ${(!!fem)===!!i?'on':''}" data-act="${act}" data-k="${i}">${t}</button>`).join('')}</div>`;}
 function ptPick(sel,act,fem){return `<div class="ptpick">${(fem?HERO_PT_F:HERO_PT).map((x,i)=>`<button class="ptb ${sel===i?'on':''}" data-act="${act}" data-k="${i}" aria-label="Обличчя ${i+1}">${rptImg(x,'pkpt')}</button>`).join('')}</div>`;}
 // ---------- підвантаження спрайтів наперед, щоб суперник не «промальовувався» на початку бою
@@ -342,13 +345,13 @@ function preloadFighters(list){try{fighterImgs(p,'p');(list||[]).forEach(e=>e&&f
 let vsT=null;
 function showVS(e){const old=document.getElementById('vsov');if(old)old.remove();clearTimeout(vsT);
   const ready=()=>[img(Stage.bg),...fighterImgs(p,'p'),...fighterImgs(e,'e')].every(i=>i.complete);
-  const place=(e.place&&!e.story&&!(e.boss&&e.arch==='Чемпіон')?e.place:dist().ring)||dist().n,iss=(p.wins||0)+(p.losses||0)+1,tm=clockTxt().split(',')[0];
+  const place=(e.place&&!e.story&&!(e.boss&&e.arch==='Авторитет')?e.place:dist().ring)||dist().n,iss=(p.wins||0)+(p.losses||0)+1,tm=clockTxt().split(',')[0];
   // сюжетний бій: фон банера дії й назва завдання; чемпіон Махачу: чорно-золота обкладинка
-  const sq=e.story&&MAIN.find(x=>x.id===e.story),champ=!sq&&e.boss&&e.arch==='Чемпіон';
+  const sq=e.story&&MAIN.find(x=>x.id===e.story),champ=!sq&&e.boss&&e.arch==='Авторитет';
   const el=document.createElement('div');el.id='vsov';el.className='vsov';
   el.innerHTML=`<div class="vsc ${sq?'vsstory':champ?'vschamp':''}">${sq?`<div class="vsart" style="background-image:url(${BANNER[sq.act]||BANNER[7]})"></div>`:'<div class="vsh vsl"></div><div class="vsh vsr"></div>'}
     <div class="vsm">${sq?`Дія ${sq.act} · ${esc(ACTS[sq.act]||'')}`:`${esc(place)} · ${esc(dist().n)} · ${esc(tm)}<i>${champ?'головний бій':`№${iss}`}</i>`}</div>
-    ${sq?`<div class="vsq">${esc(sq.title)}</div>`:''}${champ?`<div class="vsbelt">♛ Чемпіон ${esc(dist().ringG||dist().ring)}</div>`:''}
+    ${sq?`<div class="vsq">${esc(sq.title)}</div>`:''}${champ?`<div class="vsbelt">♛ Авторитет ${esc(dist().ringG||dist().ring)}</div>`:''}
     <div class="vsp vspl">${heroPt('vspt')}</div><div class="vsp vspr">${faceOf(e,'vspt',150)}</div>
     <div class="vsb"><span>VS</span></div>
     <div class="vsn vsnl"><b>${esc(p.name)}</b>рів. ${p.lvl}${p.cls?` · ${esc(clsN(p.cls,p.fem))}`:''}</div>

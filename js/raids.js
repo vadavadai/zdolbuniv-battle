@@ -41,7 +41,7 @@ function instPanel(){const S=p.inst;
 const merchOf=d=>DIST[d=DIST[d]?d:'center'].merch.filter(m=>!(m==='just'&&rivneCold())).concat(d==='tsshk'&&p&&(p.mat>0||p.metK)?['kuzia']:[]);
 function forgeView(){p.metK=1;const sets=Object.keys(SETS).filter(k=>Object.keys(SBASE).some(id=>ITEMS[id].set===k&&owned(id)));
   return `<p class="help" style="margin:0 0 8px">«Повний комплект на собі, заготовки на стіл, гроші в руку. А потім вийдеш зі мною на кулачки. Програєш — гроші за науку мої».</p>
-  <div class="muted" style="margin-bottom:8px">Сталевих заготовок: <b class="num">${p.mat||0}</b> <span style="font-size:12px">· «Заготовки з клеймом РеМеЗе в чемпіонів по кишенях валяються. Буває, і в звичайних бійців на важких районах»</span></div>
+  <div class="muted" style="margin-bottom:8px">Сталевих заготовок: <b class="num">${p.mat||0}</b> <span style="font-size:12px">· «Заготовки з клеймом РеМеЗе в авторитетів по кишенях валяються. Буває, і в звичайних бійців на важких районах»</span></div>
   ${sets.length?sets.map(k=>{const R=forgeReq(k),t=sTier(k),g=sGrade(k);
     return `<div class="setb"><div class="row" style="gap:8px"><b class="rarS${t} grow">${SETS[k].n}</b><span class="muted">${TIER_N[t]}</span></div>
     ${R?`<div class="item-meta">Після гарту: ${TIER_N[t+1].toLowerCase()} сет, речі до рів. ${R.need}</div>

@@ -199,7 +199,7 @@ function arenaQuests(){const A=activeQuests().filter(q=>q.loc&&['win','crits','b
 function viewArena(){
   if(!state.opps.length)rollOpps();
   const bOff=Math.max(dist().off,activeQuests().some(q=>q.goal&&q.goal.boss&&q.goal.higher&&(!q.goal.at||q.goal.at===p.loc)&&!qDone(q))?0:-9);
-  if(!state.boss||state.boss.loc!==p.loc||state.boss.lvl!==p.lvl+bOff){state.boss=makeEnemy(p.lvl+bOff,true);state.boss.loc=p.loc;state.boss.place=pick(dist().places);}
+  if(!state.boss||state.boss.loc!==p.loc||state.boss.lvl!==p.lvl+bOff){{const U=state.oppFaces||new Set(state.opps.map(faceKey));state.boss=makeEnemy(p.lvl+bOff,true);for(let i=0;i<20&&U.has(faceKey(state.boss));i++)state.boss=makeEnemy(p.lvl+bOff,true);}state.boss.loc=p.loc;state.boss.place=pick(dist().places);}
   const low=p.hp<maxHp()*.3&&!p.inst;preloadFighters([...state.opps,state.boss]);
   return `<div class="row" style="margin-bottom:12px"><h2 class="grow">Суперники · ${dist().ring}</h2><button class="btn sm" data-act="reroll">Шукати інших</button></div>
   ${low?`<p class="panel" style="border-color:#6e2e27">Ти надто поранений для бою (потрібно щонайменше 30% здоров’я). Зачекай — рани гояться самі, або зайди в бар.</p>`:''}
@@ -429,7 +429,7 @@ for(const k in CONS)if(CONS[k].tired&&!CONS[k].now)CONS[k].d+='. Проганя�
 for(const k in CONS){const f=CONS[k].pr;CONS[k].pr=l=>Math.round(f(l)*(1+l*.05));}
 const ARM=['helmet','armor','belt','boots'];
 const MERCH={
-  sport:{n:'Спорттовари «Чемпіон»',who:'продавець Вася',sub:'одяг і взуття',t:'Все фірмове, з чеками. Тому й дорожче, ніж на Базарі, не дивись так.',look:{spr:'it1',filter:'none'},slots:ARM,lo:1,hi:10,pm:1.15},
+  sport:{n:'Спорттовари',who:'продавець Вася',sub:'одяг і взуття',t:'Все фірмове, з чеками. Тому й дорожче, ніж на Базарі, не дивись так.',look:{spr:'it1',filter:'none'},slots:ARM,lo:1,hi:10,pm:1.15},
   lombard:{n:'Ломбард Макса',who:'Макс',sub:'аксесуари, трохи зброї',t:'Ланцюжки, годинники, печатки. Є й пару ножів, шо люди в заклад лишили. А для своїх і дещо з-під прилавка.',look:{spr:'n_maks',filter:'none'},slots:['ring','weapon'],lo:1,hi:12,whi:3,pm:1.1,rare:1},
   apteka:{n:'Аптека на Центрі',who:'фармацевтка Ірина',sub:'аптечки й енергетики',t:'Без рецепта? Ну, тобі можна. Тільки не кажи нікому.',look:{spr:'majf3',filter:'none'},pot:1,cons:['rage','whet','agil','iron']},
   stefa:{n:'Секонд Людки',who:'Людка',sub:'одяг дешево',t:'Куртки, каски, берці. Все з Європи, майже нове! А кожанку он ту без правильних чобіт не носи, бо не та рівновага.',look:{spr:'n_pindra',filter:'none'},slots:ARM,lo:1,hi:9,pm:.85},

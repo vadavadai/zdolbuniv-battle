@@ -151,7 +151,7 @@ function goalText(g){const at=g.at?` на махачі в районі «${DIST[
     case'visit':return `Віднести в район «${DIST[g.to].n}» і повернутися`;
     case'go':return `Дістатися району «${DIST[g.to].n}»${DIST[g.to].lvl>1?` (відкривається з рів. ${DIST[g.to].lvl})`:''}`;
     case'fetch':return `Знайти й принести «${QI[g.k].n}»`;
-    case'win':return `Перемогти ${n} `+(g.boss?plU(n,'чемпіона','чемпіонів','чемпіонів')+' арени':plU(n,'суперника','суперників','суперників'))+(g.arch?` типу «${g.arch}»`:'')+(g.higher?' твого рівня або вищого':'')+(g.nopot?' без аптечок':'')+(g.flawless?`, втративши не більше ${g.flawless*100}% здоров’я`:'')+(g.fast?` за ${g.fast} раундів або швидше`:'')+at;
+    case'win':return `Перемогти ${n} `+(g.boss?plU(n,'авторитета','авторитетів','авторитетів'):plU(n,'суперника','суперників','суперників'))+(g.arch?` типу «${g.arch}»`:'')+(g.higher?' твого рівня або вищого':'')+(g.nopot?' без аптечок':'')+(g.flawless?`, втративши не більше ${g.flawless*100}% здоров’я`:'')+(g.fast?` за ${g.fast} раундів або швидше`:'')+at;
     case'crits':return `Завдати ${n} ${plU(n,'критичний удар','критичні удари','критичних ударів')} (можна й крізь блок)`+at;
     case'blocks':return `Відбити ${n} ${plU(n,'атаку','атаки','атак')} (блоком або ухилом)`+at;
     case'streak':return `Виграти ${n} ${plU(n,'бій','бої','боїв')} поспіль`;
@@ -201,8 +201,11 @@ function endingText(){const f=p.q.flags,boss=f.horvat==='stayed';return [
   f.horvat?(boss?'Джаст, Анатоліч і Палич у Рівному більше не беруть слухавку, коли дзвониш ти.':'У Рівному тебе тепер чекають завжди: у Джаста для тебе місце на базі «Цельсію», а Палич обіцяв дати покататися на Харлєї Некроза.'):'',
   'Але підвали кличуть. Вони завжди кличуть.'].filter(Boolean);}
 const COLIAD=()=>{const d=new Date(),m=d.getMonth(),day=d.getDate();return (m===11&&day>=25)||(m===0&&day<=14);};
-function rollOpps(){const l=p.lvl,D=dist(),mk=o=>{const e=makeEnemy(Math.max(1,l+o+D.off),false,D.arch?{arch:pick(D.arch)}:{});e.place=pick(D.places);return e;};
-  state.opps=[mk(-1),mk(0),mk(1)].map((e,i)=>(i===0&&l===1&&D.off<=0?makeEnemy(1):e));
+// обличчя суперника: щоб у четвірці не було двох однакових портретів чи спрайтів
+const faceKey=e=>{const ch=champOf(e);if(ch!=null)return 'c'+ch;const r2=rpt2Of(e);if(r2!=null)return 'b'+r2;const r=rptOf(e);return r!=null?'a'+r:'s'+look(e,'e').spr;};
+function rollOpps(){const l=p.lvl,D=dist(),used=new Set(),uniq=f=>{let e=f();for(let i=0;i<20&&used.has(faceKey(e));i++)e=f();used.add(faceKey(e));return e;},
+  mk=o=>{const e=uniq(()=>makeEnemy(Math.max(1,l+o+D.off),false,D.arch?{arch:pick(D.arch)}:{}));e.place=pick(D.places);return e;};
+  state.opps=[l===1&&D.off<=0?uniq(()=>makeEnemy(1)):mk(-1),mk(0),mk(1)];state.oppFaces=used;
   if(COLIAD()&&p.loc==='center'&&p.lvl>=8&&!(p.eggs||[]).includes('coliad')&&Math.random()<.5){const e=makeEnemy(l+1,true,{name:'Колядник на Харлєї',arch:'Гопнік',say:['Сію, сію, посіваю, з Новим роком вас вітаю!','Відчиняй, бо засію!','Щедрий вечір, добрий вечір!'],look:{spr:'gop4',filter:'grayscale(.3) hue-rotate(-30deg) brightness(1.1)',k:1.15}});e.arch='Свято';e.coliad=1;e.place='Біля ялинки на площі';state.opps[0]=e;}
   const tq=SIDE.find(s=>p.q.thief&&p.q.thief[s.id]&&s.goal.to===p.loc&&p.q.taken.includes(s.id)&&!p.q.done.includes(s.id));
   if(tq){const e=makeEnemy(l,false,{});e.name=p.q.thief[tq.id];e.thief=tq.id;e.place='Біля дверей адресата';state.opps[0]=e;}
