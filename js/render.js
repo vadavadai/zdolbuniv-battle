@@ -25,7 +25,7 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTim
 function viewCreate(){
   return `<div class="create">
   <div class="chead"><div><div class="lbl">Нова легенда</div><h1>Битва за Здолбунів</h1>
-    <p class="say">Пів року тому твій брат Тоха поліз у підпільні бої Здолбунова і зник. Тепер твоя черга.</p></div>
+    <p class="say">Пів року тому твій брат Тоха поліз у підпільні бої Здолбунова і зник. Знайти його можна тільки там, де він пропав.</p></div>
     ${typeof cloudPanel==='function'?cloudPanel():''}</div>
   <div class="crgrid">
    <div class="panel cr-a"><h2>Боєць</h2>
