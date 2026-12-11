@@ -69,9 +69,9 @@ const NPC_TALK={'Старий боксер':['колись ходив у зал 
  'Людка':['своя людина на Базарі','Ти мене не бачив. Але раз уже бачиш — є діло.'],'Тамара':['чебуречна на Базарі','Чебурек хочеш? Тоді поможи спочатку.'],
  'Вадя':['гаражі на Посьолку','Здоров. Руки в мазуті, тож не обіймаємось.'],'Алла':['продає сємки на Базарчіку','Ой, який хлопчик гарний. Сємок насипати?'],
  'Захар':['дід-рибак з Богдашева','Тихо, клює… Ну, кажи, чого прийшов.'],'Миколайович':['сторож на ЦШК','На складі все порахов… майже все. Слухай сюди.'],
- 'Свєта':['заправка на переїзді','Заправлятись будеш? Ні? Тоді хоч вислухай.'],'Толік':['запчастини на переїзді','Все є, шо хочеш. Але спершу поможи мені.'],
+ 'Свєтка':['заправка на переїзді','Заправлятись будеш? Ні? Тоді хоч вислухай.'],'Ромічь':['запчастини на переїзді','Все є, шо хочеш. Але спершу поможи мені.'],
  'Зюзік':['айтішник з Нєгрів','А, це ти. Сідай, тільки на дроти не наступи.'],'Тарас':['Нова пошта, відділення №1','Без черги? Ну добре, тобі можна. Слухай…'],
- 'Ромічь':['лавка біля гаражів','…О. Привіт. Можна тебе на хвилинку?'],'Вада':['айтішник з Посьолку','Пінг є, ти тут. Маю для тебе задачу.'],
+ 'Вєталь':['лавка біля гаражів','…О. Привіт. Можна тебе на хвилинку?'],'Вада':['айтішник з Посьолку','Пінг є, ти тут. Маю для тебе задачу.'],
  'Джаст':['басист «Цельсію»','Здолбунівський? Ну, подивимось, шо ти за фрукт.'],'Анатоліч':['технік з Епіцентру','Ctrl+Z на цей район вже не працює. Поможеш?'],
  'Палич':['майстер з Рівнегазу','Газ я перекрив, а діло лишилось. Підходь, хлопче.']};
 const npcTalk=w=>{const k=Object.keys(NPC_TALK).find(x=>w.includes(x));return k?NPC_TALK[k]:['місцевий','Шо, по ділу?'];};
@@ -230,7 +230,7 @@ function betterScore(it){if(p.equip[it.slot]===it.id)return 0;const D=deltaOf(it
 function deltaText(it){const D=deltaOf(it),ch=[],add=(n,v,u)=>{v=Math.round(v);if(v)ch.push(`<span class="${v>0?'up':'dn'}">${n} ${v>0?'+':''}${v}${u||''}</span>`);};
   add('Здоров’я',D.hp);add('Шкода',D.dmg);add('Броня',D.arm);add('Крит',D.crit,'%');add('Ухил',D.dodge,'%');for(const k in STATS)add(STAT_SH[k],D.s[k]);add('Вампіризм',D.vamp,'%');add('Шипи',D.thorns,'%');
   return `<div class="delta"><span class="muted">Якщо вдягти:</span> ${ch.length?ch.join(''):'<span class="muted">без змін</span>'}</div>`;}
-function selDetail(){const S=state.sel;if(!S)return '';let it,act='';
+function selDetail(){const S=state.sel;if(!S)return '';let it,act='';if(S.t==='p'||S.t==='q')return patchPick();
   if(S.t==='e'){it=p.equip[S.k]&&ITEMS[p.equip[S.k]];if(!it)return `<p class="help" style="margin:8px 0 0;text-align:center">${S.k==='charm'?'Тут порожньо. Що сюди вдягти — невідомо.':`${SLOTS[S.k]}: порожньо. Підбери щось у торбі.`}</p>`;act=`<button class="btn sm" data-act="unequip" data-k="${S.k}">Зняти</button>`;}
   else{const i=p.bag.indexOf(S.k);it=ITEMS[S.k];if(i<0||!it){state.sel=null;return '';}act=`${p.equip[it.slot]===S.k?'<span class="tag">таке вже вдягнуто</span>':`<button class="btn sm main" data-act="equip" data-i="${i}" data-k="${S.k}">Вдягти</button>`}<button class="btn sm" data-act="sell" data-i="${i}">Продати за ${sellPr(it)}</button>`;}
   const cur=S.t==='b'&&it.slot!=='charm'&&p.equip[it.slot]&&ITEMS[p.equip[it.slot]];
@@ -250,7 +250,7 @@ function bagPanel(){const F=state.bagF||'all',seen=p.seen||[],S=p.bagSort||'lvl'
   items.forEach(it=>sc[it.id]=betterScore(it));
   items.sort(S==='best'?(a,b)=>sc[b.id]-sc[a.id]||byLvl(a,b):S==='rar'?(a,b)=>rarRank(b)-rarRank(a)||b.lvl-a.lvl:S==='price'?(a,b)=>(b.price||0)-(a.price||0)||byLvl(a,b):S==='new'?(a,b)=>last(b.id)-last(a.id):byLvl);
   const cnt=sl=>p.bag.filter(id=>ITEMS[id]&&ITEMS[id].slot===sl).length,nn=id=>p.bag.filter(x=>x===id).length;
-  return `<div class="panel"><div class="row" style="margin-bottom:8px"><h2 class="grow">Торба</h2><span class="muted">${p.bag.length} ${p.bag.length===1?'річ':'речей'}</span></div>
+  return `<div class="panel bagp"><div class="row" style="margin-bottom:8px"><h2 class="grow">Торба</h2><span class="muted">${p.bag.length} ${p.bag.length===1?'річ':'речей'}</span></div>
   <nav class="bagf">${[['all','Усе'],...Object.entries(SLOTS).filter(([k])=>k!=='charm'||charmKnown()).map(([k,n])=>[k,slotN(k)]),['qi','Дрібниці']].map(([k,n])=>`<button class="chip ${F===k?'on':''}" data-act="bagf" data-k="${k}">${n}${k==='qi'?` <small>${Object.keys(p.qi||{}).filter(x=>QI[x]).length}</small>`:k!=='all'?` <small>${cnt(k)}</small>`:''}</button>`).join('')}</nav>
   ${F!=='qi'&&items.length>1?`<nav class="bagf bags"><span class="muted">Сортувати:</span>${BAG_SORT.map(([k,n])=>`<button class="chip ${S===k?'on':''}" data-act="bags" data-k="${k}">${n}</button>`).join('')}</nav>`:''}
   ${F==='qi'?qiBag():items.length?`<div class="bgrid">${items.map(it=>{const up=upN(sc[it.id]),nw=!seen.includes(it.id),on=state.sel&&state.sel.t==='b'&&state.sel.k===it.id;
@@ -283,11 +283,11 @@ function respecBox(){const n=respecRefund(),c=respecCost();if(!n)return '';
 function viewChar(){
   const AL=alloc(),used=Object.values(AL).reduce((a,b)=>a+b,0),left=p.free-used;
   const d=derive(used?{...p,me:1,base:Object.fromEntries(Object.keys(p.base).map(k=>[k,p.base[k]+(AL[k]||0)]))}:p);
-  return `<div class="cols">
-   <div style="display:flex;flex-direction:column;gap:16px;min-width:0"><div class="panel"><h2 style="margin-bottom:8px">Спорядження</h2>
-    <div class="eqdoll"><div class="ecol">${['helmet','armor','belt'].map(eqTile).join('')}</div><canvas id="doll" class="doll" aria-label="Твій боєць у поточному спорядженні"></canvas><div class="ecol">${['weapon','ring','boots'].map(eqTile).join('')}</div></div><div class="charmrow">${eqTile('charm')}</div>
+  return `<div class="cols charcols">
+   <div class="ccol" style="display:flex;flex-direction:column;gap:16px;min-width:0"><div class="panel cheq"><h2 style="margin-bottom:8px">Спорядження</h2>
+    <div class="eqdoll"><div class="ecol">${['helmet','armor','belt'].map(eqTile).join('')}</div><canvas id="doll" class="doll" aria-label="Твій боєць у поточному спорядженні"></canvas><div class="ecol">${['weapon','ring','boots'].map(eqTile).join('')}</div></div><div class="charmrow">${eqTile('charm')}${patchTile()}</div>
     ${d.wc?`<p class="help" style="margin:8px 0 0;text-align:center">${WC[d.wc].name} зброя: ${WC[d.wc].desc}</p>`:''}
-    <div class="row" style="margin:16px 0 6px"><h2 class="grow">Характеристики</h2>${p.free?`<span class="pts">Вільних: ${left}</span>`:''}</div>${p.free&&p.cls&&CLS_SAY[p.cls]?`<p class="help" style="margin:0 0 8px"><i>${CLS_SAY[p.cls]}</i></p>`:''}
+    </div><div class="panel chstat"><div class="row" style="margin:0 0 6px"><h2 class="grow">Характеристики</h2>${p.free?`<span class="pts">Вільних: ${left}</span>`:''}</div>${p.free&&p.cls&&CLS_SAY[p.cls]?`<p class="help" style="margin:0 0 8px"><i>${CLS_SAY[p.cls]}</i></p>`:''}
     ${Object.keys(STATS).map(k=>`<div class="statline ${p.free?'alloc':''}"><div><div>${STATS[k]} <span class="muted num">(${p.base[k]}${(()=>{const tp=k==='str'||k==='agi'?tiredPen():0,b=d.s[k]-AL[k]-p.base[k]+tp;return (b?` ${b>0?'+':'−'}${Math.abs(b)}`:'')+(tp?` <span class="tpen" title="Втома">−${tp}</span>`:'');})()})</span>${AL[k]?` <span class="pend num">+${AL[k]}</span>`:''}</div><div class="desc">${STAT_DESC[k]}</div></div>
       <b class="num ${AL[k]?'pendv':''}">${d.s[k]}</b>${p.free?`<button class="btn sm" data-act="dec" data-k="${k}" ${AL[k]?'':'disabled'} aria-label="Забрати очко">−</button><button class="btn sm" data-act="inc" data-k="${k}" ${left?'':'disabled'} aria-label="Додати очко">+</button>`:''}</div>`).join('')}
     ${p.free?`<div class="row" style="margin-top:10px;gap:8px"><button class="btn main" data-act="applyst" ${used?'':'disabled'}>Застосувати</button><button class="btn" data-act="resetst" ${used?'':'disabled'}>Скинути</button><span class="muted grow" style="font-size:13px">${used?'Цифри вже показують, яким ти станеш.':'Розклади очки, потім натисни «Застосувати».'}</span></div>`:''}
@@ -297,7 +297,7 @@ function viewChar(){
     ${Z.map((z,i)=>`<dt>Броня: ${z.toLowerCase()}</dt><dd class="num">${d.arm[i]}</dd>`).join('')}</dl>
     ${bonusSummary(d)}
    </div>${talentPanel()}</div>
-   <div style="display:flex;flex-direction:column;gap:16px">
+   <div class="ccol" style="display:flex;flex-direction:column;gap:16px">
     ${bagPanel()}
     ${setsPanel()}
     ${patchPanel()}
@@ -439,8 +439,8 @@ const MERCH={
   nina:{n:'Тьотя Алла на Базарчіку',who:'тьотя Алла',sub:'сємки й сигарети',t:'Сємки жарені, сігарєти поштучно. Шо, малий, на бій зібрався? Бери пачку, нерви ж треба чимось лікувати.',look:{spr:'gopf',filter:'none'},pot:.85,cons:['semki','sigi']},
   stepan:{n:'Ларьок діда Захара',who:'дід Захар, рибак',sub:'зброя, взуття, юшка',t:'Сокири, чоботи, ремні. Все, шо треба мужику в лісі й на ставку.',look:{spr:'n_pezdyur',filter:'hue-rotate(80deg)'},slots:['weapon','boots','belt'],lo:3,hi:12,pm:1,pot:1.2,cons:['yushka']},
   sklad:{n:'Склад ЦШК',who:'комірник Миколайович',sub:'важкий захист і зброя',t:'Списане, але міцне. Як і я. Броню в мене дешевше візьмеш, ніж деінде.',look:{spr:'kachok3',filter:'none'},slots:['weapon',...ARM],lo:7,hi:16,pm:.9,pot:1,cons:['kompot']},
-  tolik:{n:'Гараж на переїзді',who:'Толік-метал',sub:'зброя й ремені',t:'З будь-якої машини шось можна зняти. А тим шось — когось вдарити.',look:{spr:'gop3',filter:'none'},slots:['weapon','belt'],lo:3,hi:14,pm:1.05},
-  sveta:{n:'Заправка на трасі',who:'операторка Свєта',sub:'аксесуари, хот-доги',t:'Ароматизатори, брелоки, хот-доги. Кава автоматна, але б’є в голову.',look:{spr:'majf',filter:'none'},slots:['ring'],lo:1,hi:16,pm:1,pot:1.1,cons:['kava','hotdog','rage','agil']},
+  tolik:{n:'Гараж на переїзді',who:'Ромічь-метал',sub:'зброя й ремені',t:'З будь-якої машини шось можна зняти. А тим шось — когось вдарити.',look:{spr:'gop3',filter:'none'},slots:['weapon','belt'],lo:3,hi:14,pm:1.05},
+  sveta:{n:'Заправка на трасі',who:'операторка Свєтка',sub:'аксесуари, хот-доги',t:'Ароматизатори, брелоки, хот-доги. Кава автоматна, але б’є в голову.',look:{spr:'majf',filter:'none'},slots:['ring'],lo:1,hi:16,pm:1,pot:1.1,cons:['kava','hotdog','rage','agil']},
   just:{n:'Репетиційна база «Цельсію»',who:'Джаст',sub:'захист і майки',t:'Тут не продають, тут видають своїм. Зверху мерч «Цельсію», під ним броня. Ну, і тим, хто платить, теж видають.',look:{spr:'p_just',filter:'none'},slots:[...ARM,'ring'],lo:14,hi:24,pm:1.2,pot:1.3,cons:['iron','rage']},
   bspace:{n:'«Епіцентр», відділ техніки',who:'Анатоліч',sub:'аксесуари й гаджети',t:'Анатоліч відкладає накладну: «Шо треба? Нема на полиці — є на складі. Нема на складі — значить, не треба».',look:{spr:'p_bspace',filter:'none'},slots:['ring','helmet'],lo:14,hi:24,pm:1.2,rare:1},
   bohush:{n:'Склад Рівнегазу',who:'Палич',sub:'зброя і взуття',t:'Ключі, труби, робочі чоботи. Шо списали, те й віддаю. Майже задарма.',look:{spr:'p_bohush',filter:'none'},slots:['weapon','boots','belt'],lo:14,hi:24,pm:1.15},

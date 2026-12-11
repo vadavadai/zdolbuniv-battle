@@ -2,8 +2,9 @@
 const SW=900,SH=300,GROUND=280,BX={p:SW*.34,e:SW*.66};
 const ZY=[-150,-120,-100,-82,-32];
 const SCR=()=>document.getElementById('scr')||window;
-/* iPad/WebKit: після прокрутки чи зміни висоти вікна інколи не домальовує вміст — штовхаємо перемальовування */
-(function(){if(!matchMedia('(hover:none)').matches)return;let t=0;const nudge=()=>{clearTimeout(t);t=setTimeout(()=>{const a=document.getElementById('app');if(!a||document.querySelector('.chov,.modal,.scene'))return;a.style.transform='translateZ(0)';requestAnimationFrame(()=>requestAnimationFrame(()=>{a.style.transform='';}));},90);};
+/* iPad/WebKit: після прокрутки чи зміни висоти вікна інколи не домальовує вміст — штовхаємо перемальовування.
+   Не чіпаємо закріплені елементи (нижнє меню, панель району): transform на предкові зриває position:fixed, і меню блимає */
+(function(){if(!matchMedia('(hover:none)').matches)return;let t=0;const nudge=()=>{clearTimeout(t);t=setTimeout(()=>{const a=document.getElementById('app');if(!a||document.querySelector('.chov,.modal,.scene'))return;const els=[...a.children].filter(c=>getComputedStyle(c).position!=='fixed');els.forEach(c=>c.style.transform='translateZ(0)');requestAnimationFrame(()=>requestAnimationFrame(()=>{els.forEach(c=>c.style.transform='');}));},90);};
   addEventListener('DOMContentLoaded',()=>{const sc=document.getElementById('scr');if(sc)sc.addEventListener('scroll',nudge,{passive:true});});
   addEventListener('resize',nudge);if(window.visualViewport)visualViewport.addEventListener('resize',nudge);document.addEventListener('visibilitychange',nudge);})();
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,16 +31,17 @@ const SPR_H=new Proxy({},{get:(t,k)=>(k=RES(k),/^heroxf/.test(k)?.64:/^herox/.te
 const ANIMS=['idle','run','atk1','atk2','hit','death'];
 const IMG={};
 function img(src){if(!IMG[src]){const i=new Image();i.src=src;IMG[src]=i;}return IMG[src];}
-const sheet=(spr,anim)=>img(`assets/lpc/${RES(spr)}.webp?v=3`);
+const SPRV=k=>/^herox/.test(k)?4:3;
+const sheet=(spr,anim)=>img(`assets/lpc/${RES(spr)}.webp?v=${SPRV(RES(spr))}`);
 const BGS={arena:'assets/bg/center.png',1:'assets/bg/center.png',2:'assets/bg/pidval.png',3:'assets/bg/garages.png',4:'assets/bg/rail.png',5:'assets/bg/bosoffice.png',6:'assets/bg/baraky.png'};
 const BANNER={1:'assets/bg/center.png',2:'assets/bg/pidval.png',3:'assets/bg/garages.png',4:'assets/bg/rail.png',5:'assets/bg/bosoffice.png',6:'assets/bg/baraky.png',7:'assets/bg/pidmostom.png',8:'assets/bg/gazotron.png',9:'assets/bg/soborna.png'};
 const NPC_LOOK={'Сєрий':{spr:'n_serij',filter:'none'},'Блат':{spr:'n_bulat',filter:'none'},'Едік':{spr:'n_edik',filter:'none'},'Назарчік':{spr:'n_pezdyur',filter:'none'},
-  'Дикій':{spr:'b_gucal',filter:'none'},'Вампір':{spr:'b_vampir',filter:'none'},'Тоха':{spr:'n_toha',filter:'none'},'Кум':{spr:'b_kum',filter:'none'},'Ромічь':{spr:'n_romich',filter:'saturate(.45) brightness(.85)'},'Бос':{spr:'b_boss',filter:'none'},'Людка':{spr:'n_pindra',filter:'none'},
+  'Дикій':{spr:'b_gucal',filter:'none'},'Вампір':{spr:'b_vampir',filter:'none'},'Тоха':{spr:'n_toha',filter:'none'},'Кум':{spr:'b_kum',filter:'none'},'Вєталь':{spr:'n_romich',filter:'saturate(.45) brightness(.85)'},'Бос':{spr:'b_boss',filter:'none'},'Людка':{spr:'n_pindra',filter:'none'},
   'Вадя':{spr:'n_vadia',filter:'none'},'Макс':{spr:'n_maks',filter:'none'},'Зюзік':{spr:'b_zyuzik',filter:'none'},'Ілюха':{spr:'b_ilyuha',filter:'none'},'Михал':{spr:'b_mykhal',filter:'none'},
   'Сєрьога':{spr:'b_klima',filter:'none'},'Дімон':{spr:'b_talash',filter:'none'},'Загон':{spr:'b_zaga',filter:'none'},'Лумич':{spr:'b_alik',filter:'none'},'Скевич':{spr:'b_pasya',filter:'none'},
   'Ірина':{spr:'majf3',filter:'none'},'Тамара':{spr:'majf1',filter:'none'},'Алла':{spr:'gopf',filter:'none'},'Захар':{spr:'n_pezdyur',filter:'hue-rotate(80deg)'},
   'Вада':{spr:'it3',filter:'saturate(.8)'},'Тарас':{spr:'it2',filter:'hue-rotate(-40deg) saturate(1.6)'},
-  'Миколайович':{spr:'kachok3',filter:'none'},'Толік':{spr:'gop3',filter:'none'},'Свєта':{spr:'majf',filter:'none'},
+  'Миколайович':{spr:'kachok3',filter:'none'},'Ромічь':{spr:'gop3',filter:'none'},'Свєтка':{spr:'majf',filter:'none'},
   'Джаст':{spr:'p_just',filter:'none'},'Анатоліч':{spr:'p_bspace',filter:'none'},'Палич':{spr:'p_bohush',filter:'none'},
   'Некроз':{spr:'b_nekroz',filter:'none'},'Мякіш':{spr:'b_myakish',filter:'none'},'Юра':{spr:'b_zhora',filter:'none'},
   'Кабан':{spr:'b_kaban',filter:'none'},'Закон':{spr:'b_shnyr',filter:'none'},'Форсунка':{spr:'b_rivne',filter:'none'}};
@@ -52,9 +54,42 @@ const STORY_LOOK={'Сєрьога':{...NPC_LOOK['Сєрьога'],k:1.15},'Ді�
 const FEM_SPR={'Гопнік':'gopf','Мажор':'majf','Айтішнік':'itf','Качок':'kachf'};
 const ARCH_SPR={'Гопнік':'gopx','Качок':'kachx','Мажор':'majx','Айтішнік':'itx','Чемпіон':'kachx'};
 function gearOv(f){return{};}
+// шари одягу поверх базового героя: кадри в атласах assets/lay/lay<N>.webp, координати в LAYM (js/laymap.js)
+const LAY_V=12,layImg=k=>LAYM[k]?img(`assets/lay/lay${LAYM[k][0]}.webp?v=${LAY_V}`):null,LAYF={};
+function layFr(k,cell){let m=LAYF[k];if(!m){m=LAYF[k]={};const a=LAYM[k]?LAYM[k][1]:[];for(let i=0;i<a.length;i+=7)m[a[i]]=a.slice(i+1,i+7);}return m[cell];}
+function drawLay(c,k,cell,dx,dy,sc){const li=layImg(k),q=layFr(k,cell);if(!li||!q||!li.complete||!li.naturalWidth)return;sc=sc||1;c.drawImage(li,q[0],q[1],q[2],q[3],dx+q[4]*sc,dy+q[5]*sc,q[2]*sc,q[3]*sc);}
+// для sprBox: шари, зведені в один малий аркуш 1024×768 (як lpc_s), кешуються як blob-URL
+const LAYC={};
+function layComp(lay){const key=lay.join(',');if(LAYC[key]&&LAYC[key]!=='…')return LAYC[key];if(LAYC[key])return null;
+  const ims=lay.map(layImg).filter(Boolean);const go=()=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=768;const c=cv.getContext('2d');c.imageSmoothingQuality='high';
+    lay.forEach(k=>{for(let r=0;r<6;r++)for(let i=0;i<8;i++)drawLay(c,k,r*8+i,i*128,r*128,1/3);});
+    cv.toBlob(b=>{LAYC[key]=URL.createObjectURL(b);document.querySelectorAll(`[data-lk="${key}"]`).forEach(e=>{e.style.backgroundImage=`url(${LAYC[key]}),`+e.style.backgroundImage;});});};
+  LAYC[key]='…';let n=ims.length;if(!n){go();return null;}ims.forEach(i=>{if(i.complete&&i.naturalWidth){if(!--n)go();}else{i.addEventListener('load',()=>{if(!--n)go();},{once:true});i.addEventListener('error',()=>{if(!--n)go();},{once:true});}});return null;}
+const ARMOR_LAY=[];
+// шар під конкретну річ (назва предмета -> ключ шару); порядок малювання: взуття, ремінь, одяг, голова
+const ITEM_LAY={'Бейс':'h_beis','Пусєр':'a_puser','Ремінь з Базарчіка':'b_bazar','Кроси «Найк» з Базару':'f_nike',
+  'Бейс «Голда»':'h_golda','Кожанка «Бригада»':'a_brigada','Ремінь «Дольче-Габана»':'b_dg',
+  'Мотошолом без візора':'h_moto','Куртка байкера зі Здовбиці':'a_biker','Ремінь «Ява»':'b_yava','Байкерські казаки':'f_kazaky',
+  'Каска з будівництва':'h_hard','Броник':'a_bronik','Ремінь від діда-прапора':'b_praporg','Берці від дядька':'f_bertsi',
+  'Шолом «Тактікул»':'h_tact','Тактікул-куртка':'a_tact','Ремінь безпеки з «Опеля»':'b_opel','Берці «Буря»':'f_burya',
+  'Боксерський шлем «Пацан»':'h_boxhelm','Боксерська майка «Рівне»':'a_boxtank','Пояс чемпіона Рівного':'b_champrivne','Кроси «Бігом звідси»':'f_bigom',
+  'Шолом для спарингу':'h_spar','Куртка чемпіона району':'a_champ','Пояс чемпіона Здовбиці':'b_champzd','Кроси з «Чемпіона», ще з біркою':'f_champ',
+  'Балаклава Вампіра':'h_balac','Чорний броник Вампіра':'a_vampvest','Ремінь «Черепушка»':'b_skull','Мотоботи Палича-молодшого':'f_motob',
+  'Капюшон «Staff»':'h_staffhood','Куртка «Staff»':'a_staff','Бананка «Гучі» з Хмельницького':'b_bananka','Кроси «Staff»':'f_staff',
+  'Каска, шо пахне цементом':'h_cement','Спецовка, шо стоїть сама':'a_spec','Пояс монтажника, шо не мився':'b_tool','Берці «Цемент»':'f_cement',
+  'Бейс з Дикого':'h_dykyi','Пальто з Дикого':'a_coat','Туфлі з Дикого, лаковані':'f_dykyi',
+  'Шапка з помпоном':'h_pompon','Пусєр з оленями':'a_deer','Капці «Спорт»':'f_kaptsi',
+  'Битка з Базарчіка':'w_bat','Цєпура голдова':'n_goldchain',
+  'Панама з Восьмьорки':'h_panama','Шуба з Польщі, трохи з міллю':'a_fur','Чоботи рибака':'f_fish','Респіратор з цеху':'h_resp','Роба зварювальника':'a_weld','Чоботи Палича':'f_palych','Кепка-восьмиклинка':'h_newsboy','Шкірянка «Вокзальна»':'a_vokzal','Ковбойські сапогі':'f_cowboy','Корона з ДК':'h_crown','Мантія з тюлю ДК':'a_mantle','Перука «Модерн Токінг»':'h_wig','Кожанка Равновєсія':'a_ravn','Лакові туфлі для танцполу':'f_dance','Кепка в червоно-білу клітинку':'h_check','Олімпійка «Три полоски»':'a_track','Кросівки «Абібас»':'f_abibas','Шолом для велика «Десна»':'h_desna','Майка «Качалка на Заводській»':'a_gym','Кросівки для станової':'f_deadlift','Капюшон з навушниками':'h_hoodphones','Худі «Hello, World»':'a_hello','Кроси доставщика':'f_courier','Капюшон-гребінь':'h_crest','Косуха Некроза':'a_necro','Студійні навушники Джаста':'h_studio','Худі з крилами Хорвата':'a_flannel','Кроси Блата':'f_suede','Ножик від мамки':'w_kknife','Розочка з-під «Рогані»':'w_bottle','Ланцюг з «Аїста»':'w_chain','Кастет «П’ятірня»':'w_knuckles','Нунчаки як у Брюса':'w_nunchaku','Мачете для бур’яну':'w_machete','Телескопічка':'w_tele','Арматурина з ЦШК':'w_rebar','Ключка, шо від сусіда':'w_hockey','Сокирка з пожарного щита':'w_fireaxe','Ланцюжок «Срібло-ніби»':'n_silver','Підвіска-дискокуля':'n_disco','Флешка на шнурку':'n_flash','Клавіша Esc на ланцюжку':'n_esc','Цепок «під себе», 585-та проба (кажуть)':'n_goldchain','Каска з ЦШК, жовта':'h_hard',
+  'Маска «Джейсон з Посьолка»':'h_jason','Броник «Холодильник»':'a_fridge','Кроси «Бігом від ментів»':'f_runblack','Кепка з бази «Цельсію»':'h_celsius','Чоботи «Рєквізит»':'f_riding','Гумовий «демократизатор»':'w_tonfa','Заточка з ложки':'w_shiv','Мачете «Рембо»':'w_rambo','Нунчаки золоті, як зуби':'w_gnun','Ножара Сєрьоги':'w_combat','Ніж для карасів':'w_fillet','Ніж «Staff»':'w_folder','Ланцюг «Пєтушиний гребінь»':'w_redchain','Бита з цвяхами «Гаражна»':'w_nailbat','Сокирка для дров':'w_axe','Кувалда з РеМеЗе':'w_sledge','Ланцюг ГРМ від «Жигуля»':'w_timing','Метелик «Під мостом»':'w_butterfly','Ключ від міста':'w_citykey','Кастет «Три полоски»':'w_knux3','Мікрофон діджея на шнурі':'w_mic','Механічна клава з алюмінію':'w_keyboard','Ланцюг з Харлєя':'w_harley','Ключі від усіх підвалів':'w_keys','Ключ на 32 від «Яви»':'w_wrench','Труба з гаража':'w_pipe','Кастет Вади':'w_knuxvada','Меч сина коваля з-під Скаліци':'w_sword','Барсетка на пузі':'b_barsetka','Барсетка на пузо':'b_barsetka','Ремінь Лумича':'b_lumych','Ремінь «Пєтух»':'b_petuh','Ремінь «Гучі»':'b_gucci','Атлетичний пояс Миколайовича':'b_athlete','Ремінь з бляхою «Harley»':'b_harley','Пояс-гаманець Джаста':'b_wallet','Ремінь «Луї Віттон» з Хмельницького':'b_lv','Скотч «Нова пошта», три шари':'b_tape','Ремінь від «Варвіка»':'b_warwick','Жетон від патрульних':'n_badge','Ялинка-ароматизатор «Кокос»':'n_tree','Шарф «Вереса»':'n_scarf','Респіратор «Пелюстка»':'h_petal','Ліхтарик-налобник':'h_lamp','Маска Безликого':'h_faceless','Каптур «Нєгри»':'h_negri','Окуляри з синім фільтром':'h_bluegl','Протигаз «Зона», з болтами в кишені':'h_gasmask',
+  'Кепка Сєрьоги з дірочкою':'h_serioga','Худі Вади з Посьолку':'a_vada','Кросівки Вєталя, тікали від усіх':'f_romich','Ланцюг «Карбон»':'w_carbon'};
+const LAY_ORD=['boots','belt','armor','ring','charm','helmet','weapon'];
+function itemLay(it){if(!it)return null;const nm=it.name.replace(/ \+\d+$/,'');if(ITEM_LAY[nm])return ITEM_LAY[nm];if(it.slot==='armor'){const x=ARMOR_LAY.find(x=>x[0].test(it.name));return x?x[1]:null;}return null;}
 function heroLook(k){const a=p&&p.equip.armor&&ITEMS[p.equip.armor];let v='',f='none';
   if(a){if(a.name.includes('Чорн'))f='brightness(.6) contrast(1.2)';else v=a.lvl>=20?'4':a.lvl>=15?'3':a.lvl>=10?'2':a.lvl>=5?'1':'';}
-  return{spr:'herox'+(p&&p.fem?'f':'')+v,filter:f,k:k||1,...gearOv(p)};}
+  const lk=k=>!k||!p?null:p.fem?(LAYM[k+'_f']?k+'_f':null):LAYM[k]?k:null,lay=p?LAY_ORD.map(s=>lk(itemLay(p.equip[s]&&ITEMS[p.equip[s]]))).filter(Boolean):[];
+  if(lay.length&&(!a||lk(itemLay(a)))){v='';f='none';}
+  return{spr:'herox'+(p&&p.fem?'f':'')+v,filter:f,k:k||1,...(lay.length?{lay}:{}),...gearOv(p)};}
 function look(f,side){
   if(side==='p')return heroLook();
   if(f.look)return f.look;
@@ -82,6 +117,7 @@ function drawSprite(c,L,x,y,dir,ps,t){
   const ovd=o=>{const oi=img(`assets/lpc/ov_${o}.png`);if(oi.complete&&oi.naturalWidth)c.drawImage(oi,i*192,ROW[ps.anim]*192,192,192,-cx-64,-fy-64,192,192);};
   (L.ovb||[]).forEach(ovd);
   c.drawImage(im,i*f,ROW[ps.anim]*f,f,f,-cx,-fy,f,f);
+  (L.lay||[]).forEach(o=>drawLay(c,o,ROW[ps.anim]*8+i,-cx,-fy,f/384));
   (L.ov||[]).forEach(ovd);
   c.restore();
 }
@@ -91,7 +127,7 @@ const Stage={cv:null,c:null,t:0,last:0,q:[],parts:[],texts:[],stains:[],embers:[
     this.pose={p:mkPose(),e:mkPose()};this.L={p:look(p,'p'),e:look(e,'e')};this.onDone=null;
     const sq=e.story&&MAIN.find(x=>x.id===e.story),q=sq&&BGS[sq.act]?sq:null;const pb=!q&&(PLACE_BG[p.loc+':'+e.place]||PLACE_BG[e.place]);this.bg=q?BGS[q.act]:bgPath(pb||dist().rbg||dist().bg);this.bgk=q?String(BGS[q.act]).split('/').pop().replace(/\..*$/,''):(pb||dist().rbg||dist().bg);this.bgf=((q?(ACT_F[q.act]||''):pb?'':(dist().flt==='none'?'':dist().flt))+TOD_F[todK()]).trim();img(this.bg);
     this.crowd=[];
-    for(const s of ['p','e']){ANIMS.forEach(a=>sheet(this.L[s].spr,a));[...(this.L[s].ov||[]),...(this.L[s].ovb||[])].forEach(o=>img(`assets/lpc/ov_${o}.png`));}},
+    for(const s of ['p','e']){ANIMS.forEach(a=>sheet(this.L[s].spr,a));[...(this.L[s].ov||[]),...(this.L[s].ovb||[])].forEach(o=>img(`assets/lpc/ov_${o}.png`));(this.L[s].lay||[]).forEach(o=>layImg(o));}},
   busy(){return this.q.length>0},
   quick(ev){if(ev.hpE!=null||ev.hpP!=null)hpDom(ev);
     if(ev.type==='end'){const L=ev.win?'e':'p';this.pose[L].dead=true;if(this.pose[L].anim!=='death')setAnim(this.pose[L],'death',true);cmx(ev.win?'win':'lose',SW/2,95,ev.win?'ПЕРЕМОГА!':'ПОРАЗКА',50,{life:1.8});}
@@ -254,8 +290,10 @@ const dollPose={...mkPose(),calm:1};
 function drawDoll(cv,t){
   const dpr=Math.min(2,window.devicePixelRatio||1),r=cv.getBoundingClientRect(),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(!w||!h)return;
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}const c=cv.getContext('2d'),s=h/280;
-  c.setTransform(1,0,0,1,0,0);drawBgImg(c,BGS.arena,w,h);c.fillStyle='rgba(10,8,6,.35)';c.fillRect(0,0,w,h);
-  c.setTransform(s,0,0,s,(w-240*s)/2,0);c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.ellipse(120,264,46,9,0,0,7);c.fill();
+  c.setTransform(1,0,0,1,0,0);let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#211d19');g.addColorStop(1,'#0d0b0a');c.fillStyle=g;c.fillRect(0,0,w,h);
+  const fy=h*.9;g=c.createLinearGradient(0,fy,0,h);g.addColorStop(0,'#2a2520');g.addColorStop(1,'#14110f');c.fillStyle=g;c.fillRect(0,fy,w,h-fy);c.fillStyle='rgba(255,235,200,.10)';c.fillRect(0,fy,w,Math.max(1,dpr));
+  g=c.createRadialGradient(w/2,h*.5,0,w/2,h*.5,h*.62);g.addColorStop(0,'rgba(255,214,150,.16)');g.addColorStop(1,'rgba(255,214,150,0)');c.fillStyle=g;c.fillRect(0,0,w,h);
+  c.setTransform(s,0,0,s,(w-240*s)/2,0);c.save();c.translate(120,261);c.scale(1,.16);const sg=c.createRadialGradient(0,0,0,0,0,66);sg.addColorStop(0,'rgba(0,0,0,.6)');sg.addColorStop(.55,'rgba(0,0,0,.32)');sg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sg;c.beginPath();c.arc(0,0,66,0,7);c.fill();c.restore();
   drawSprite(c,heroLook(1.25),120,262,1,dollPose,t);
 }
 function ensureLoop(){if(!Stage.running){Stage.running=true;Stage.last=performance.now();requestAnimationFrame(loop);}}
@@ -269,8 +307,8 @@ function loop(ts){const S=Stage,rdt=Math.min(.05,Math.max(0,(ts-S.last)/1000));l
 // an — рядок аркуша: idle, run, atk1, atk2, hit, death; sp — секунд на кадр
 function sprBox(L,size,an,sp){an=an||'idle';sp=sp||.6;const m=SPR[RES(L.spr)],n=(m[an]||m.idle).n,f=m.f,bb=m.bb,k=size*.8/(bb[3]-bb[1]),cx=(bb[0]+bb[2])/2,row=Math.max(0,['idle','run','atk1','atk2','hit','death'].indexOf(an));
   const x0=-(cx*k-size/2),y0=-(bb[1]*k-size*.12)-row*f*k;
-  return `<div class="pframe" style="width:${size}px;height:${size}px"><div class="spr" style="background-image:url(assets/lpc_s/${RES(L.spr)}.webp?v=3);background-size:${(8*f*k).toFixed(1)}px ${(6*f*k).toFixed(1)}px;--x0:${x0.toFixed(1)}px;--x1:${(x0-n*f*k).toFixed(1)}px;--y0:${y0.toFixed(1)}px;animation-timing-function:steps(${n});animation-duration:${(n*sp).toFixed(2)}s;animation-delay:-${(Math.random()*n*sp).toFixed(2)}s;filter:${L.filter||'none'}"></div></div>`;}
-const PT={"alik":0,"backspace":1,"bezlykyi":2,"bogush":3,"bos":4,"bulat":5,"deb":6,"dima":7,"edik":8,"gop":9,"gucal":10,"ilyuha":11,"just":12,"kaban":13,"klima":14,"kum":15,"luda":16,"maks":17,"myakish":18,"mykhal":19,"nazarchik":20,"nekroz":21,"nina":22,"pasya":23,"petrovych":24,"pindra":25,"rivnensky":26,"romich":27,"serij":28,"shnyr":29,"stepan":30,"sveta":31,"tamara":32,"taras":33,"toha":34,"tolik":35,"vadia":36,"vampir":37,"zaga":38,"zhora":39,"zyuzik":40,"alla":41,"dtolik":42,"oleksii":43,"kliuchnyk":44,"hnatiuk":45,"bolgarka":46,"vitalok":47},PTC=8,PTR=6,PTN={"Сєрий":"serij","Блат":"bulat","Едік":"edik","Назарчік":"nazarchik","Дикій":"gucal","Вампір":"vampir","Тоха":"toha","Кум":"kum","Ромічь":"romich","Бос":"bos","Людка":"pindra","Вадя":"vadia","Макс":"maks","Зюзік":"zyuzik","Хорват":"zyuzik","Ілюха":"ilyuha","Михал":"mykhal","Сєрьога":"klima","Дімон":"dima","Загон":"zaga","Лумич":"alik","Скевич":"pasya","Ірина":"luda","Тамара":"tamara","Ніна":"nina","Захар":"stepan","Вада":"deb","Тарас":"taras","Миколайович":"petrovych","Толік":"tolik","Свєта":"sveta","Джаст":"just","Анатоліч":"backspace","Палич":"bogush","Некроз":"nekroz","Мякіш":"myakish","Юра":"zhora","Кабан":"kaban","Закон":"shnyr","Форсунка":"rivnensky","Безликий":"bezlykyi","Алла":"alla"};
+  return `<div class="pframe" style="width:${size}px;height:${size}px"><div class="spr"${L.lay&&L.lay.length?` data-lk="${L.lay.join(',')}"`:''} style="background-image:${L.lay&&L.lay.length&&layComp(L.lay)?`url(${layComp(L.lay)}),`:''}url(assets/lpc_s/${RES(L.spr)}.webp?v=${SPRV(RES(L.spr))});background-size:${(8*f*k).toFixed(1)}px ${(6*f*k).toFixed(1)}px;--x0:${x0.toFixed(1)}px;--x1:${(x0-n*f*k).toFixed(1)}px;--y0:${y0.toFixed(1)}px;animation-timing-function:steps(${n});animation-duration:${(n*sp).toFixed(2)}s;animation-delay:-${(Math.random()*n*sp).toFixed(2)}s;filter:${L.filter||'none'}"></div></div>`;}
+const PT={"alik":0,"backspace":1,"bezlykyi":2,"bogush":3,"bos":4,"bulat":5,"deb":6,"dima":7,"edik":8,"gop":9,"gucal":10,"ilyuha":11,"just":12,"kaban":13,"klima":14,"kum":15,"luda":16,"maks":17,"myakish":18,"mykhal":19,"nazarchik":20,"nekroz":21,"nina":22,"pasya":23,"petrovych":24,"pindra":25,"rivnensky":26,"romich":27,"serij":28,"shnyr":29,"stepan":30,"sveta":31,"tamara":32,"taras":33,"toha":34,"tolik":35,"vadia":36,"vampir":37,"zaga":38,"zhora":39,"zyuzik":40,"alla":41,"dtolik":42,"oleksii":43,"kliuchnyk":44,"hnatiuk":45,"bolgarka":46,"vitalok":47},PTC=8,PTR=6,PTN={"Сєрий":"serij","Блат":"bulat","Едік":"edik","Назарчік":"nazarchik","Дикій":"gucal","Вампір":"vampir","Тоха":"toha","Кум":"kum","Вєталь":"romich","Бос":"bos","Людка":"pindra","Вадя":"vadia","Макс":"maks","Зюзік":"zyuzik","Хорват":"zyuzik","Ілюха":"ilyuha","Михал":"mykhal","Сєрьога":"klima","Дімон":"dima","Загон":"zaga","Лумич":"alik","Скевич":"pasya","Ірина":"luda","Тамара":"tamara","Ніна":"nina","Захар":"stepan","Вада":"deb","Тарас":"taras","Миколайович":"petrovych","Ромічь":"tolik","Свєтка":"sveta","Джаст":"just","Анатоліч":"backspace","Палич":"bogush","Некроз":"nekroz","Мякіш":"myakish","Юра":"zhora","Кабан":"kaban","Закон":"shnyr","Форсунка":"rivnensky","Безликий":"bezlykyi","Алла":"alla"};
 // випадкове ім'я (з NAMES/NICKS/SURN) — не брати портрет сюжетного тезки
 const RND_W=new Set([...NAMES,...FNAMES,...NICKS,...FNICKS,...SURN]),RND_NK=new Set([...NICKS,...FNICKS]);
 const rndName=n=>{if(FIXED_N.includes(n))return false;const w=n.split(' ');return w.length>1?w.every(x=>RND_W.has(x)):RND_NK.has(n);};
@@ -283,7 +321,7 @@ const RPT_FR=[0,1,2,5,6,7,8,9,10,11,17,20,23,28,33,35,37,41,42],RPT_FL=[15,16,21
 function rptImg(i,cls){return `<span class="npt rp ${RPT_FR.includes(i)?'fr':RPT_FL.includes(i)?'fl':''} ${cls||''}" style="background-position:${(i%8)/7*100}% ${Math.floor(i/8)/5*100}%"></span>`;}
 const KUZ_PT=28; // дід Олексійович: сивий у майці, лише його
 // іменні NPC без портрета в pt2c: фіксоване обличчя з ptrc (точний збіг імені)
-const FIX_PT={'Олексійович':KUZ_PT,'Дід Толік':'dtolik','Олексій':'oleksii','Ключник':'kliuchnyk','Капітан Гнатюк':'hnatiuk','Бригадир «Болгарка»':'bolgarka','Сторож Вітальок':'vitalok'};
+const FIX_PT={'Олексійович':KUZ_PT,'Дід Толік':'dtolik','Олексій':'oleksii','Ключник':'kliuchnyk','Капітан Гнатюк':'hnatiuk','Бригадир «Болгарка»':'bolgarka','Сторож Віталік':'vitalok'};
 // число — обличчя з ptrc, рядок — ключ у pt2c
 const fixPt=(v,cls)=>typeof v==='string'?ptImg(v,cls):rptImg(v,cls);
 const EV_PT={brawl:13,merchant:39,healer:11,thief:14,veteran:28};
@@ -298,7 +336,7 @@ function faceOf(f,cls,size){if(FIX_PT[f.name]!=null)return fixPt(FIX_PT[f.name],
 function sexPick(fem,act){return `<div class="ptpick">${['Хлопець','Дівчина'].map((t,i)=>`<button class="btn sm ${(!!fem)===!!i?'on':''}" data-act="${act}" data-k="${i}">${t}</button>`).join('')}</div>`;}
 function ptPick(sel,act,fem){return `<div class="ptpick">${(fem?HERO_PT_F:HERO_PT).map((x,i)=>`<button class="ptb ${sel===i?'on':''}" data-act="${act}" data-k="${i}" aria-label="Обличчя ${i+1}">${rptImg(x,'pkpt')}</button>`).join('')}</div>`;}
 // ---------- підвантаження спрайтів наперед, щоб суперник не «промальовувався» на початку бою
-function fighterImgs(f,who){const L=look(f,who);return [sheet(L.spr),...[...(L.ov||[]),...(L.ovb||[])].map(o=>img(`assets/lpc/ov_${o}.png`))];}
+function fighterImgs(f,who){const L=look(f,who);return [sheet(L.spr),...(L.lay||[]).map(o=>layImg(o)).filter(Boolean),...[...(L.ov||[]),...(L.ovb||[])].map(o=>img(`assets/lpc/ov_${o}.png`))];}
 function preloadFighters(list){try{fighterImgs(p,'p');(list||[]).forEach(e=>e&&fighterImgs(e,'e'));}catch(e){}}
 // ---------- заставка-обкладинка перед боєм: тримається, поки не довантажаться картинки сцени (0,9–2,5 с), клік пропускає
 let vsT=null;

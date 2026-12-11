@@ -308,9 +308,9 @@ html[data-th],[data-th] body,[data-th] #scr{background:var(--tex),var(--bg)}
 .cpanel.cur{box-shadow:0 0 0 3px var(--acc,#e0508a),6px 6px 0 3px #111;z-index:2}
 @media (prefers-reduced-motion:reduce){.cpanel .cbg,.cpanel .npt.cpt,.cpanel .bubble,.cpanel::before,.cap{animation:none!important}}
 /* катсцени: портрети без фону (вирізані атласи) */
-.cpanel .npt.cpt{background-image:url(assets/pt2c.webp?v=6);background-color:transparent!important;border:0!important;box-shadow:none!important;
-  filter:drop-shadow(0 0 0 #fff) drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(7px 7px 0 rgba(0,0,0,.75));bottom:0!important;width:min(86cqw,70cqh,380px)}
-.cpanel .npt.cpt.rp{background-image:url(assets/ptrc.webp?v=4)}.cpanel .npt.cpt.rp2{background-image:url(assets/ptr2c.webp?v=1)}.cpanel .npt.cpt.rp3{background-image:url(assets/ptr3c.webp?v=1)}
+.cpanel .npt.cpt{background-image:url(assets/pt2h.webp?v=3);background-color:transparent!important;border:0!important;box-shadow:none!important;
+  filter:drop-shadow(7px 7px 0 rgba(0,0,0,.75));bottom:0!important;width:min(86cqw,70cqh,380px)}
+.cpanel .npt.cpt.rp{background-image:url(assets/ptrc.webp?v=5)}.cpanel .npt.cpt.rp2{background-image:url(assets/ptr2c.webp?v=2)}.cpanel .npt.cpt.rp3{background-image:url(assets/ptr3c.webp?v=2)}
 /* кадр у приміщенні: місце розмите й темне, по краях віньєтка */
 .cpanel.inn .cbg{filter:blur(3px) brightness(.38) saturate(.7) contrast(1.1)!important}
 .cpanel.inn .tone{background-image:radial-gradient(ellipse at 50% 45%,transparent 30%,rgba(0,0,0,.75) 100%),radial-gradient(rgba(0,0,0,.38) 1.2px,transparent 1.7px);background-size:100% 100%,6px 6px}
@@ -400,3 +400,72 @@ body.nohov .stip:hover:not(:focus) .sttip{display:none}
 [data-th] .tbdg i{border:2px solid var(--ink);border-radius:3px;background:var(--sticker);color:var(--sticker-fg);box-shadow:2px 2px 0 var(--ink)}
 [data-th] .tbdg i:nth-child(odd){transform:rotate(-3deg)}[data-th] .tbdg i:nth-child(even){transform:rotate(2deg)}
 [data-th] .tbdg i.rdy{background:#3fa65a;color:#fff}[data-th] .tbdg i.rare{background:#8f5ad8;color:#fff}
+
+/* ---------- телефон: бій на один екран, компактний махач, нижнє меню без блимання ---------- */
+@media (max-width:640px){
+ [data-th] .hub{backdrop-filter:none;-webkit-backdrop-filter:none}
+ /* бій: шапка героя не потрібна, усе потрібне — у картках */
+ .hdr.infight{display:none!important}
+ .stage{height:clamp(84px,17vh,150px)!important;height:clamp(84px,17dvh,150px)!important}
+ .stagewrap{margin-bottom:6px!important}
+ .fight{gap:6px!important}
+ .fighter{padding:6px 8px!important;gap:4px!important}
+ .fighter .nm{font-size:14px;gap:6px;min-width:0}
+ .fighter .nm>span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .fighter .nm .nmlvl{min-width:22px;height:22px;font-size:11px;box-shadow:1px 1px 0 var(--ink,#000)}
+ .fighter .bar.fhp{height:18px!important}
+ .fighter .stats4{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:2px!important}
+ .fighter .stats4 div{flex-direction:column;align-items:center;gap:0;padding:1px 0!important;line-height:1.15}
+ .fighter .stats4 small{font-size:8px!important}
+ .fighter .stats4 .num{font-size:12px!important}
+ .fighter .chances{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between;gap:6px!important;font-size:10px!important;white-space:nowrap;overflow:hidden}
+ .fc{gap:6px!important}
+ .fc>.panel:first-child{gap:6px!important;padding:8px 10px!important}
+ .fc>.panel:first-child>.row:first-child{flex-wrap:nowrap!important;gap:6px}
+ .fc>.panel:first-child>.row:first-child>.chances{flex-basis:auto!important;flex-direction:column;align-items:flex-end;gap:0!important;font-size:10px!important;line-height:1.25;white-space:nowrap}
+ .fc>.panel:first-child h3{font-size:14px!important}
+ .spd .chip{min-width:30px;height:26px;padding:0 6px}
+ .zgrid{gap:3px 6px!important;grid-template-columns:1fr 46px 1fr!important}
+ .zgrid .zh{font-size:10px}
+ .zb{height:28px!important}
+ .zpart svg{height:17px!important}
+ .zn{font-size:8px;margin-top:0}
+ .fc .pips i{height:5px!important}
+ .fc .pips{margin-top:-2px}
+ .fc .moves{margin-top:5px!important}
+ .fc .mv{padding:4px 2px!important;font-size:11px;line-height:1.15}
+ .fc .actrow{padding-top:6px!important}
+ .fc .actrow .btn{padding-top:8px!important;padding-bottom:8px!important}
+ /* махач: картка суперника в три рядки — хто, стати, цифри з кнопкою */
+ .grid:has(>.opp){gap:10px}
+ .opp{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h h" "s s" "k b";gap:6px 12px!important;padding:8px 10px!important;align-items:center}
+ .opp>.opph{grid-area:h;gap:10px!important;align-items:center!important}
+ .opp>.stats4{grid-area:s;gap:3px}
+ .opp>.stats4 div{display:flex;justify-content:center;align-items:baseline;gap:5px;padding:2px 0}
+ .opp>.stats4 small{display:inline;font-size:9px;letter-spacing:.04em}
+ .opp>.stats4 .num{font-size:13px}
+ .opp>.kv{grid-area:k;gap:0 10px;font-size:11.5px;line-height:1.35}
+ .opp>.btn{grid-area:b;align-self:end;margin:0!important;padding:9px 16px}
+ .opp>.help{grid-column:1/-1;font-size:12px}
+ .opp .npt.qpt{width:48px!important;height:48px!important}
+ .opph>.grow{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+ .opph h3{flex-basis:100%;min-height:0!important;margin:0!important;font-size:15px;display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .opph .olvl{margin:0!important;font-size:12px}
+ .opph .oplace{flex:1;min-width:0;font-size:12px}
+}
+/* телефон: без синього спалаху на тапі (натиск і так видно — кнопка просідає) */
+html{-webkit-tap-highlight-color:transparent}
+@media (max-width:640px){
+ /* банер дії на «Завданнях» нижчий — текст завдання видно одразу */
+ [data-th] .actban{height:130px}[data-th] .actno{font-size:110px;bottom:-20px}
+ /* прийоми в бою в один рядок */
+ .fc .mv b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+}
+/* вузька мапа: вища, щоб райони й підписи не налазили (усе на мапі у відсотках) */
+@media (max-width:520px){.map{aspect-ratio:3/4}[data-th] .mthumb{width:40px;height:40px}[data-th] .mlbl{font-size:10px;-webkit-text-stroke:3px #111}}
+/* вузький екран: на «Герої» торба одразу під спорядженням, а не в самому низу */
+@media (max-width:760px){
+ .charcols>.ccol{display:contents!important}
+ .charcols>.ccol>*{order:3}
+ .charcols .cheq{order:1}.charcols .bagp{order:2}
+}
