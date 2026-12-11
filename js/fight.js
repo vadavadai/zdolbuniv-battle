@@ -83,6 +83,9 @@ function doRound(){
   const dead=()=>p.hp<=0||F.enemy.hp<=0;
   if(setN('kach')>=4&&p.hp>0&&F.enemy.hp>0){const h=Math.min(Math.round(P.maxHp*.05),P.maxHp-Math.floor(p.hp));if(h>0){p.hp+=h;lines.push(`${nm('p')} дихає, як на станової: <span class="healt">+${h}</span>`);}}
   if(setN('horvat')>=4&&F.round%2===0&&!fx.e.stun){eBlk=[ai.blk];lines.push(`Ти бачиш ${nm('e')} наскрізь: він <span class="critt">відкривається</span> і прикриває лише одну зону`);}
+  // аптечка — до кровотечі, щоб устигла врятувати
+  if(s.potion&&!dead()){const h=Math.max(0,Math.min(Math.round(P.maxHp*((hasT('potion')||hasT('thick'))?.6:.4)*(setN('second')>=4?1.4:1)),P.maxHp-Math.floor(p.hp)));p.hp+=h;p.potions--;F.stats.pots++;F.potCd=2;
+      lines.push(`${nm('p')} дістає аптечку: <span class="healt">+${h}</span>`);evs.push({who:'p',type:'potion',d:h,hpP:p.hp,hpE:F.enemy.hp});}
   for(const side of ['p','e']){const b=fx[side].bleed;if(!b||b.n<=0||dead())continue;b.n--;
     if(side==='p'){p.hp-=b.d;F.stats.taken+=b.d;}else{F.enemy.hp-=b.d;F.stats.dealt+=b.d;}
     lines.push(b.seed?`${nm(side)} корчиться від посіву: <span class="dmgt">−${b.d}</span>`:`${nm(side)} стікає кров’ю: <span class="dmgt">−${b.d}</span>`);evs.push({who:side,type:'bleed',d:b.d,hpP:p.hp,hpE:F.enemy.hp});}
@@ -118,8 +121,7 @@ function doRound(){
     ev.hpE=F.enemy.hp;ev.hpP=p.hp;if((def==='e'?F.enemy.hp:p.hp)<=0)ev.kill=true;if((who==='e'?F.enemy.hp:p.hp)<=0)ev.killA=true;evs.push(ev);extra.forEach(x=>lines.push(x));
   }
   if(!dead()){
-    if(s.potion){const h=Math.max(0,Math.min(Math.round(P.maxHp*((hasT('potion')||hasT('thick'))?.6:.4)*(setN('second')>=4?1.4:1)),P.maxHp-Math.floor(p.hp)));p.hp+=h;p.potions--;F.stats.pots++;F.potCd=2;
-      lines.push(`${nm('p')} дістає аптечку: <span class="healt">+${h}</span>`);evs.push({who:'p',type:'potion',d:h,hpP:p.hp,hpE:F.enemy.hp});}
+    if(s.potion){}
     else{const o={mul:1,wall:false};if(mv==='power')o.zones=[s.atk,(s.atk+1)%5],o.mul=1.25;if(mv==='ace'){o.sure=true;o.forceCrit=true;}
       if(hasT('head')&&s.atk===0)o.mul*=1.4;if(hasT('last')&&p.hp<P.maxHp*.3)o.mul*=1.4;
       if(p.cls==='Гопнік'){if(F.round===1)o.mul*=1.15;if(p.hp<P.maxHp/3)o.mul*=1.1;}
