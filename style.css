@@ -107,7 +107,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-
 .etile.on,.btile.on{z-index:31;transform:none!important}
 .etile .icw,.btile .icw{pointer-events:none}
 .elbl{font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
-.etile.empty{border-style:dashed;background:#14120f}.eph{width:40px;height:40px;opacity:.16;filter:grayscale(1);image-rendering:pixelated}
+.etile.empty{border-style:dashed;background:#14120f}.eph{width:40px;height:40px;opacity:.16;filter:grayscale(1);image-rendering:pixelated}.ic3.eph{opacity:.22;background-color:transparent!important;border-radius:8px}
 .t1{background:radial-gradient(circle at 50% 40%,#22395a,#111720);border-color:#3d6fa8}
 .t2{background:radial-gradient(circle at 50% 40%,#583412,#1a120a);border-color:#b8661f;box-shadow:0 0 12px rgba(255,161,74,.3)}
 .tS1{background:radial-gradient(circle at 50% 40%,#1f4228,#101a12);border-color:#2f8a46}

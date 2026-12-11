@@ -2,7 +2,7 @@
 
 Браузерна гра українською: покрокові бої 1 на 1 і сюжет по районах Здолбунова та Рівного.
 
-**Грати:** https://claude.ai/artifact/Sk9tTULbQHTN2myADzDY5g
+**Грати:** https://zdolbuniv-battle.pages.dev/
 
 ## Про гру
 

@@ -217,13 +217,13 @@ function bonusSummary(d){const dm=(setN('ash')>=2?18:0)+(setN('adidas')>=2?15:0)
   ${dm?row('Шкода','+'+dm+'%'):''}${row('Блок','2 зони з 5','≈40% випадкових ударів')}${wall?row('Удари крізь блок','−'+wall+'%'):''}${d.wc?row('Зброя',WC[d.wc].name,WC[d.wc].desc):''}
   ${p.cls?row('Клас',p.cls,PERK_P[p.cls].d):''}${(p.eggs||[]).length?row('Великодки',`${p.eggs.length} з ${EGGS}`):''}</dl>
   ${sets.length?`<div style="margin-top:8px">${sets.map(([k,n])=>`<div class="item-meta"><b class="rarS${sTier(k)}">${SETS[k].n}</b> ${n}/4: ${SETS[k].b2}${n>=4?'; '+SETS[k].b4:''}</div>`).join('')}</div>`:''}`;}
-const SLOT_PH={weapon:'w_bat',helmet:'h_cap',armor:'a_sport',belt:'b_cheap',boots:'f_shoes',ring:'r_copper',charm:'r_copper'};
+const SLOT_PH={weapon:'Битка з Базарчіка',helmet:'Бейс',armor:'Пусєр',belt:'Ремінь з Базарчіка',boots:'Берці від дядька',ring:'Печатка з монетки',charm:'Печатка з монетки'};
 const tierCls=it=>it.set?'tS'+(it.st||1):'t'+(it.rar||0);
 const scCls=it=>it&&it.set?' sc'+(it.st||1):'';
 const charmKnown=()=>p&&(p.bag.some(id=>ITEMS[id]&&ITEMS[id].slot==='charm')||!!p.equip.charm);
 const slotN=sl=>sl==='charm'?(charmKnown()?'Артефакт':'?'):SLOTS[sl];
 function eqTile(sl){const it=p.equip[sl]&&ITEMS[p.equip[sl]],on=state.sel&&state.sel.t==='e'&&state.sel.k===sl;
-  return `<div class="etile irow ${it?tierCls(it):'empty'} ${on?'on':''}" data-act="sel" data-k="e:${sl}" role="button" tabindex="0" aria-label="${slotN(sl)}">${it?icon(it):sl==='charm'?'<span class="eph eq">?</span>':`<img class="eph" src="assets/ic2/${SLOT_PH[sl]}.png" alt="">`}${sl==="charm"&&!it?"":`<span class="elbl">${slotN(sl)}</span>`}${it&&effQ(it)<1?'<i class="bpen">!</i>':''}${on?`<div class="epop" data-act="pop">${selDetail()}</div>`:''}</div>`;}
+  return `<div class="etile irow ${it?tierCls(it):'empty'} ${on?'on':''}" data-act="sel" data-k="e:${sl}" role="button" tabindex="0" aria-label="${slotN(sl)}">${it?icon(it):sl==='charm'?'<span class="eph eq">?</span>':(ic3Of({base:SLOT_PH[sl]})?ic3Span(ic3Of({base:SLOT_PH[sl]}),'eph'):'')}${sl==="charm"&&!it?"":`<span class="elbl">${slotN(sl)}</span>`}${it&&effQ(it)<1?'<i class="bpen">!</i>':''}${on?`<div class="epop" data-act="pop">${selDetail()}</div>`:''}</div>`;}
 function deltaOf(it){const A=derive({...p,me:1}),B=derive({...p,me:1,equip:{...p.equip,[it.slot]:it.id}}),sum=a=>a.reduce((x,y)=>x+y,0);
   return {hp:B.maxHp-A.maxHp,dmg:(B.dmgMin+B.dmgMax-A.dmgMin-A.dmgMax)/2,arm:sum(B.arm)-sum(A.arm),crit:B.critB-A.critB,dodge:B.dodgeB-A.dodgeB,vamp:B.vamp-A.vamp,thorns:B.thorns-A.thorns,s:Object.fromEntries(Object.keys(STATS).map(k=>[k,B.s[k]-A.s[k]]))};}
 function betterScore(it){if(p.equip[it.slot]===it.id)return 0;const D=deltaOf(it);return D.hp/6+D.dmg+D.arm*.6+(D.crit+D.dodge)*.5+(D.s.agi+D.s.int)*.8+D.vamp*.5+D.thorns*.2;}

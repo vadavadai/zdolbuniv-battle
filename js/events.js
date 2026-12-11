@@ -164,7 +164,7 @@ function warmImgs(){
   try{if(p)s.add(`assets/lpc/${RES(heroLook().spr)}.webp`);}catch(e){}
   document.querySelectorAll('[style*="--bg"]').forEach(e=>{const m=/url\(([^)]+)\)/.exec(e.getAttribute('style'));if(m)s.add(m[1].replace(/['"]/g,''));});
   try{if(p){const m=MAIN[p.q.main];s.add(BANNER[m?m.act:9]);s.add(bgPath(DIST[p.loc].bg));}}catch(e){}
-  Object.values(BGS).forEach(x=>s.add(x));Object.values(SLOT_PH).forEach(x=>s.add(`assets/ic2/${x}.png`));
+  Object.values(BGS).forEach(x=>s.add(x));
   const q=[...s].filter(Boolean),idle=window.requestIdleCallback||(f=>setTimeout(f,50));
   const next=()=>{const src=q.shift();if(!src)return;const i=src.startsWith('assets/lpc/')?img(src):new Image();if(!i.src)i.src=src;WARM.push(i);
     if(i.complete)idle(next);else{i.addEventListener('load',()=>idle(next),{once:true});i.addEventListener('error',()=>idle(next),{once:true});}};
