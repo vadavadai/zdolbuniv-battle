@@ -24,7 +24,8 @@ Object.assign(SPR,{"heroxf":{"f":384,"bb":[144,140,275,360],"idle":{"n":2},"run"
 const ROW={idle:0,run:1,atk1:2,atk2:3,hit:4,death:5};
 const ALIAS={skater:'gop',biker:'major',neformal:'major',brawler:'major'};
 const UP={gop:'gopx',kachok:'kachx',major:'majx',it:'itx',hero:'herox',n_gucal:'b_gucal',n_vampir:'b_vampir',n_klima:'b_klima',n_mykhal:'b_mykhal',n_ilyuha:'b_ilyuha',n_zaga:'b_zaga',n_alik:'b_alik',n_pasya:'b_pasya',n_faceless:'b_faceless',n_dima:'b_talash',n_zyuzik:'b_zyuzik'};
-const RES=k=>{const u=/^([a-z_]+?)(\d*)$/.exec(k);if(u&&UP[u[1]]&&SPR[UP[u[1]]+u[2]])k=UP[u[1]]+u[2];if(SPR[k])return k;const m=/^([a-z]+?)(\d*)$/.exec(k)||[0,'gop',''];const b=ALIAS[m[1]]||m[1],n=(+m[2]||0)%6;return SPR[b+(n||'')]?b+(n||''):'gop';};
+const UPK=k=>{const u=/^([a-z_]+?)(\d*)$/.exec(k);return u&&UP[u[1]]&&SPR[UP[u[1]]+u[2]]?UP[u[1]]+u[2]:k;};
+const RES=k=>{k=UPK(k);if(SPR[k])return k;const m=/^([a-z]+?)(\d*)$/.exec(k)||[0,'gop',''];const b=ALIAS[m[1]]||m[1],n=(+m[2]||0)%6;return UPK(SPR[b+(n||'')]?b+(n||''):'gop');};
 const SPR_H=new Proxy({},{get:(t,k)=>(k=RES(k),/^heroxf/.test(k)?.64:/^herox/.test(k)?.74:/^kachx|^kachy|^champ/.test(k)?.70:/^kachf|^kachg/.test(k)?.66:/^gopf|^itf|^majf|^itg|^gopg|^majg/.test(k)?.64:/^gopx|^gopy|^ity|^majy|^b_|^p_|^itx|^majx|^drg/.test(k)?.68:/^kachok|n_bulat|n_vampir|n_gucal|n_klima|n_mykhal/.test(k)?3.0:3.1)});
 const ANIMS=['idle','run','atk1','atk2','hit','death'];
 const IMG={};
