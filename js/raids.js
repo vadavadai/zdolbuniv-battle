@@ -129,7 +129,7 @@ function viewTavern(){
    <div class="panel" style="display:flex;flex-direction:column;gap:12px">
     <h2>Ставки на бій</h2>
     <p class="muted">У підвалі бару б’ються двоє. Постав на того, хто встоїть.</p>
-    <div class="bout">${['a','b'].map(k=>{const f=B[k],d=derive(f);return `<div class="bfighter ${B.win===k?'won':B.win?'lost':''}">${faceOf({...f,name:f.name||f.n},'qpt sm',64)}<div style="min-width:0"><b>${esc(f.name)}</b><div class="item-meta">рів. ${f.lvl} · ${f.arch} · HP ${d.maxHp}</div><div class="pts">×${B.odds[k]}</div></div>
+    <div class="bout">${['a','b'].map(k=>{const f=B[k],d=derive(f);return `<div class="bfighter ${B.win===k?'won':B.win?'lost':''}">${faceOf({...f,name:f.name||f.n},'qpt sm',64)}<div style="min-width:0"><b>${esc(f.name)}</b><div class="item-meta">рів. ${f.lvl} · ${clsN(f.arch,f.fem)} · HP ${d.maxHp}</div><div class="pts">×${B.odds[k]}</div></div>
       ${B.win?'':`<button class="btn sm" data-act="bout" data-k="${k}" ${p.gold<bet||bet<=0?'disabled':''}>На нього ${bet}</button>`}</div>`}).join('')}</div>
     ${B.win?`<p>${B.text}</p><button class="btn" data-act="newbout">Наступна пара</button>`:''}
     ${betRow}

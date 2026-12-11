@@ -33,7 +33,7 @@ function viewCreate(){
     <input id="nm" maxlength="20" placeholder="Напр. Вадим Сокира" value="${esc(draft.name)}">
     <div class="lbl">Хто ти</div>${sexPick(draft.fem,'dsex')}
     <div class="lbl">Обличчя</div>${ptPick(draft.pt||0,'dpt',draft.fem)}</div>
-   <div class="panel cr-b"><h2>Хто ти по життю?</h2>${clsPick(draft.cls,'dcls')}</div>
+   <div class="panel cr-b"><h2>Хто ти по життю?</h2>${clsPick(draft.cls,'dcls',draft.fem)}</div>
    <div class="panel cr-c"><div class="row"><h2 class="grow">Розподіли очки</h2><span class="pts">Вільних: ${draft.free}</span></div>
     <div class="crst">${Object.keys(STATS).map(k=>`<div class="statline"><div><div>${STATS[k]}</div><div class="desc">${STAT_DESC[k]}</div></div>
       <button class="btn sm" data-act="cdec" data-k="${k}" ${draft.base[k]<=3?'disabled':''} aria-label="Зменшити">−</button>
@@ -49,14 +49,14 @@ function viewHeader(inFight){
   const bar=(cls,w,l,v,id,idf,t)=>`<div class="bar hbar ${cls}"${t?` title="${t}"`:''}><i${idf?` id="${idf}"`:''} style="width:${clamp(w,0,100)}%"></i><span class="hl">${l}</span><span class="hv num"${id?` id="${id}"`:''}>${v}</span></div>`;
   return `<div class="hdr ${inFight?'infight':''}">
     <div class="who"><div class="whotop"><b>${esc(p.name)}</b><span class="lvlb" title="Рівень ${p.lvl}">${p.lvl}</span></div>
-      <span class="lbl crow">${p.cls?clsTag(p.cls,p.cls,1)+' ':''}<span class="wloc">${dist().n}</span></span>
+      <span class="lbl crow">${p.cls?clsTag(p.cls,p.cls,1,p.fem)+' ':''}<span class="wloc">${dist().n}</span></span>
       <span class="clock"><span class="ctime">${clockTxt()}</span>${inFight?'':'<span class="cbtns"> <button class="btn sm" data-act="wait">Перечекати</button> <button class="btn sm thbtn" data-act="theme" title="Світла чи темна тема">'+(document.documentElement.dataset.th==='dark'?'☀':'☾')+'</button></span>'}</span></div>
     <div class="bars">
       ${bar('hp',p.hp/d.maxHp*100,'Здоров’я',`${Math.floor(p.hp)} / ${d.maxHp}`,'hpText','hpFill')}
       ${bar('xp',p.xp/need*100,'Досвід',`${p.xp} / ${need}`)}
       ${bar('tired',p.tired||0,'Втома',`${TIRED_W[tiredPen()]} · ${Math.round(p.tired||0)}%`,'','',TIRED_W[tiredPen()])}
     </div>
-    <div class="mtop"><b class="mnm">${esc(p.name)}</b><span class="lvlb">${p.lvl}</span>${p.cls?clsTag(p.cls,p.cls,1):''}<span class="mres"><b class="coin">${p.gold}</b> грн · <b>${p.potions}</b> апт · <b>${p.wins}/${p.losses}</b></span></div>
+    <div class="mtop"><b class="mnm">${esc(p.name)}</b><span class="lvlb">${p.lvl}</span>${p.cls?clsTag(p.cls,p.cls,1,p.fem):''}<span class="mres"><b class="coin">${p.gold}</b> грн · <b>${p.potions}</b> апт · <b>${p.wins}/${p.losses}</b></span></div>
     ${inFight?'':`<div class="mfoot"><span class="mloc">${dist().n} · ${clockTxt()}</span><span class="cbtns"><button class="btn sm" data-act="wait">Перечекати</button><button class="btn sm thbtn" data-act="theme" title="Світла чи темна тема">${document.documentElement.dataset.th==='dark'?'☀':'☾'}</button></span></div>`}
     <div class="hstats"><div class="hs"><small>Гривні</small><b class="coin">${p.gold}</b></div><div class="hs"><small>Аптечки</small><b class="num">${p.potions}</b></div><div class="hs"><small>Бої</small><b class="num">${p.wins}/${p.losses}</b></div></div>
   </div>`;
@@ -185,7 +185,7 @@ function stats4(s){return `<div class="stats4">${Object.keys(STATS).map(k=>`<div
 
 function oppCard(e,i){const d=derive(e),P=derive(p);
   return `<div class="panel opp ${e.boss?'boss':''} ${e.drop?'rival':''}">
-    <div class="row opph" style="flex-wrap:nowrap;align-items:flex-start">${faceOf(e,'qpt',64)}<div class="grow" style="min-width:0"><h3>${esc(e.name)}</h3><div class="crow">${clsTag(e.arch,clsOf(e)).replace('tag stip ','tag stip '+(e.boss?'b ':''))}</div><div class="muted olvl">Рівень ${e.lvl}</div><div class="muted oplace">${e.place?esc(e.place):'&nbsp;'}</div></div></div>
+    <div class="row opph" style="flex-wrap:nowrap;align-items:flex-start">${faceOf(e,'qpt',64)}<div class="grow" style="min-width:0"><h3>${esc(e.name)}</h3><div class="crow">${clsTag(e.arch,clsOf(e),0,e.fem).replace('tag stip ','tag stip '+(e.boss?'b ':''))}</div><div class="muted olvl">Рівень ${e.lvl}</div><div class="muted oplace">${e.place?esc(e.place):'&nbsp;'}</div></div></div>
     ${stats4(d.s)}
     <div class="kv"><dt>Здоров’я</dt><dd class="num">${d.maxHp}</dd><dt>Удар</dt><dd class="num">${d.dmgMin}–${d.dmgMax}</dd>
       <dt>Твій шанс криту</dt><dd class="num">${critCh(P,d)}%</dd><dt>Твій шанс ухилу</dt><dd class="num">${dodgeCh(P,d)}%</dd></div>

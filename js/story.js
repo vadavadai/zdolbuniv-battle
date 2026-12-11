@@ -283,11 +283,13 @@ const PERK_P={
 };
 const CLS_SAY={'Гопнік':'На районі поважають важкий кулак.','Качок':'Залізо тягають не для краси, а щоб стояти до останнього.',
   'Мажор':'Батя казав: хто швидший, той і правий. І б’є той, кого не впіймали.','Айтішнік':'Спершу думаєш, потім б’єш. Зате б’єш туди, куди треба.'};
-const clsPick=(sel,act)=>`<div class="clsgrid">${Object.keys(PERK_P).map(k=>`<button class="clsb ${sel===k?'on':''}" data-act="${act}" data-k="${k}"><span class="clsh">${sprBox({spr:ARCH_SPR[k],filter:'none'},56)}<span><b>${k}</b><small>«${PERK_P[k].n}»</small></span></span><span class="clsd">${PERK_P[k].d}</span><span class="clsd muted"><i>${CLS_SAY[k]}</i></span></button>`).join('')}</div>`;
+const CLS_F={'Гопнік':'Пацанка','Мажор':'Мажорка','Айтішнік':'Айтішниця','Качок':'Фітоняшка'};
+const clsN=(c,fem)=>fem&&CLS_F[c]||c;
+const clsPick=(sel,act,fem)=>`<div class="clsgrid">${Object.keys(PERK_P).map(k=>`<button class="clsb ${sel===k?'on':''}" data-act="${act}" data-k="${k}"><span class="clsh">${sprBox({spr:fem&&FEM_SPR[k]||ARCH_SPR[k],filter:'none'},56)}<span><b>${clsN(k,fem)}</b><small>«${PERK_P[k].n}»</small></span></span><span class="clsd">${PERK_P[k].d}</span><span class="clsd muted"><i>${CLS_SAY[k]}</i></span></button>`).join('')}</div>`;
 function viewClassModal(){return `<div class="modal" role="dialog" aria-label="Вибір класу"><div class="panel" style="max-width:640px;width:100%;display:flex;flex-direction:column;gap:12px;max-height:100%;overflow:auto">
   <div class="lbl">Нове в Здолбунові</div><h2>Хто ти по життю?</h2>
   <p class="muted" style="margin:0">Тепер у бійців є класи з власним перком. Обери свій — це раз і назавжди, прогрес не скидається.</p>
-  ${clsPick(null,'pcls')}</div></div>`;}
+  ${clsPick(null,'pcls',p.fem)}</div></div>`;}
 const clsOf=e=>e.cls||(PERK[e.arch]?e.arch:null);
 const BOSSES=['Звір','Танк','Бульдозер','Чемпіон','Кувалда','Молот','Трактор','Скеля','Бик','Ковадло','Камаз','Екскаватор','Шафа'];
 const VERBS=['б’є','влучає','хльоскає','гамселить','рубає','лупить'];

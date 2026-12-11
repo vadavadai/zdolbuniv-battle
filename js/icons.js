@@ -61,13 +61,13 @@ function zoneIcon(z){const c=k=>k===z?'#f3d48a':'#4a505d';
 const ARCH_STR={'Гопнік':'Сильна сторона: сила. Б’є боляче.','Мажор':'Сильна сторона: ухилянтство. Часто ухиляється.','Айтішнік':'Сильна сторона: чуєчка. Часто б’є критом.','Качок':'Сильна сторона: витривалість. Багато здоров’я.'};
 const LBL_TIP={'Чемпіон':'Чемпіон арени: здоров’я більше, ніж у звичайних суперників. Перемоги над ним рахуються для завдань «над чемпіонами».','Рідкісний':'Мандрівний суперник. Кажуть, у нього є щось цікаве.',
   'Сюжет':'Сюжетний суперник: міцніший за звичайних.','Дзеркало':'Б’ється твоїми ж звичками: б’є туди, де ти щойно був відкритий, і закриває те, куди ти щойно бив. Не будь передбачуваним.'};
-function clsTag(lbl,cls,mine){const P=mine?PERK_P:PERK,pk=cls&&P[cls],extra=LBL_TIP[lbl]&&lbl!==cls?`<br><br>${LBL_TIP[lbl]}`:'';
+function clsTag(lbl,cls,mine,fem){const P=mine?PERK_P:PERK,pk=cls&&P[cls],extra=LBL_TIP[lbl]&&lbl!==cls?`<br><br>${LBL_TIP[lbl]}`:'';
   if(!pk)return stag(lbl,lbl,LBL_TIP[lbl]||'Звичайний суперник.',false);
-  return stag(lbl,`${cls} · «${pk.n}»`,`${pk.d}<br><br>${ARCH_STR[cls]||''}${extra}`,false);}
+  return stag(clsN(lbl,fem),`${clsN(cls,fem)} · «${pk.n}»`,`${pk.d}<br><br>${ARCH_STR[cls]||''}${extra}`,false);}
 function stag(lbl,head,txt,bad){return `<span class="tag stip ${bad?'bad':''}" tabindex="0">${lbl}<i class="q">?</i><span class="sttip" role="tooltip"><b>${head}</b>${txt}</span></span>`;}
 function statusChips(side,d){const F=state.fight,fx=F.fx[side],me=side==='p',out=[];
   const cl=me?p.cls:clsOf(F.enemy),PK=me?PERK_P:PERK;
-  if(cl)out.push(stag(cl,(me?'Твій клас · ':'')+cl+' · «'+PK[cl].n+'»',PK[cl].d+(cl==='Мажор'&&(me?F.pDrank:F.enemy.drank)?' Енергетик уже випито.':'')+(ARCH_STR[cl]?'<br><br>'+ARCH_STR[cl]:''),false));
+  const fem=me?p.fem:F.enemy.fem;if(cl)out.push(stag(clsN(cl,fem),(me?'Твій клас · ':'')+clsN(cl,fem)+' · «'+PK[cl].n+'»',PK[cl].d+(cl==='Мажор'&&(me?F.pDrank:F.enemy.drank)?' Енергетик уже випито.':'')+(ARCH_STR[cl]?'<br><br>'+ARCH_STR[cl]:''),false));
   else if(!me&&F.enemy.arch==='Дзеркало')out.push(stag('Дзеркало','Дзеркало',LBL_TIP['Дзеркало'],false));
   if(d.wc)out.push(stag(WC[d.wc].name,(me?'Твоя зброя':'Зброя суперника')+' · '+WC[d.wc].name,WC[d.wc].desc+'.',false));
   if(!me&&F.erage>=40)out.push(stag('лють','Лють ('+F.erage+')','Суперник набрав 40+ люті. Цього раунду з шансом 50% вкладе її в потужний удар: б’є одразу по двох сусідніх зонах і на 25% сильніше. Прикривай ширше або тисни «Глухий захист».',true));

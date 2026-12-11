@@ -266,9 +266,9 @@ function sprBox(L,size,an,sp){an=an||'idle';sp=sp||.6;const m=SPR[RES(L.spr)],n=
 const PT={"alik":0,"backspace":1,"bezlykyi":2,"bogush":3,"bos":4,"bulat":5,"deb":6,"dima":7,"edik":8,"gop":9,"gucal":10,"ilyuha":11,"just":12,"kaban":13,"klima":14,"kum":15,"luda":16,"maks":17,"myakish":18,"mykhal":19,"nazarchik":20,"nekroz":21,"nina":22,"pasya":23,"petrovych":24,"pindra":25,"rivnensky":26,"romich":27,"serij":28,"shnyr":29,"stepan":30,"sveta":31,"tamara":32,"taras":33,"toha":34,"tolik":35,"vadia":36,"vampir":37,"zaga":38,"zhora":39,"zyuzik":40,"alla":41,"dtolik":42,"oleksii":43,"kliuchnyk":44,"hnatiuk":45,"bolgarka":46,"vitalok":47},PTC=8,PTR=6,PTN={"Сєрий":"serij","Блат":"bulat","Едік":"edik","Назарчік":"nazarchik","Дикій":"gucal","Вампір":"vampir","Тоха":"toha","Кум":"kum","Ромічь":"romich","Бос":"bos","Людка":"pindra","Вадя":"vadia","Макс":"maks","Зюзік":"zyuzik","Хорват":"zyuzik","Ілюха":"ilyuha","Михал":"mykhal","Сєрьога":"klima","Дімон":"dima","Загон":"zaga","Лумич":"alik","Скевич":"pasya","Ірина":"luda","Тамара":"tamara","Ніна":"nina","Захар":"stepan","Вада":"deb","Тарас":"taras","Миколайович":"petrovych","Толік":"tolik","Свєта":"sveta","Джаст":"just","Анатоліч":"backspace","Палич":"bogush","Некроз":"nekroz","Мякіш":"myakish","Юра":"zhora","Кабан":"kaban","Закон":"shnyr","Форсунка":"rivnensky","Безликий":"bezlykyi","Алла":"alla"};
 const ptKey=w=>{if(!w)return null;const k=Object.keys(PTN).find(x=>w.includes(x));return k?PTN[k]:null;};
 function ptImg(id,cls){const i=PT[id];if(i==null)return '';return `<span class="npt ${PT_FR.includes(i)?'fr':PT_FL.includes(i)?'fl':''} ${cls||''}" style="background-position:${(i%PTC)/(PTC-1)*100}% ${Math.floor(i/PTC)/(PTR-1)*100}%"></span>`;}
-const RPT={'Айтішнік':[[1,2,3,4,5,6,7],[9,11]],'Гопнік':[[12,13,14,16,17,18,19,22],[20,21,23]],'Качок':[[25,27,29,30,31],[32,34,26]],'Мажор':[[36,38,39,42,44,46],[37,43,45,47]]},HERO_PT=[24,41,15,0],HERO_PT_F=[10,33,35,40];
+const RPT={'Айтішнік':[[4,5,1,0,8],[9]],'Гопнік':[[17,18,12,22,14],[21,23]],'Качок':[[27,30,29],[32]],'Мажор':[[39,36,42],[45,37]]},RPT_BOSS=[[25,27,29,30,31],[32,34,26]],HERO_PT=[24,41,15,0],HERO_PT_F=[10,33,35,40];
 const hstr=x=>{let h=7;for(const ch of String(x))h=(h*31+ch.charCodeAt(0))>>>0;return h;};
-function rptOf(f){if(!f)return null;const a=(f.boss||f.arch==='Чемпіон')?'Качок':RPT[f.cls]?f.cls:RPT[f.arch]?f.arch:null;if(!a)return null;const L=RPT[a][f.fem&&RPT[a][1].length?1:0];return L[hstr((f.name||'')+'|'+(f.hue||0))%L.length];}
+function rptOf(f){if(!f)return null;const B=f.boss||f.arch==='Чемпіон',a=B?'Качок':RPT[f.cls]?f.cls:RPT[f.arch]?f.arch:null;if(!a)return null;const S=B?RPT_BOSS:RPT[a],L=S[f.fem&&S[1].length?1:0];return L[hstr((f.name||'')+'|'+(f.hue||0))%L.length];}
 const RPT_FR=[0,1,2,5,6,7,8,9,10,11,17,20,23,28,33,35,37,41,42],RPT_FL=[15,16,21,24,32,40],PT_FR=[3,6,12,20,22,31,34],PT_FL=[1,5,8,17,23,29,32,33,39];
 function rptImg(i,cls){return `<span class="npt rp ${RPT_FR.includes(i)?'fr':RPT_FL.includes(i)?'fl':''} ${cls||''}" style="background-position:${(i%8)/7*100}% ${Math.floor(i/8)/5*100}%"></span>`;}
 const KUZ_PT=28; // дід Олексійович: сивий у майці, лише його
@@ -297,8 +297,8 @@ function showVS(e){const old=document.getElementById('vsov');if(old)old.remove()
     ${sq?`<div class="vsq">${esc(sq.title)}</div>`:''}${champ?`<div class="vsbelt">♛ Чемпіон ${esc(dist().ringG||dist().ring)}</div>`:''}
     <div class="vsp vspl">${heroPt('vspt')}</div><div class="vsp vspr">${faceOf(e,'vspt',150)}</div>
     <div class="vsb"><span>VS</span></div>
-    <div class="vsn vsnl"><b>${esc(p.name)}</b>рів. ${p.lvl}${p.cls?` · ${esc(p.cls)}`:''}</div>
-    <div class="vsn vsnr"><b>${esc(e.name)}</b>рів. ${e.lvl}${e.arch&&e.arch!=='Сюжет'&&!champ?` · ${esc(e.arch)}`:''}</div></div>
+    <div class="vsn vsnl"><b>${esc(p.name)}</b>рів. ${p.lvl}${p.cls?` · ${esc(clsN(p.cls,p.fem))}`:''}</div>
+    <div class="vsn vsnr"><b>${esc(e.name)}</b>рів. ${e.lvl}${e.arch&&e.arch!=='Сюжет'&&!champ?` · ${esc(clsN(e.arch,e.fem))}`:''}</div></div>
     <button class="btn main vsgo" disabled>Зачекай…</button>`;
   document.body.appendChild(el);
   // банер тримається, доки гравець не натисне «В бій!» (або Enter/пробіл); кнопка оживає, коли сцена довантажилась
