@@ -159,7 +159,7 @@ render();
 // ---------- Тихий прогрів картинок: поки гравець на першому екрані, тягнемо те, що знадобиться у вкладках ----------
 const WARM=[];
 function warmImgs(){
-  const s=new Set(['assets/ic3c.webp?v=2','assets/pt2c.webp?v=3','assets/ptrc.webp?v=2','assets/ptr2.jpg?v=1','assets/ptr3.jpg?v=1']);
+  const s=new Set(['assets/ic3c.webp?v=2','assets/pt2c.webp?v=6','assets/ptrc.webp?v=4','assets/ptr2.jpg?v=1','assets/ptr3.jpg?v=1']);
   try{if(p)s.add(`assets/lpc/${RES(heroLook().spr)}.webp`);}catch(e){}
   document.querySelectorAll('[style*="--bg"]').forEach(e=>{const m=/url\(([^)]+)\)/.exec(e.getAttribute('style'));if(m)s.add(m[1].replace(/['"]/g,''));});
   try{if(p){const m=MAIN[p.q.main];s.add(BANNER[m?m.act:9]);s.add(bgPath(DIST[p.loc].bg));}}catch(e){}
