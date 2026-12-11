@@ -111,7 +111,7 @@ const SETI={
 };
 // Речі, які продають лише в одному районі
 const EXI={};function addEx(m,slot,lvl,name,o){const id=addItem(slot,lvl,name,o);ITEMS[id].ex=m;(EXI[m]=EXI[m]||[]).push(id);return id;}
-addEx('sport','boots',4,'Кроси з «Чемпіона», ще з біркою',{a:3,b:{agi:2}});
+addEx('sport','boots',4,'Кроси зі Спорттоварів, ще з біркою',{a:3,b:{agi:2}});
 addEx('sport','helmet',8,'Шолом для велика «Десна»',{a:5,b:{agi:2,int:1}});
 addEx('lombard','ring',6,'Годинник «Слава» від діда',{b:{int:2,end:2}});
 addEx('lombard','ring',11,'Печатка з гербом Здолбунова',{b:{str:2,agi:2,int:2,end:1}});
