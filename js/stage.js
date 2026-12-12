@@ -55,7 +55,7 @@ const FEM_SPR={'Гопнік':'gopf','Мажор':'majf','Айтішнік':'itf
 const ARCH_SPR={'Гопнік':'gopx','Качок':'kachx','Мажор':'majx','Айтішнік':'itx','Авторитет':'kachx'};
 function gearOv(f){return{};}
 // шари одягу поверх базового героя: кадри в атласах assets/lay/lay<N>.webp, координати в LAYM (js/laymap.js)
-const LAY_V=12,layImg=k=>LAYM[k]?img(`assets/lay/lay${LAYM[k][0]}.webp?v=${LAY_V}`):null,LAYF={};
+const LAY_V=13,layImg=k=>LAYM[k]?img(`assets/lay/lay${LAYM[k][0]}.webp?v=${LAY_V}`):null,LAYF={};
 function layFr(k,cell){let m=LAYF[k];if(!m){m=LAYF[k]={};const a=LAYM[k]?LAYM[k][1]:[];for(let i=0;i<a.length;i+=7)m[a[i]]=a.slice(i+1,i+7);}return m[cell];}
 function drawLay(c,k,cell,dx,dy,sc){const li=layImg(k),q=layFr(k,cell);if(!li||!q||!li.complete||!li.naturalWidth)return;sc=sc||1;c.drawImage(li,q[0],q[1],q[2],q[3],dx+q[4]*sc,dy+q[5]*sc,q[2]*sc,q[3]*sc);}
 // для sprBox: шари, зведені в один малий аркуш 1024×768 (як lpc_s), кешуються як blob-URL
