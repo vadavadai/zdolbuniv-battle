@@ -56,6 +56,8 @@ document.addEventListener('click',ev=>{
     case'take':take(k);break;
     case'npc':state.npc=k||null;render();break;
     case'eggok':state.egg=null;render();break;
+    case'eggs':state.eggs=1;render();break;
+    case'eggsx':state.eggs=0;render();break;
     case'rename':{const v=($('rn')&&$('rn').value||'').trim();if(v.length<2){toast('Хоч дві букви');break;}if(p.gold<RENAME_COST())break;p.gold-=RENAME_COST();p.name=v;toast(`Тепер ти ${v}`);save();render();break;}
     case'mtitle':{state.mt=(state.mt||0)+1;if(state.mt>=7){state.mt=0;if(!egg('map','Привіт зі Здолбунова','Сім разів тицьнув у назву міста. Здолбунів тебе помітив. З поштової скриньки на автостанції випадає стара листівка.',{item:EGGI.card})){toast('Здолбунів і так тебе знає');}render();}break;}
     case'inst':instStart(k);break;case'instgo':instGo();break;case'instquit':instQuit();break;case'instpot':instPot();break;

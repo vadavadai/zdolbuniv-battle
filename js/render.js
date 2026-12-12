@@ -2,7 +2,11 @@
 function syncWorld(){if(!p)return;const h=p.q.flags.horvat,N=DIST.negry;
   if(h&&h!=='joined'&&h!=='stayed'){N.host='Дикій';N.tav='Наливайка на вокзалі';}else{N.host='Зюзік';N.tav='Наливайка на вокзалі';}}
 const EGGS=7;const RENAME_COST=()=>50*p.lvl;
-function egg(k,t,txt,rw){if(!p||(p.eggs=p.eggs||[]).includes(k))return false;p.eggs.push(k);if(rw)giveRw(rw);state.egg={t,txt,rw:rw?rwText(rw):'',n:p.eggs.length};save();return true;}
+function egg(k,t,txt,rw){if(!p||(p.eggs=p.eggs||[]).includes(k))return false;p.eggs.push(k);(p.eggT=p.eggT||{})[k]=[t,txt];if(rw)giveRw(rw);state.egg={t,txt,rw:rw?rwText(rw):'',n:p.eggs.length};save();return true;}
+const EGG_T={map:'Привіт зі Здолбунова',dice:'Зміїні очі',klima:'Учень Сєрьоги',loser:'Чарка для хоробрості',name:'Знайоме ім’я',cowboy:'Ковбой Равновєсія',coliad:'Засіяно'};
+function viewEggs(){const got=p.eggs||[],T=p.eggT||{},li=got.map(k=>{const e=T[k];return `<li><b>${esc(e?e[0]:EGG_T[k]||k)}</b>${e?`<p class="say">${e[1]}</p>`:''}</li>`;}).join('')+'<li class="egg-x">???</li>'.repeat(Math.max(0,EGGS-got.length));
+  return `<div class="modal" role="dialog" aria-label="Великодки"><div class="panel egg pop" style="max-width:520px;width:100%;max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:10px">
+  <div class="lbl">🥚 Великодки ${got.length} з ${EGGS}</div><ol class="egg-l">${li}</ol><button class="btn main" data-act="eggsx" style="align-self:flex-start">Закрити</button></div></div>`;}
 function viewEgg(){const E=state.egg;return `<div class="modal" role="dialog" aria-label="Великодка"><div class="panel egg pop" style="max-width:480px;width:100%;display:flex;flex-direction:column;gap:10px">
   <div class="lbl">🥚 Великодка ${E.n} з ${EGGS}</div><h2>${E.t}</h2><p class="say">${E.txt}</p>${E.rw?`<p class="coin">${E.rw}</p>`:''}<button class="btn main" data-act="eggok" style="align-self:flex-start">Ха</button></div></div>`;}
 const NAME_EGG={'тоха':['Двійник','Сєрий примружується: «Тоха? Ти ж пропав… А, ні, ти інший Тоха. У Здолбунові їх як собак. Тримай, за ім’я».',{potions:2}],
@@ -18,7 +22,7 @@ function render(){applySetGrades(p&&p.sg);if(p)document.documentElement.classNam
   if(state.screen==='create')a.innerHTML=viewCreate();
   else if(state.screen==='fight'){a.innerHTML=viewHeader(true)+viewFight()+chestOverlay();Stage.attach($('stageHost'));fitStage();}
   else{if(!state.scene&&p.kia&&p.kia.cq)kiaPlay();if(!state.scene&&!p.q.msg&&sceneAct()>(p.seenAct||0))state.scene={act:sceneAct(),i:0};
-    checkEggs();a.innerHTML=viewHeader(false)+viewTabs()+`<div class="citybody">${(MBAR='',viewCity())}</div>`+MBAR+(state.travel?viewTravel():state.scene?viewScene():'')+(!p.cls&&!state.scene&&!state.travel?viewClassModal():'')+(p.cls&&!state.scene&&!state.travel&&!p.q.msg?viewGrowModal():'')+(state.egg&&!state.scene&&!state.travel?viewEgg():'');if($('doll'))ensureLoop();if(state.scene){typeScene();state.scene.sh=1;}}
+    checkEggs();a.innerHTML=viewHeader(false)+viewTabs()+`<div class="citybody">${(MBAR='',viewCity())}</div>`+MBAR+(state.travel?viewTravel():state.scene?viewScene():'')+(!p.cls&&!state.scene&&!state.travel?viewClassModal():'')+(p.cls&&!state.scene&&!state.travel&&!p.q.msg?viewGrowModal():'')+(state.egg&&!state.scene&&!state.travel?viewEgg():'')+(state.eggs&&!state.egg&&!state.scene&&!state.travel?viewEggs():'');if($('doll'))ensureLoop();if(state.scene){typeScene();state.scene.sh=1;}}
 }
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600);}
 
@@ -215,7 +219,7 @@ function bonusSummary(d){const dm=(setN('ash')>=2?18:0)+(setN('adidas')>=2?15:0)
   return `<h3 style="margin:16px 0 4px">Бонуси від речей, сетів і талантів</h3>
   <dl class="kv bsum">${row('Бонус до криту','+'+d.critB+'%')}${row('Крит проти рівного','≈'+sideCh(1,1,d.critB,75)+'%')}${row('Бонус до ухилу','+'+d.dodgeB+'%')}${row('Ухил проти рівного','≈'+sideCh(1,1,d.dodgeB,60)+'%')}${row('Вампіризм',d.vamp+'%','лікує частку завданої шкоди')}${row('Шипи',d.thorns+'%','повертає частку отриманої шкоди')}
   ${dm?row('Шкода','+'+dm+'%'):''}${row('Блок','2 зони з 5','≈40% випадкових ударів')}${wall?row('Удари крізь блок','−'+wall+'%'):''}${d.wc?row('Зброя',WC[d.wc].name,WC[d.wc].desc):''}
-  ${p.cls?row('Клас',p.cls,PERK_P[p.cls].d):''}${(p.eggs||[]).length?row('Великодки',`${p.eggs.length} з ${EGGS}`):''}</dl>
+  ${p.cls?row('Клас',p.cls,PERK_P[p.cls].d):''}${(p.eggs||[]).length?row('Великодки',`<button class="btn sm" data-act="eggs">${p.eggs.length} з ${EGGS}</button>`):''}</dl>
   ${sets.length?`<div style="margin-top:8px">${sets.map(([k,n])=>`<div class="item-meta"><b class="rarS${sTier(k)}">${SETS[k].n}</b> ${n}/4: ${SETS[k].b2}${n>=4?'; '+SETS[k].b4:''}</div>`).join('')}</div>`:''}`;}
 const SLOT_PH={weapon:'Битка з Базарчіка',helmet:'Бейс',armor:'Пусєр',belt:'Ремінь з Базарчіка',boots:'Берці від дядька',ring:'Печатка з монетки',charm:'Печатка з монетки'};
 const tierCls=it=>it.set?'tS'+(it.st||1):'t'+(it.rar||0);

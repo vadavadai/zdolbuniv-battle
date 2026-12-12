@@ -469,3 +469,9 @@ html{-webkit-tap-highlight-color:transparent}
  .charcols>.ccol>*{order:3}
  .charcols .cheq{order:1}.charcols .bagp{order:2}
 }
+
+/* список великодок */
+.egg-l{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+.egg-l li b{display:block}
+.egg-l .say{margin:4px 0 0;font-size:13px}
+.egg-l .egg-x{color:var(--muted,#888);letter-spacing:2px}
