@@ -55,7 +55,7 @@ const FEM_SPR={'Гопнік':'gopf','Мажор':'majf','Айтішнік':'itf
 const ARCH_SPR={'Гопнік':'gopx','Качок':'kachx','Мажор':'majx','Айтішнік':'itx','Авторитет':'kachx'};
 function gearOv(f){return{};}
 // шари одягу поверх базового героя: кадри в атласах assets/lay/lay<N>.webp, координати в LAYM (js/laymap.js)
-const LAY_V=14,layImg=k=>LAYM[k]?img(`assets/lay/lay${LAYM[k][0]}.webp?v=${LAY_V}`):null,LAYF={};
+const LAY_V=15,layImg=k=>LAYM[k]?img(`assets/lay/lay${LAYM[k][0]}.webp?v=${LAY_V}`):null,LAYF={};
 function layFr(k,cell){let m=LAYF[k];if(!m){m=LAYF[k]={};const a=LAYM[k]?LAYM[k][1]:[];for(let i=0;i<a.length;i+=7)m[a[i]]=a.slice(i+1,i+7);}return m[cell];}
 function drawLay(c,k,cell,dx,dy,sc){const li=layImg(k),q=layFr(k,cell);if(!li||!q||!li.complete||!li.naturalWidth)return;sc=sc||1;c.drawImage(li,q[0],q[1],q[2],q[3],dx+q[4]*sc,dy+q[5]*sc,q[2]*sc,q[3]*sc);}
 // для sprBox: шари, зведені в один малий аркуш 1024×768 (як lpc_s), кешуються як blob-URL
@@ -328,7 +328,9 @@ const FIX_PT={'Олексійович':KUZ_PT,'Дід Толік':'dtolik','Ол
 // число — обличчя з ptrc, рядок — ключ у pt2c
 const fixPt=(v,cls)=>typeof v==='string'?ptImg(v,cls):rptImg(v,cls);
 const EV_PT={brawl:13,merchant:39,healer:11,thief:14,veteran:28};
-const heroPt=cls=>rptImg((p&&p.fem?HERO_PT_F:HERO_PT)[(p&&p.pt)||0],cls);
+// у катсценах — великий портрет з pth (4x2 по 512: рядок 0 хлопці, 1 дівчата)
+const heroPt=cls=>{const f=p&&p.fem?1:0,j=(p&&p.pt)||0,i=(f?HERO_PT_F:HERO_PT)[j];if(!/\bcpt\b/.test(cls||''))return rptImg(i,cls);
+  return `<span class="npt ph ${RPT_FR.includes(i)?'fr':RPT_FL.includes(i)?'fl':''} ${cls}" style="background-position:${j/3*100}% ${f*100}%"></span>`;};
 // звичайні суперники: свій портрет на кожен варіант спрайта (ptr2: 24 чоловічі, потім 24 жіночі; рядок — клас, стовпець — колір)
 const RPT2_ROW={'Айтішнік':0,'Гопнік':1,'Качок':2,'Мажор':3};
 // портрети другого бійця класу — атлас ptr3, індекси від 48

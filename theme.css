@@ -475,3 +475,7 @@ html{-webkit-tap-highlight-color:transparent}
 .egg-l li b{display:block}
 .egg-l .say{margin:4px 0 0;font-size:13px}
 .egg-l .egg-x{color:var(--muted,#888);letter-spacing:2px}
+
+/* катсцени: спрайт стоїть, без анімації */
+.cspr .spr{animation:none!important}
+.cpanel .npt.cpt.ph{background-image:url(assets/pth.webp?v=1);background-size:400% 200%}
