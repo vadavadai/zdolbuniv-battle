@@ -479,3 +479,117 @@ html{-webkit-tap-highlight-color:transparent}
 /* катсцени: спрайт стоїть, без анімації */
 .cspr .spr{animation:none!important}
 .cpanel .npt.cpt.ph{background-image:url(assets/pth.webp?v=1);background-size:400% 200%}
+
+
+/* Повноекранна катсцена */
+.scene.cf{display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:100%;align-items:stretch;background:#151318;color:#fff7e4;isolation:isolate;animation:none;overflow:hidden;z-index:100}
+.cf-panel{container-type:size;overflow:hidden;isolation:isolate;position:relative;cursor:pointer}
+.cf-bg,.cf-panel:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cf-bg{filter:brightness(.8);animation:cf-dolly 6s ease-out both;z-index:-2}
+.cf-panel:before{content:"";background:radial-gradient(#110d192d 1px,transparent 1px) 0 0/5px 5px,radial-gradient(ellipse at center,transparent 48%,#10091570);z-index:-1}
+.cf-indoor .cf-bg{filter:brightness(.59) saturate(.8)}
+.cf-actor{position:absolute;--size:min(62cqw,105cqh,780px);width:var(--size);aspect-ratio:1;bottom:-4%;left:calc(24% - var(--size)/2);filter:drop-shadow(5px 6px #161119b0);animation:cf-enter .32s ease-out both}
+.cf-r .cf-actor{left:auto;right:calc(24% - var(--size)/2)}
+.cf-wide .cf-actor{--size:min(52cqw,88cqh,680px)}
+.cf-close .cf-actor{--size:min(75cqw,124cqh,920px);bottom:-21%}
+.cf-hit .cf-actor{animation:cf-impact .38s ease-out both}
+.cf .cf-actor .npt.cpt,.cf-emotion{display:block;position:absolute;inset:0;transform:none;width:100%;height:100%;border:none!important;box-shadow:none!important;background-color:transparent;background-image:url(assets/pt2h.webp?v=3)}
+.cf .cf-actor .npt.cpt.ph{background-image:url(assets/pth.webp?v=1);background-size:400% 200%}
+.cf .cf-actor .npt.cpt.rp{background-image:url(assets/ptrc.webp?v=5)}
+.cf .cf-actor .cf-emotion{background-image:url(assets/pt2e.webp?v=1)}
+.cf-l .cf-actor .npt.fl,.cf-r .cf-actor .npt.fr,.cf-l .cf-actor .cf-turn,.cf-r .cf-actor .cf-forward{transform:scaleX(-1)}
+.cf-say,.cf-caption{position:absolute;top:15%;left:48%;width:46%;box-sizing:border-box;isolation:isolate;padding:.85em 1em;font:900 clamp(18px,min(2.65cqw,5cqh),40px)/1.18 system-ui,sans-serif;text-align:center;text-wrap:balance;overflow-wrap:anywhere;color:#18131c;transform:rotate(-1.6deg);animation:cf-pop .27s .1s both}
+.cf-r .cf-say{left:6%;transform:rotate(1.6deg)}
+.cf-say.cf-long{font-size:clamp(16px,min(2.25cqw,4cqh),34px)}
+.cf-say.cf-short{font-size:clamp(19px,min(3.25cqw,6cqh),48px);top:22%}
+.cf-say svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;filter:drop-shadow(4px 5px #16111b)}
+.cf-caption{top:auto;left:6%;bottom:10%;width:68%;background:#ffd078;border:4px solid #16111b;box-shadow:5px 6px #16111b;font-style:italic;text-align:left}
+.cf-action .cf-caption{left:49%;width:45%;bottom:17%}
+.cf-fx{position:absolute;right:7%;bottom:10%;font:italic 1000 5cqw system-ui;color:#ffd563;-webkit-text-stroke:.35cqw #16111b;paint-order:stroke;transform:rotate(-8deg);animation:cf-impact .35s both}
+.cf-r .cf-fx{right:auto;left:7%}
+.cf-controls{display:flex;align-items:center;gap:12px;padding:10px 4% max(10px,env(safe-area-inset-bottom));border-top:4px solid #09080a;font:bold 16px system-ui}
+.cf-controls span{margin-right:auto;text-transform:uppercase;font-weight:900;font-style:italic;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.cf-controls small{font:bold 14px monospace;white-space:nowrap}
+.cf-controls button{background:#312d35;color:#fff6df;border:0;border-radius:3px;font:bold 15px system-ui;padding:10px 16px;cursor:pointer;white-space:nowrap}
+.cf-controls button:last-child{background:#ffcd50;color:#17121b}
+.cf-controls button:hover{filter:brightness(1.14)}
+@keyframes cf-enter{from{translate:0 10%;opacity:0}}
+@keyframes cf-impact{from{scale:.83}65%{scale:1.045}85%{scale:.99}}
+@keyframes cf-dolly{to{transform:scale(1.07)}}
+@keyframes cf-pop{from{scale:.72;opacity:0}75%{scale:1.025}}
+@media(max-width:760px){
+ .cf-controls{gap:7px;padding:7px 3% max(7px,env(safe-area-inset-bottom))}
+ .cf-controls button{padding:10px;font-size:13px}
+ .cf-controls span{font-size:12px}
+ .cf-controls small{font-size:12px}
+}
+@media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:1/1){
+ .cf .cf-say,.cf .cf-caption{top:6%;left:5%;width:90%;padding:.82em;font-size:clamp(16px,min(5.1cqw,3.85cqh),34px)}
+ .cf .cf-caption{top:auto;bottom:10%}
+ .cf .cf-say{top:clamp(5%,calc(100cqh - 132cqw),18%)}
+ .cf-wide .cf-say{top:clamp(5%,calc(100cqh - 122cqw),21%)}
+ .cf.cf-action .cf-actor{bottom:7%;--size:min(150cqw,88cqh)}
+ .cf.cf-action.cf-wide .cf-actor{bottom:9%;--size:min(119cqw,77cqh)}
+ .cf-action .cf-caption{bottom:5%}
+ .cf .cf-say.cf-long{top:clamp(3%,calc(100cqh - 155cqw),9%);font-size:clamp(15px,min(4.65cqw,3.48cqh),29px)}
+ .cf .cf-say.cf-short{font-size:min(6.4cqw,5cqh)}
+ .cf .cf-actor{--size:min(137cqw,73cqh);left:calc(43% - var(--size)/2);bottom:-5%}
+ .cf-wide .cf-actor{--size:min(110cqw,65cqh)}
+ .cf-close .cf-actor{--size:min(152cqw,84cqh);bottom:-14%}
+ .cf-r .cf-actor{left:auto;right:calc(43% - var(--size)/2)}
+ .cf-fx{font-size:9cqw;bottom:6%}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .cf-controls{padding:4px 3%}.cf-controls button{padding:6px 10px}
+ .cf .cf-say,.cf .cf-caption{font-size:clamp(13px,2.35cqw,18px);padding:.65em;top:9%}
+ .cf .cf-caption{top:auto}
+}
+@media(prefers-reduced-motion:reduce){.scene.cf,.cf *{animation:none!important;transition:none!important}}
+
+/* Ілюстрації катсцен і повідомлення зі старого телефона */
+.cf-blat{position:absolute;inset:0;background:url(assets/bg/comic/hd.webp) center/contain no-repeat}
+.cf-r .cf-blat{transform:scaleX(-1)}
+.cf-blat.cf-speaking:after{content:"";position:absolute;inset:0;background:url(assets/bg/comic/blat.webp) center/contain no-repeat;mask-image:radial-gradient(ellipse 9.6% 6% at 54% 45.4%,#000 73%,transparent)}
+.cf-phone .cf-panel{background:linear-gradient(120deg,#284347,#0d1a21)}
+.cf-phone .cf-bg{clip-path:polygon(56% 0,100% 0,100% 100%,45% 100%);filter:brightness(.74) saturate(.72)}
+.cf-message{box-sizing:border-box;position:absolute;left:5%;top:50%;translate:0 -50%;transform:rotate(-2deg);width:42%;background:repeating-linear-gradient(#12190c0a 0 1px,transparent 1px 4px),#ced7ac;color:#162c2b;padding:.95em;border:.42em solid #15131a;border-radius:.7em;box-shadow:6px 7px #14121966;font:bold clamp(14px,min(2.28cqw,4.3cqh),33px)/1.2 monospace;animation:cf-pop .29s both}
+.cf-message strong{display:block;font:900 .69em system-ui;text-transform:uppercase;padding-bottom:.55em;margin-bottom:.85em;border-bottom:2px solid}
+.cf-plate .cf-bg{filter:none;object-position:30% 40%}
+.cf-plate.cf-r .cf-bg{object-position:74% 40%}
+.cf-plate .cf-caption,.cf-plate .cf-say{top:12%;bottom:auto;left:51%;width:43%;font-size:clamp(15px,min(2.5cqw,4.65cqh),38px)}
+.cf-plate.cf-r .cf-say{left:6%;width:39%}
+.cf-plate.cf-close .cf-say{left:61%;width:35%;top:35%}
+@media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:1/1){
+ .cf-phone .cf-bg{clip-path:polygon(0 46%,100% 35%,100% 100%,0 100%)}
+ .cf-message{top:5%;translate:none;width:90%;font-size:min(4.65cqw,3.15cqh)}
+ .cf-phone .cf-actor{--size:min(114cqw,59cqh)}
+ .cf-plate .cf-panel{background:#19252d}
+ .cf-plate .cf-bg{top:32%;height:68%;object-position:22% center;transform-origin:center top;animation:none}
+ .cf-plate.cf-r .cf-bg{object-position:78% center}
+ .cf-plate.cf-close .cf-bg{object-position:35% center}
+ .cf.cf-plate .cf-say,.cf.cf-plate .cf-caption{left:5%;width:90%;top:15%;bottom:auto;translate:0 -50%;font-size:min(5.2cqw,3.8cqh)}
+ .cf.cf-plate .cf-caption{font-size:min(5.8cqw,4.6cqh)}
+}
+@media(prefers-reduced-motion:reduce){.cf-message{animation:none!important}}
+
+.cf-detail{display:none}
+@media(max-aspect-ratio:4/5){
+ .cf-detail{display:block;position:absolute;bottom:-1%;left:-2%;width:52cqw;height:36cqw;background-size:285% auto;transform:rotate(4deg);outline:4px solid #16111b}
+}
+
+.cf .cf-actor .cf-emotion,.cf-review .cf-emotion{background-image:url(assets/pt2e.webp?v=1);background-size:600% 600%;background-repeat:no-repeat}
+.cf-controls select{min-width:0;padding:6px 2px;color:#ffda83;background:#17151a;border:0;font:bold 14px system-ui}
+.cf-controls select:first-child{flex:1}
+.cf-controls select+select{width:48px;flex:none}
+.cf-review{position:fixed;inset:0;overflow:auto;z-index:99999;background:#17151a;color:#fff8e6;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;padding:18px;font:700 17px system-ui}
+.cf-review nav{grid-column:1/-1}
+.cf-review a{color:#ffd078}
+.cf-review figure{margin:0;background:#302935;text-align:center}
+.cf-review .cf-emotion,.cf-review img{position:relative;display:block;width:100%;height:auto;aspect-ratio:1}
+.cf-review img{aspect-ratio:16/9;object-fit:cover}
+.cf-review figcaption{padding:10px}
+.cf-panel:has(.cf-caption) .cf-fx{top:9%;bottom:auto}
+@media(max-width:760px){.cf-controls:has(select){gap:4px;padding-inline:2%}.cf-controls select{font-size:12px}.cf-controls:has(select) button{padding:9px 6px}}
+
+/* у катсцені кнопка режиму бога вгорі, щоб не закривала «Далі» */
+body:has(.scene.cf) #godb{top:10px;bottom:auto}

@@ -88,9 +88,9 @@ document.addEventListener('click',ev=>{
     case'merch':state.shopM=k;render();break;
     case'cons':{const c=CONS[k],pr=c.pr(p.lvl),fx=c.now?[]:(c.fx||[k]);p.buffs=p.buffs||{};if(p.gold<pr||(c.now?!(p.tired>0):fx.every(x=>p.buffs[x])))return;p.gold-=pr;fx.forEach(x=>p.buffs[x]=1);if(c.tired)addTired(-c.tired);toast(c.now?`${c.n}: втома відступає`:`${c.n}: подіє в наступному бою`);save();render();break;}
     case'buyrare':{const R=p.rare&&ITEMS[p.rare.id];if(!R||p.rare.sold)return;const pr=Math.round(R.price*1.5);if(p.gold<pr)return;p.gold-=pr;p.bag.push(R.id);p.rare.sold=true;toast(`Куплено: ${R.name}`);save();render();break;}
-    case'scnext':{const sc=state.scene;if(!sc)break;const frs=scFr(sc);if(typeT){clearInterval(typeT);typeT=null;$('scTxt').textContent=frs[sc.i].t;break;}
+    case'scnext':{const sc=state.scene;if(!sc)break;const frs=scFr(sc);
       if(sc.i<frs.length-1){sc.i++;render();}else{if(!sc.frames)p.seenAct=sc.act;state.scene=null;save();render();}break;}
-    case'scskip':if(state.scene){clearInterval(typeT);typeT=null;const sc=state.scene;if(!sc.frames)p.seenAct=sc.act;
+    case'scskip':if(state.scene){const sc=state.scene;if(!sc.frames)p.seenAct=sc.act;
       else if(sc.ending&&!scFr(sc)[sc.i].end){sc.i=scFr(sc).length-1;render();break;}state.scene=null;save();render();}break;
     case'replayend':state.scene={cut:'end',i:0,frames:endingCut(),act:9,ending:1};render();break;
     case'chest':if(state.fight&&!state.fight.chestOpen){const F0=state.fight;F0.chestShow=true;if(REDUCED){F0.chestOpen=true;F0.chestFx=1;render();break;}F0.chestOpen='shake';render();setTimeout(()=>{if(state.fight===F0&&F0.chestOpen==='shake'){F0.chestOpen=true;render();if(navigator.vibrate)try{navigator.vibrate(F0.over&&ITEMS[F0.over.loot].rar==2?[60,40,120]:40)}catch(e){}setTimeout(()=>{F0.chestFx=1;},1700);}},950);}break;
