@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Герой 02 · Здолбунів LAB</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="redraw/style.css">
+<header><strong>ЗДОЛБУНІВ / LAB</strong><nav><a href="./">Атлет</a><a href="gallery.html">8 персонажів</a><a href="attacks.html">Удари</a><a href="idle.html">Примірочна</a></nav></header>
+<main>
+  <section class="title">
+    <div class="portrait" role="img" aria-label="Другий портрет із гри"></div>
+    <div><strong>ПОРТРЕТ 02</strong><h1>Головний герой</h1></div>
+  </section>
+  <section class="pair">
+    <figure><figcaption>Оригінал</figcaption><canvas width="300" height="280" aria-label="Спрайт основної гри"></canvas></figure>
+    <figure><figcaption>Перемальовка</figcaption><canvas width="300" height="280" aria-label="Спрайт за портретом 02"></canvas></figure>
+  </section>
+  <p id="status" role="status">Завантаження кадрів…</p>
+  <fieldset disabled>
+    <div class="buttons" id="moves" aria-label="Рухи"></div>
+    <div class="bar">
+      <div class="buttons">
+        <button id="prev" aria-label="Попередній кадр">←</button>
+        <button id="play">Пауза</button>
+        <button id="next" aria-label="Наступний кадр">→</button>
+        <select aria-label="Швидкість"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
+      </div>
+      <output aria-live="off"></output>
+    </div>
+    <div id="frames" aria-label="Кадри руху"></div>
+    <div class="buttons gear">
+      <span>Спорядження</span>
+      <button data-item="a_brigada" aria-pressed="true">Куртка</button>
+      <button data-item="f_nike" aria-pressed="true">Кросівки</button>
+    </div>
+  </fieldset>
+</main>
+<script src="../js/laymap.js"></script>
+<script src="redraw/compare.js?v=3"></script>
+</html>
