@@ -22,9 +22,42 @@ dialog{background:#191f2d;color:white;border:1px solid #48556b;padding:0;border-
 dialog::backdrop{background:#060810dd}
 dialog button{width:100%;padding:12px;border-radius:0}
 @media(max-width:800px){main{grid-template-columns:repeat(2,1fr);gap:10px}div{font-size:14px;padding:10px 6px;gap:6px}footer,header,p{font-size:14px}}
+#cast{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:3%;max-width:720px;margin:0 auto 24px}article{text-align:center}#cast h2{font-size:clamp(15px,3vw,22px);margin:0 0 10px}#cast nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#original,#cast button{background:#202636 url(../assets/pth.webp) no-repeat;background-size:400% 200%;aspect-ratio:1;border-radius:8px}#original{padding:0;margin:0 auto 12px;width:90%}#cast button[aria-pressed=true]{border:2px solid #bafb59}aside{background:url(fighters.png) no-repeat;background-size:400% auto;aspect-ratio:1/1.94;image-rendering:pixelated;border-radius:12px;width:100%;max-width:280px;justify-self:center}
 </style>
 <header><strong>ЗДОЛБУНІВ / LAB</strong><a href="attacks.html">Анімації ударів →</a></header>
-<h1>Образ героя</h1>
+<h1>Від портрета до бійця</h1>
+<p>Обери обличчя зі стартового меню, щоб порівняти ігровий портрет та ескіз у бойовій стійці.</p>
+<section id="cast">
+  <article>
+    <h2 id="name" aria-live="polite"></h2>
+    <div id="original" role="img" aria-label="Портрет із гри"></div>
+    <nav aria-label="Обличчя героя"></nav>
+  </article>
+  <aside role="img" aria-label="Піксельний ескіз у повний зріст"></aside>
+</section>
+<footer>Статичні ескізи · одяг поки вбудований<a href="fighters.png">Усі вісім бійців →</a></footer>
+<script>
+const cast = document.querySelector('#cast');
+const faces = cast.querySelector('nav');
+for (let i = 0; i < 8; i++) {
+  // pth.webp uses the same two rows and p.pt column as heroPt in stage.js.
+  const x = (i % 4) * 100 / 3 + '%';
+  const y = i < 4 ? '0%' : '100%';
+  const title = (i < 4 ? 'Хлопець' : 'Дівчина') + ' · 0' + (i % 4 + 1);
+  const face = document.createElement('button');
+  face.setAttribute('aria-label', title);
+  face.style.backgroundPosition = x + ' ' + y;
+  face.onclick = () => {
+    for (const item of faces.children) item.setAttribute('aria-pressed', String(item === face));
+    cast.querySelector('h2').textContent = title;
+    cast.querySelector('#original').style.backgroundPosition = x + ' ' + y;
+    cast.querySelector('aside').style.backgroundPosition = x + (i < 4 ? ' 0%' : ' 96%');
+  };
+  faces.append(face);
+}
+faces.firstElementChild.click();
+</script>
+<h2>Перші проби стилю</h2>
 <p>Одна бойова стійка, чотири стилі. Натисни на героя, щоб роздивитися деталі.</p>
 <main>
 <button style="--pos:0%"><span></span><div><b>A</b>Ретро</div></button>
