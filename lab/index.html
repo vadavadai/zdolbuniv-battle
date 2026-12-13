@@ -1,7 +1,48 @@
-<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Animation Lab v0.7</title><style>body{background:#151820;color:#eee;font:16px system-ui;margin:16px auto;padding:0 12px;max-width:850px}canvas{width:100%;height:auto;display:block;background:#272832;border-radius:10px}button,select{background:#303b4d;color:white;border:1px solid #65748a;border-radius:8px;padding:12px;font:inherit}section{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}label{display:block;margin:10px 0}small{color:#b8c1cf}h1{font-size:24px}</style><h1>Animation Lab v0.7</h1><canvas id="cv" width="800" height="420"></canvas>
-<section><select id="zone"><option value="high">Верх</option><option value="mid">Центр</option><option value="low" selected>Низ</option></select><select id="result"><option value="hit">Звичайний</option><option value="crit">Крит</option><option value="pierce">Пробиття</option><option value="block">Блок</option><option value="dodge">Ухил</option></select><select id="view"><option value="fight">Бій</option><option value="solo">Один герой</option></select></section>
-<section><button id="play">▶ Запустити</button><button id="pause">Пауза</button><button id="prev">− кадр</button><button id="next">+ кадр</button></section>
-<label>Швидкість <input id="speed" type="range" min="0.25" max="2" step="0.25" value="1"><span id="rate">1×</span></label>
-<label><input id="loop" type="checkbox" checked> Повторювати</label><p id="status">Завантаження…</p><small>Покадрові атаки одного героя. Супротивник — дзеркальний тестовий спрайт; реакція та ефекти умовні. Одяг вбудований, незалежні шари ще не готові.</small>
-<script src="lab.js"></script>
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Стиль героя · Битва за Здолбунів</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:clamp(16px,4vw,56px);max-width:1260px;background:#0c0f17;color:#f3f5fa;font:16px/1.5 system-ui,sans-serif}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #303544;padding-bottom:18px}
+strong,b{font:bold 14px monospace;letter-spacing:1px;color:#bafb59}
+a{color:#d2daeb;text-underline-offset:4px}
+h1{font-size:clamp(32px,5vw,60px);letter-spacing:-.045em;line-height:1.1;margin:36px 0 8px}
+p,footer{color:#b6bed0;margin:0 0 24px}
+main{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+button{background:#191f2d;color:inherit;font:inherit;cursor:pointer;border:1px solid #333d51;border-radius:14px;padding:0;overflow:hidden}
+button:hover,button:focus-visible{border-color:#bafb59}
+span{display:block;aspect-ratio:1/1.8;background:url(styles.png) var(--pos) center / 400% auto no-repeat;image-rendering:pixelated}
+div{display:flex;align-items:center;gap:10px;padding:14px 12px;font-weight:650;border-top:1px solid #333d51;pointer-events:none}
+b{background:#293727;padding:5px 8px;border-radius:5px}
+dialog{background:#191f2d;color:white;border:1px solid #48556b;padding:0;border-radius:16px;width:min(90vw,42vh)}
+dialog::backdrop{background:#060810dd}
+dialog button{width:100%;padding:12px;border-radius:0}
+@media(max-width:800px){main{grid-template-columns:repeat(2,1fr);gap:10px}div{font-size:14px;padding:10px 6px;gap:6px}footer,header,p{font-size:14px}}
+</style>
+<header><strong>ЗДОЛБУНІВ / LAB</strong><a href="attacks.html">Анімації ударів →</a></header>
+<h1>Образ героя</h1>
+<p>Одна бойова стійка, чотири стилі. Натисни на героя, щоб роздивитися деталі.</p>
+<main>
+<button style="--pos:0%"><span></span><div><b>A</b>Ретро</div></button>
+<button style="--pos:29.3%"><span></span><div><b>B</b>Класична RPG</div></button>
+<button style="--pos:62.6%"><span></span><div><b>C</b>Файтинг</div></button>
+<button style="--pos:98%"><span></span><div><b>D</b>Мультяшний</div></button>
+</main>
+<footer>Ескізи для вибору стилю · без анімації та шарів одягу<a href="styles.png">Усі ескізи в оригіналі →</a></footer>
+<dialog aria-label="Збільшений ескіз"><span></span><button>Закрити</button></dialog>
+<script>
+const preview = document.querySelector('dialog');
+for (const card of document.querySelectorAll('main button')) {
+  card.onclick = () => {
+    preview.style.setProperty('--pos', card.style.getPropertyValue('--pos'));
+    preview.setAttribute('aria-label', card.innerText);
+    preview.showModal();
+  };
+}
+preview.onclick = () => preview.close();
+</script>
 </html>
