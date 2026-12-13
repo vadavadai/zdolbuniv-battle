@@ -53,7 +53,7 @@ async function heroPull(){
     Hero.ready=true;heroPush();
   }catch(e){Cloud.err='Хмара не відповідає';cloudRe();}
 }
-async function heroAdopt(c){const o=JSON.parse(await zbUnpack(c.d));o.syncT=c.t;try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}location.reload();}
+async function heroAdopt(c){const o=JSON.parse(await zbUnpack(c.d));o.syncT=c.t;cloudBye();try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}location.reload();}
 // Що ввів гравець: код героя (8 знаків) або старий довгий код ZB1:…
 async function codeRead(v){
   v=String(v||'').trim();
@@ -90,7 +90,10 @@ async function cloudPull(){
     cloudAsk(c,m);
   }catch(e){Cloud.hold=false;Cloud.err='Хмара не відповідає';cloudRe();}
 }
-async function cloudAdopt(code){const s=await zbUnpack(code);try{localStorage.setItem(KEY,s);}catch(e){}location.reload();}
+// Перед перезавантаженням: стара копія в пам'яті вже нічого не пише (таймер автозбереження затер би щойно взятий сейв)
+function cloudBye(){save=function(){};clearTimeout(Cloud.t);clearTimeout(Hero.t);Cloud.t=Hero.t=null;Hero.ready=false;}
+// Взятий з акаунта сейв — свіжіший за код героя: syncT=зараз, інакше heroPull одразу підмінить його версією з коду і вікно вискочить знову
+async function cloudAdopt(code){const o=JSON.parse(await zbUnpack(code));o.syncT=Date.now();cloudBye();try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}location.reload();}
 async function cloudPush(){
   if(Cloud.st!=='in'||Cloud.hold||!p)return;clearTimeout(Cloud.t);Cloud.t=null;
   try{const s=localStorage.getItem(KEY);if(!s)return;
