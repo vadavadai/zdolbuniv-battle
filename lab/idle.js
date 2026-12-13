@@ -7,7 +7,12 @@ const play = document.querySelector('#play');
 const layers = ['body', 'face', 'hair', 'shirt', 'pants', 'shoes'];
 const colors = ['Бордовий', 'Синій', 'Графіт'];
 const labels = {shirt:'Майка', pants:'Штани', shoes:'Кросівки'};
-const choice = {shirt:0, pants:0, shoes:0};
+const gear = {
+  coat:['Верхній одяг','Без куртки','Спортивна куртка'],
+  hand:['Зброя','Без зброї','Біта'],
+  hat:['Голова','Без кепки','Кепка']
+};
+const choice = {coat:0, hand:0, hat:0, shirt:0, pants:0, shoes:0};
 const strips = {};
 const size = 128;
 let pose = 0;
@@ -42,6 +47,7 @@ function draw() {
   function tile(name, x, y, w, h, lift = 0, dx = 0) {
     ctx.drawImage(strips[name][choice[name] || 0], x,y,w,h,x+dx,y-lift,w,h);
   }
+  if (choice.hand) equipment.hand(ctx,far);
   tile('pants',0,0,size,size);
   tile('shoes',0,0,size,size);
   // Keep the hem tucked into the waistband throughout the breath.
@@ -62,6 +68,13 @@ function draw() {
     tile('body',40,56,18,10,near);
     tile('body',56,51,10,9,near);
   }
+  if (choice.coat) {
+    equipment.coat(ctx,chest,near,far);
+    tile('body',57,50,9,9,near);
+    tile('body',75,43,10,8,far);
+    tile('face',0,37,75,6,chin);
+  }
+  if (choice.hat) equipment.hat(ctx,chin);
   output.value = (pose + 1) + ' / ' + cycle.length;
 }
 
@@ -118,12 +131,14 @@ async function start() {
     if (image.width !== size * 4 || image.height !== size) throw Error(name);
     strips[name] = labels[name] ? [image, palette(image,true), palette(image,false)] : [image];
   }));
-  for (const [key, label] of Object.entries(labels)) {
+  const controls = {...gear};
+  for (const [key,label] of Object.entries(labels)) controls[key] = [label,...colors];
+  for (const [key, [label,...options]] of Object.entries(controls)) {
     const field = document.createElement('fieldset');
     const legend = document.createElement('legend');
     legend.textContent = label;
     field.append(legend);
-    colors.forEach((color, i) => {
+    options.forEach((color, i) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.layer = key;
