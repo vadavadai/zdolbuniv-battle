@@ -36,7 +36,7 @@ output{font:600 14px monospace;color:#bafb59}
 header nav{display:flex;gap:16px;flex-wrap:wrap}
 @media(max-width:540px){
   #cast{gap:3%;grid-template-columns:46% 51%}
-  article{display:contents}
+  #cast > article{display:contents}
   #name,#original{grid-column:1}
   aside{grid-area:1/2/3/3}
   #name{align-self:end}
@@ -46,9 +46,11 @@ header nav{display:flex;gap:16px;flex-wrap:wrap}
   .controls{margin:0}
 }
 </style>
-<header><strong>ЗДОЛБУНІВ / LAB</strong><nav><a href="punch.html">Удар із курткою</a><a href="attacks.html">Усі удари</a><a href="idle.html">Примірочна</a></nav></header>
+<link rel="stylesheet" href="guard/player.css">
+<script type="module" src="guard/player.js"></script>
+<header><strong>ЗДОЛБУНІВ / LAB</strong><nav><a href="punch.html">Попередній удар</a><a href="attacks.html">Усі удари</a><a href="idle.html">Примірочна</a></nav></header>
 <h1>Від портрета до бійця</h1>
-<p>Обери портрет із гри, щоб побачити персонажа в бойовій стійці.</p>
+<p id="hint"></p>
 <section id="cast">
   <article>
     <h2 id="name" aria-live="polite"></h2>
@@ -60,13 +62,50 @@ header nav{display:flex;gap:16px;flex-wrap:wrap}
       <button id="next" aria-label="Наступний персонаж">→</button>
     </div>
   </article>
-  <aside role="img" aria-label="Піксельний ескіз у повний зріст"></aside>
+  <aside id="still" role="img" aria-label="Піксельний ескіз у повний зріст"></aside>
+  <section id="demo" hidden>
+    <aside id="sketch" hidden role="img" aria-label="Початковий образ другого героя" style="background-position:33.3333% 0"></aside>
+    <section>
+      <button id="compare" aria-pressed="false">Ескіз</button>
+      <button data-gear="tank">Майка</button>
+      <button data-gear="jacket">Куртка</button>
+    </section>
+    <article id="player">
+      <canvas id="scene" width="224" height="256" aria-label="Прямий удар другого героя"></canvas>
+      <section>
+        <button id="back" aria-label="Попередній кадр">←</button>
+        <button id="play">Пауза</button>
+        <button id="forward" aria-label="Наступний кадр">→</button>
+        <select aria-label="Швидкість">
+          <option value=".25">0.25×</option><option value=".5">0.5×</option>
+          <option value="1" selected>1×</option><option value="1.5">1.5×</option>
+        </select>
+      </section>
+      <output aria-live="off">Завантаження…</output>
+      <section id="strip" aria-label="Кадри удару"></section>
+    </article>
+  </section>
 </section>
-<footer>Статичні ескізи · одяг поки вбудований<a href="fighters.png">Усі вісім бійців →</a></footer>
+<footer>Анімація доступна для другого героя.<a href="fighters.png">Усі вісім бійців →</a></footer>
 <script>
 const cast = document.querySelector('#cast');
 const faces = cast.querySelector('nav');
+const demo = document.querySelector('#demo');
+const still = document.querySelector('#still');
+const compare = document.querySelector('#compare');
+const player = document.querySelector('#player');
+const sketch = document.querySelector('#sketch');
 let selected = 0;
+function showSketch(active) {
+  sketch.hidden = !active;
+  player.hidden = selected !== 1 || active;
+  compare.setAttribute('aria-pressed', active);
+  for (const button of demo.querySelectorAll('[data-gear]')) {
+    button.hidden = active;
+  }
+  compare.textContent = active ? 'До анімації' : 'Ескіз';
+}
+compare.onclick = () => showSketch(sketch.hidden);
 for (let i = 0; i < 8; i++) {
   // pth.webp uses the same two rows and p.pt column as heroPt in stage.js.
   const x = (i % 4) * 100 / 3 + '%';
@@ -81,7 +120,13 @@ for (let i = 0; i < 8; i++) {
     for (const item of faces.children) item.setAttribute('aria-pressed', String(item === face));
     cast.querySelector('h2').textContent = title;
     cast.querySelector('#original').style.backgroundPosition = x + ' ' + y;
-    cast.querySelector('aside').style.backgroundPosition = x + ' ' + y;
+    demo.hidden = i !== 1;
+    document.querySelector("#hint").textContent = demo.hidden
+      ? "Ескіз у бойовій стійці. Для перегляду удару вибери другого хлопця."
+      : "Прямий удар. Змінюй одяг під час руху або вибери окремий кадр.";
+    still.hidden = !demo.hidden;
+    showSketch(false);
+    still.style.backgroundPosition = x + ' ' + y;
   };
   faces.append(face);
 }
@@ -92,11 +137,11 @@ function step(delta) {
 document.querySelector('#prev').onclick = () => step(-1);
 document.querySelector('#next').onclick = () => step(1);
 document.addEventListener('keydown', event => {
-  if (event.altKey || event.metaKey || event.ctrlKey || document.querySelector('dialog[open]')) return;
+  if (event.target.closest("#demo") || event.altKey || event.metaKey || event.ctrlKey || document.querySelector('dialog[open]')) return;
   if (event.key === 'ArrowLeft') step(-1);
   if (event.key === 'ArrowRight') step(1);
 });
-faces.firstElementChild.click();
+faces.children[1].click();
 </script>
 <h2>Перші проби стилю</h2>
 <p>Одна бойова стійка, чотири стилі. Натисни на героя, щоб роздивитися деталі.</p>
