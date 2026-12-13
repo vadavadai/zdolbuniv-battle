@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Персонажі · Битва за Здолбунів</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:clamp(14px,3vw,32px);max-width:1040px;background:#0c0f17;color:#f3f5fa;font:16px/1.5 system-ui,sans-serif}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #303544;padding-bottom:18px}
+strong,b{font:bold 14px monospace;letter-spacing:1px;color:#bafb59}
+a{color:#d2daeb;text-underline-offset:4px}
+h1{font-size:clamp(27px,5vw,46px);letter-spacing:-.045em;line-height:1.1;margin:22px 0 8px}
+p,footer{color:#b6bed0;margin:0 0 24px}
+main{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+button{background:#191f2d;color:inherit;font:inherit;cursor:pointer;border:1px solid #333d51;border-radius:14px;padding:0;overflow:hidden}
+button:hover,button:focus-visible{border-color:#bafb59}
+span{display:block;aspect-ratio:1/1.8;background:url(styles.png) var(--pos) center / 400% auto no-repeat;image-rendering:pixelated}
+div{display:flex;align-items:center;gap:10px;padding:14px 12px;font-weight:650;border-top:1px solid #333d51;pointer-events:none}
+b{background:#293727;padding:5px 8px;border-radius:5px}
+dialog{background:#191f2d;color:white;border:1px solid #48556b;padding:0;border-radius:16px;width:min(90vw,42vh)}
+dialog::backdrop{background:#060810dd}
+dialog button{width:100%;padding:12px;border-radius:0}
+@media(max-width:800px){main{grid-template-columns:repeat(2,1fr);gap:10px}div{font-size:14px;padding:10px 6px;gap:6px}footer,header,p{font-size:14px}}
+#cast{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;max-width:620px;margin:0 auto 24px}
+article{text-align:center}
+#cast h2{font-size:clamp(16px,3vw,22px);margin:0 0 10px}
+#cast nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#original,#cast nav button{background:#202636 url(../assets/pth.webp) no-repeat;background-size:400% 200%;aspect-ratio:1;border-radius:9px}
+#original{padding:0;margin:0 auto 14px;width:90%}
+#cast nav button[aria-pressed=true]{outline:2px solid #bafb59;outline-offset:1px}
+aside{background:url(fighters.png) no-repeat;background-size:400% 200%;aspect-ratio:1/2;image-rendering:pixelated;width:100%;max-width:260px;justify-self:center}
+.controls{padding:0;margin-top:14px;border:0;justify-content:space-between;pointer-events:auto}
+.controls button{width:30%;min-height:44px;font-size:20px}
+output{font:600 14px monospace;color:#bafb59}
+header nav{display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:540px){
+  #cast{gap:3%;grid-template-columns:46% 51%}
+  #cast > article{display:contents}
+  #name,#original{grid-column:1}
+  aside{grid-area:1/2/3/3}
+  #name{align-self:end}
+  #original{align-self:start;width:100%}
+  #cast nav,.controls{grid-column:1/-1}
+  #cast{row-gap:10px}
+  .controls{margin:0}
+}
+</style>
+<link rel="stylesheet" href="guard/player.css">
+<script type="module" src="guard/player.js"></script>
+<header><strong>ЗДОЛБУНІВ / LAB</strong><nav><a href="./">Перемальовка</a><a href="punch.html">Попередній удар</a><a href="attacks.html">Усі удари</a><a href="idle.html">Примірочна</a></nav></header>
+<h1>Від портрета до бійця</h1>
+<p id="hint"></p>
+<section id="cast">
+  <article>
+    <h2 id="name" aria-live="polite"></h2>
+    <div id="original" role="img" aria-label="Портрет із гри"></div>
+    <nav aria-label="Обличчя героя"></nav>
+    <div class="controls">
+      <button id="prev" aria-label="Попередній персонаж">←</button>
+      <output></output>
+      <button id="next" aria-label="Наступний персонаж">→</button>
+    </div>
+  </article>
+  <aside id="still" role="img" aria-label="Піксельний ескіз у повний зріст"></aside>
+  <section id="demo" hidden>
+    <aside id="sketch" hidden role="img" aria-label="Початковий образ другого героя" style="background-position:33.3333% 0"></aside>
+    <section>
+      <button id="compare" aria-pressed="false">Ескіз</button>
+      <button data-gear="tank">Майка</button>
+      <button data-gear="jacket">Куртка</button>
+    </section>
+    <article id="player">
+      <canvas id="scene" width="224" height="256" aria-label="Прямий удар другого героя"></canvas>
+      <section>
+        <button id="back" aria-label="Попередній кадр">←</button>
+        <button id="play">Пауза</button>
+        <button id="forward" aria-label="Наступний кадр">→</button>
+        <select aria-label="Швидкість">
+          <option value=".25">0.25×</option><option value=".5">0.5×</option>
+          <option value="1" selected>1×</option><option value="1.5">1.5×</option>
+        </select>
+      </section>
+      <output aria-live="off">Завантаження…</output>
+      <section id="strip" aria-label="Кадри удару"></section>
+    </article>
+  </section>
+</section>
+<footer>Анімація доступна для другого героя.<a href="fighters.png">Усі вісім бійців →</a></footer>
+<script>
+const cast = document.querySelector('#cast');
+const faces = cast.querySelector('nav');
+const demo = document.querySelector('#demo');
+const still = document.querySelector('#still');
+const compare = document.querySelector('#compare');
+const player = document.querySelector('#player');
+const sketch = document.querySelector('#sketch');
+let selected = 0;
+function showSketch(active) {
+  sketch.hidden = !active;
+  player.hidden = selected !== 1 || active;
+  compare.setAttribute('aria-pressed', active);
+  for (const button of demo.querySelectorAll('[data-gear]')) {
+    button.hidden = active;
+  }
+  compare.textContent = active ? 'До анімації' : 'Ескіз';
+}
+compare.onclick = () => showSketch(sketch.hidden);
+for (let i = 0; i < 8; i++) {
+  // pth.webp uses the same two rows and p.pt column as heroPt in stage.js.
+  const x = (i % 4) * 100 / 3 + '%';
+  const y = i < 4 ? '0%' : '100%';
+  const title = (i < 4 ? 'Хлопець' : 'Дівчина') + ' · 0' + (i % 4 + 1);
+  const face = document.createElement('button');
+  face.setAttribute('aria-label', title);
+  face.style.backgroundPosition = x + ' ' + y;
+  face.onclick = () => {
+    selected = i;
+    cast.querySelector('output').textContent = '0' + (i + 1) + ' / 08';
+    for (const item of faces.children) item.setAttribute('aria-pressed', String(item === face));
+    cast.querySelector('h2').textContent = title;
+    cast.querySelector('#original').style.backgroundPosition = x + ' ' + y;
+    demo.hidden = i !== 1;
+    document.querySelector("#hint").textContent = demo.hidden
+      ? "Ескіз у бойовій стійці. Для перегляду удару вибери другого хлопця."
+      : "Прямий удар. Змінюй одяг під час руху або вибери окремий кадр.";
+    still.hidden = !demo.hidden;
+    showSketch(false);
+    still.style.backgroundPosition = x + ' ' + y;
+  };
+  faces.append(face);
+}
+function step(delta) {
+  const count = faces.children.length;
+  faces.children[(selected + delta + count) % count].click();
+}
+document.querySelector('#prev').onclick = () => step(-1);
+document.querySelector('#next').onclick = () => step(1);
+document.addEventListener('keydown', event => {
+  if (event.target.closest("#demo") || event.altKey || event.metaKey || event.ctrlKey || document.querySelector('dialog[open]')) return;
+  if (event.key === 'ArrowLeft') step(-1);
+  if (event.key === 'ArrowRight') step(1);
+});
+faces.children[1].click();
+</script>
+<h2>Перші проби стилю</h2>
+<p>Одна бойова стійка, чотири стилі. Натисни на героя, щоб роздивитися деталі.</p>
+<main>
+<button style="--pos:0%"><span></span><div><b>A</b>Ретро</div></button>
+<button style="--pos:29.3%"><span></span><div><b>B</b>Класична RPG</div></button>
+<button style="--pos:62.6%"><span></span><div><b>C</b>Файтинг</div></button>
+<button style="--pos:98%"><span></span><div><b>D</b>Мультяшний</div></button>
+</main>
+<footer>Ескізи для вибору стилю · без анімації та шарів одягу<a href="styles.png">Усі ескізи в оригіналі →</a></footer>
+<dialog aria-label="Збільшений ескіз"><span></span><button>Закрити</button></dialog>
+<script>
+const preview = document.querySelector('dialog');
+for (const card of document.querySelectorAll('main button')) {
+  card.onclick = () => {
+    preview.style.setProperty('--pos', card.style.getPropertyValue('--pos'));
+    preview.setAttribute('aria-label', card.innerText);
+    preview.showModal();
+  };
+}
+preview.onclick = () => preview.close();
+</script>
+</html>

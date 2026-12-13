@@ -1,0 +1,43 @@
+*{box-sizing:border-box}
+body{max-width:870px;margin:auto;padding:16px;background:#0d1019;color:#f1f3fc;font:16px/1.4 system-ui}
+header,nav,.title,.buttons,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+header{border-bottom:1px solid #303747;padding:0 0 14px}
+a{color:#d6dbea;font-size:14px;text-underline-offset:4px}
+strong,output{color:#bcfa6d;font:bold 14px monospace;letter-spacing:1px}
+.title{margin:18px 0}
+.portrait{width:70px;aspect-ratio:1;background:#262c39 url(../../assets/pth.webp) 33.3333% 0 /400% 200%;border:1px solid #475263;border-radius:14px}
+h1{font-size:clamp(24px,5vw,34px);margin:0;letter-spacing:-.04em}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+figure{margin:0;min-width:0;position:relative;border:1px solid #33394b;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse 36% 5% at 50% 93%,#10131c,transparent),radial-gradient(ellipse,#424c60,#171d2c)}
+figcaption{text-align:center;padding-top:10px;font-weight:650}
+figure+figure figcaption{color:#bcfa6d}
+canvas{display:block;width:100%;image-rendering:pixelated}
+figure canvas{height:min(38svh,40vw);object-fit:contain}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+button,select{border:1px solid #394258;border-radius:9px;background:#1c2333;color:inherit;font:600 15px system-ui;padding:10px 13px;cursor:pointer}
+button:hover,button:focus-visible,button[aria-pressed=true]{border-color:#bcfa6d}
+button[aria-pressed=true]{background:#263628;color:#bcfa6d}
+.buttons{gap:6px}
+#moves{display:grid;grid-template-columns:repeat(6,1fr);margin:14px 0}
+#moves button{padding:10px 2px}
+#play{min-width:80px;color:#111a10;background:#bcfa6d}
+#frames{display:flex;gap:5px;justify-content:center;margin:12px 0 18px}
+#frames button{min-width:0;flex:1;max-width:80px;padding:0}
+.gear{border-top:1px solid #303747;padding-top:14px}
+span{margin-right:6px;color:#bfcbdf}
+@media(max-width:620px){
+ body{padding:12px}
+ header{gap:6px;padding-bottom:10px}
+ .title{margin:12px 0}
+ .portrait{width:54px}
+ .pair{gap:5px}
+ figcaption{font-size:14px}
+ figure canvas{height:45vw}
+ #moves{grid-template-columns:repeat(3,1fr)}
+ button,select{font-size:14px;padding:10px}
+ output{font-size:12px;letter-spacing:0}
+ #frames{gap:3px}
+ #frames button{min-height:44px}
+ span{font-size:13px}
+}
