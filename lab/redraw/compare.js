@@ -30,7 +30,16 @@ function draw(canvas, index, updated) {
     ctx.drawImage(images.get(key), index * 384 + left, row * 384 + top,
       canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
   }
-  layer(updated ? 'hero' : 'original');
+  if (updated) {
+    const equipped = key => items.some(item => item.dataset.item === key &&
+      item.getAttribute('aria-pressed') === 'true');
+    layer('denim');
+    layer(equipped('a_brigada') ? 'leather' : 'tee');
+    layer(equipped('f_nike') ? 'high-tops' : 'casual');
+    layer('portrait');
+    return;
+  }
+  layer('original');
   for (const item of items) {
     if (item.getAttribute('aria-pressed') !== 'true') continue;
     const [atlas, entries] = LAYM[item.dataset.item];
@@ -41,8 +50,6 @@ function draw(canvas, index, updated) {
       break;
     }
   }
-  // Keep the chin and near fist in front of the collar and cuff.
-  if (updated) layer('foreground');
 }
 
 function render() {
@@ -103,8 +110,7 @@ async function start() {
   const atlases = new Set(items.map(item => LAYM[item.dataset.item][0]));
   await Promise.all([
     load('original', '../assets/lpc/herox.webp'),
-    load('hero', 'redraw/hero.png'),
-    load('foreground', 'redraw/foreground.png'),
+    ...['denim', 'leather', 'tee', 'high-tops', 'casual', 'portrait'].map(key => load(key, 'redraw/' + key + '.png')),
     ...[...atlases].map(id => load(id, '../assets/lay/lay' + id + '.webp'))
   ]);
   moves.forEach(([name], i) => {
