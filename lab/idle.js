@@ -14,18 +14,55 @@ let pose = 0;
 let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 let timer;
 
-// Each column is an authored pose. Retrace the middle pose on the exhale.
-const cycle = [0, 1, 2, 1, 3];
-const duration = [225, 155, 235, 150, 185];
-let beat = 0;
+// Pixel offsets relative to the relaxed guard. The shoulders lead the inhale,
+// the chin follows, and the wrists settle a beat later on the exhale.
+// [hold ms, chest lift, chin lift, near guard lift, far guard lift, blink]
+const cycle = [
+  [260, 0, 0, 0, 0],
+  [150, 0, 0, 1, 0],
+  [140, 1, 0, 1, 1],
+  [160, 1, 1, 2, 1],
+  [120, 2, 1, 2, 2],
+  [180, 2, 2, 3, 2],
+  [240, 2, 2, 3, 3],
+  [150, 2, 2, 2, 3],
+  [130, 1, 2, 2, 2],
+  [180, 1, 1, 2, 1],
+  [140, 1, 1, 1, 1],
+  [110, 0, 1, 1, 1],
+  [100, 0, 0, 1, 0, true],
+  [180, 0, 0, 0, 0]
+];
 
+// Register the idle on the first drawing so the face, stance width and
+// clothing folds stay consistent. All cuts use native 128px sprite coordinates.
 function draw() {
+  const [, chest, chin, near, far, blink] = cycle[pose];
   ctx.clearRect(0, 0, size, size);
-  for (const name of layers) {
-    const strip = strips[name][choice[name] || 0];
-    ctx.drawImage(strip, pose * size, 0, size, size, 0, 0, size, size);
+  function tile(name, x, y, w, h, lift = 0, dx = 0) {
+    ctx.drawImage(strips[name][choice[name] || 0], x,y,w,h,x+dx,y-lift,w,h);
   }
-  output.value = (pose + 1) + ' / 4';
+  tile('pants',0,0,size,size);
+  tile('shoes',0,0,size,size);
+  // Keep the hem tucked into the waistband throughout the breath.
+  tile('shirt',49,64,24,5);
+  tile('shirt',0,0,size,68,chest);
+  tile('body',0,0,74,66,chest);
+  tile('body',74,0,11,66,far);
+  if (chin > chest) tile('face',58,36,11,7,chest);
+  tile('face',0,0,size,size,chin);
+  tile('hair',0,0,size,size,chin);
+  if (blink) {
+    tile('face',66,35,5,1,1+chin);
+    tile('face',72,35,2,1,1+chin);
+  }
+  // The forward forearm covers the lower edge of the vest. Redraw the
+  // wrist and fist over the shoulder, keeping the elbow against the ribs.
+  if (near > chest) {
+    tile('body',40,56,18,10,near);
+    tile('body',56,51,10,9,near);
+  }
+  output.value = (pose + 1) + ' / ' + cycle.length;
 }
 
 function schedule() {
@@ -33,17 +70,15 @@ function schedule() {
   play.textContent = playing ? 'Пауза' : 'Запуск';
   if (!playing) return;
   timer = setTimeout(() => {
-    beat = (beat + 1) % cycle.length;
-    pose = cycle[beat];
+    pose = (pose + 1) % cycle.length;
     draw();
     schedule();
-  }, duration[beat]);
+  }, cycle[pose][0]);
 }
 
 function step(delta) {
   playing = false;
-  pose = (pose + delta + 4) % 4;
-  beat = cycle.indexOf(pose);
+  pose = (pose + delta + cycle.length) % cycle.length;
   schedule();
   draw();
 }
