@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Спорядження героя · Битва за Здолбунів</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1050px;background:#0c1018;color:#f3f5fa;padding:24px;font:16px/1.4 system-ui}
+header,nav,section,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,section{justify-content:space-between}
+header{padding-bottom:20px;border-bottom:1px solid #32394a}
+a{color:#cbd4e2;text-underline-offset:4px}
+strong,small{font:bold 14px monospace;color:#befb74;letter-spacing:1px}
+h1{font-size:clamp(28px,5vw,48px);margin:18px 0;letter-spacing:-.04em}
+main{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+article{background:radial-gradient(ellipse,#37435a,#151b29 74%);border:1px solid #30394a;border-radius:20px;position:relative;overflow:hidden;align-self:start}
+canvas{display:block;width:100%;height:min(60vh,530px);object-fit:contain;image-rendering:pixelated}
+aside{position:absolute;left:12px;top:12px;background:#202938 url(../assets/pth.webp) 0 0/400% 200%;width:18%;aspect-ratio:1;border:1px solid #49546a;border-radius:14px}
+footer{background:#171d2b;padding:12px;justify-content:center;gap:6px}
+button{font:600 14px system-ui;border:1px solid #384257;background:#202838;color:inherit;padding:10px 12px;border-radius:10px;cursor:pointer}
+button:hover{border-color:#befb74}
+button[aria-pressed=true]{color:#122011;background:#befb74}
+fieldset{padding:0;border:none;margin:16px 0}
+legend{color:#acb9cc;margin-bottom:6px;font-size:14px}
+fieldset button{margin:0 6px 5px 0}
+output{color:#cbd4e2;font:14px monospace;min-width:56px}
+#play{min-width:87px}
+@media(max-width:740px){main{grid-template-columns:1fr;gap:16px}body{padding:14px}canvas{height:40svh}button{padding:9px}fieldset{margin:8px 0}h1{margin:10px 0}header{padding-bottom:10px}nav{font-size:14px}article{position:sticky;top:0;z-index:1;background-color:#141b29}}
+p{font:14px monospace;color:#acb9cc}canvas{height:auto}nav{flex-wrap:wrap}fieldset{margin:12px 0}section{gap:8px}
+
+@media(max-width:740px){canvas{height:min(39svh,90vw)}article{background-color:#141b29}nav{gap:8px}fieldset{margin:8px 0}}
+</style>
+<header><strong>ЗДОЛБУНІВ / LAB</strong><nav><a href="wardrobe.html">Стара примірочна</a><a href="portraits.html">8 портретів</a><a href="attacks.html">Анімації ударів</a></nav></header>
+<h1>Спорядження героя</h1>
+<main>
+<article>
+<aside aria-label="Перший портрет" role="img"></aside>
+<canvas width="128" height="128" aria-label="Хлопець 01 у бойовій стійці"></canvas>
+<footer><button id="prev" aria-label="Попередній кадр">←</button><button id="play">Пауза</button><button id="next" aria-label="Наступний кадр">→</button><output>…</output></footer>
+</article>
+<form><section><small>01 · КЛАСИЧНА RPG</small><button type="reset">Початковий образ</button></section><p>128 × 128 · 14 кадрів</p></form>
+</main>
+<script src="gear.js"></script>
+<script src="idle.js?v=3"></script>
+</html>
