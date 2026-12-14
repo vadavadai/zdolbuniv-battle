@@ -82,7 +82,7 @@ function sabAfter(F,res){const Z=sabSt(),S=SAB[Z.i];if(!S||S.id!==F.enemy.sab)re
   Z.st++;const out={pt:[]};const add=k=>{const g=givePatch(k);if(g)out.pt.push(g);};
   if(Z.st>=3)add('azov');
   if(Z.f<S.foes.length-1){Z.f++;out.next=S.foes[Z.f].name;}
-  else{Z.f=0;Z.i++;out.done=S.title;out.text=S.outro;if(SAB[Z.i]&&SAB[Z.i].hook)out.lead=SAB[Z.i].hook;add(S.patch);if(S.rare&&S.rare.ok(F))add(S.rare.patch);giveRw(S.rw);out.rw=rwText(S.rw);}
+  else{Z.f=0;Z.i++;out.done=S.title;out.text=S.outro;if(SAB[Z.i]&&p.lvl>=SAB[Z.i].lvl&&SAB[Z.i].hook)out.lead=SAB[Z.i].hook;add(S.patch);if(S.rare&&S.rare.ok(F))add(S.rare.patch);giveRw(S.rw);out.rw=rwText(S.rw);}
   if(PATCH_ORDER.filter(k=>k!=='kraken'&&!(Z.old&&(k==='sbs'||k==='dpsu'))).every(k=>Z.got.includes(k)))add('kraken');
   return out;}
 const PSYM={
@@ -125,7 +125,7 @@ function zsHtml(z){if(z.lost)return `<p class="muted" style="font-size:15px">${T
   if(z.done)h+=`<p class="say" style="font-size:15px">${z.text}</p>${z.lead?`<p class="muted" style="font-size:14px">${z.lead}</p>`:''}<p class="coin">${z.rw}</p>`;
   if(z.pt.length)h+=`<div class="pgot">${z.pt.map(k=>`<div><span class="psv">${patchSvg(k)}</span><small>Новий шеврон: <b>${esc(PATCH[k].n)}</b></small></div>`).join('')}</div>`;
   return h;}
-function initQ(){return{v2:1,main:0,prog:{},done:[],flags:{},won:{},msg:null,taken:[]};}
+function initQ(){return{v2:1,v3:1,main:0,prog:{},done:[],flags:{},won:{},msg:null,taken:[]};}
 function curMain(){return MAIN[p.q.main]||null;}
 function activeQuests(){const a=[];const m=curMain();if(m&&p.lvl>=m.lvl)a.push(m);
   SIDE.forEach(s=>{if(p.lvl>=s.lvl&&p.q.taken.includes(s.id)&&!p.q.done.includes(s.id))a.push(s)});return a;}
@@ -151,7 +151,7 @@ function goalText(g){const at=g.at?TX.t('quests.goalText', [DIST[g.at].n]):'',n=
     case'visit':return TX.t('quests.goalText.2', [DIST[g.to].n]);
     case'go':return `${TX.t('quests.goalText.3')}${DIST[g.to].n}»${DIST[g.to].lvl>1?TX.t('quests.goalText.4', [DIST[g.to].lvl]):''}`;
     case'fetch':return TX.t('quests.goalText.5', [QI[g.k].n]);
-    case'win':return TX.t('quests.goalText.6', [n])+(g.boss?plU(n,TX.t('quests.goalText.7'),TX.t('quests.goalText.8'),TX.t('quests.goalText.9')):plU(n,TX.t('quests.goalText.10'),TX.t('quests.goalText.11'),TX.t('quests.goalText.12')))+(g.arch?TX.t('quests.goalText.13', [g.arch]):'')+(g.higher?TX.t('quests.goalText.14'):'')+(g.nopot?TX.t('quests.goalText.15'):'')+(g.flawless?TX.t('quests.goalText.16', [g.flawless*100]):'')+(g.fast?TX.t('quests.goalText.17', [g.fast]):'')+at;
+    case'win':return TX.t('quests.goalText.6', [n])+(g.boss?plU(n,TX.t('quests.goalText.7'),TX.t('quests.goalText.8'),TX.t('quests.goalText.9')):plU(n,TX.t('quests.goalText.10'),TX.t('quests.goalText.11'),TX.t('quests.goalText.12')))+(g.arch?TX.t('quests.goalText.13', [g.arch]):'')+(g.higher?TX.t('quests.goalText.14'):'')+(g.above?TX.t('quests.above',[g.above]):'')+(g.nopot?TX.t('quests.goalText.15'):'')+(g.flawless?TX.t('quests.goalText.16', [g.flawless*100]):'')+(g.fast?TX.t('quests.goalText.17', [g.fast]):'')+at;
     case'crits':return `${TX.t('quests.goalText.18')} ${n} ${plU(n,TX.t('quests.goalText.20'),TX.t('quests.goalText.21'),TX.t('quests.goalText.22'))} ${TX.t('quests.goalText.19')}`+at;
     case'blocks':return `${TX.t('quests.goalText.23')} ${n} ${plU(n,TX.t('quests.goalText.25'),TX.t('quests.goalText.26'),TX.t('quests.goalText.27'))} ${TX.t('quests.goalText.24')}`+at;
     case'streak':return `${TX.t('quests.goalText.28')} ${n} ${plU(n,TX.t('quests.goalText.30'),TX.t('quests.goalText.31'),TX.t('quests.goalText.32'))} ${TX.t('quests.goalText.29')}`;
@@ -165,7 +165,8 @@ function rwText(rw){const a=[];if(rw.xp)a.push(TX.t('quests.rwText', [rw.xp]));i
 function gainXp(x){p.xp+=x;let ups=0;while(p.xp>=xpNeed(p.lvl)){p.xp-=xpNeed(p.lvl);p.lvl++;p.free+=3;ups++;}if(ups&&p.talents)talSync();if(ups)p.hp=maxHp();return ups;}
 function giveRw(rw){let ups=0;if(rw.xp)ups=gainXp(rw.xp);if(rw.gold)p.gold+=rw.gold;if(rw.potions)p.potions+=rw.potions;if(rw.item)p.bag.push(rw.item);
   if(rw.stat)for(const k in rw.stat)p.base[k]+=rw.stat[k];if(ups)toast(TX.t('quests.giveRw', [p.lvl,ups*3]));}
-function claim(id){const q=MAIN.find(x=>x.id===id)||SIDE.find(x=>x.id===id);if(!q||!qReady(q))return;
+function claim(id){const m=curMain(),q=m&&m.id===id?m:SIDE.find(x=>x.id===id);
+  if(!q||!qReady(q)||(q!==m&&!sideLive(id)))return;
   if(q.id==='a2'&&!p.q.a2step){delete p.qi.basswar;p.q.a2step=1;p.q.msg={title:q.title,lbl:q.title,text:TX.t('quests.claim.text'),rw:''};save();render();return;}if(q.goal.t==='fetch')delete p.qi[q.goal.k];
   giveRw(hasT('talk')&&q.id[0]!=='m'?{...q.rw,gold:q.rw.gold&&Math.round(q.rw.gold*1.2),xp:q.rw.xp&&Math.round(q.rw.xp*1.2)}:q.rw);
   if(q.id[0]==='m'){advanceMain();p.q.msg={title:q.title,text:tx(q.outro),rw:rwText(q.rw)};cutAfter(q,1);}
@@ -182,7 +183,7 @@ function questEvents(F,res){
   if(e.story){const sf=p.q.sfail=p.q.sfail||{};if(res==='win')delete sf[e.story];else sf[e.story]=(sf[e.story]||0)+1;}
   for(const q of activeQuests()){const g=q.goal;let add=0;if(g.at&&g.at!==p.loc)continue;
     if(g.t==='win'&&res==='win'){
-      if(g.arch&&e.arch!==g.arch)continue;if(g.higher&&e.lvl<F.pLvl)continue;if(g.nopot&&F.stats.pots)continue;
+      if(g.arch&&e.arch!==g.arch)continue;if(g.higher&&e.lvl<F.pLvl)continue;if(g.above&&e.lvl<F.pLvl+g.above)continue;if(g.nopot&&F.stats.pots)continue;
       if(g.flawless&&F.stats.taken>F.pMax*g.flawless)continue;if(g.fast&&F.round>g.fast)continue;if(g.boss&&!e.boss)continue;add=1;}
     if(g.t==='crits')add=F.stats.crits;
     if(g.t==='blocks')add=F.stats.blocks;

@@ -111,11 +111,11 @@ function viewNpc(w,here){const [role,hi]=npcTalk(w),qs=SIDE.filter(s=>s.who===w&
   if(/Блат/.test(w)&&p.talents.length)b+=`<div class="dline"><p class="say">${TX.t('render.viewNpc.5')}</p><div class="opts"><button class="btn" data-act="talreset" ${p.gold<talResetCost()?'disabled':''}>${TX.t('render.viewNpc.6')} ${talResetCost()} ${TX.t('render.viewNpc.7')}</button></div></div>`;
   ready.forEach(s=>{b+=`<div class="dline"><p class="say">${TX.t('render.viewNpc.8')}${s.title}${TX.t('render.viewNpc.9')}</p>
     <div class="opts"><button class="btn main" data-act="claim" data-k="${s.id}">${TX.t('render.viewNpc.10')} ${rwText(s.rw)}</button></div></div>`;});
-  wip.forEach(s=>{const pr=p.lvl>=s.lvl?qProg(s):0,n=qNeed(s);b+=`<div class="dline"><p class="say">«${s.goal.t==='visit'?`Ти ще тут? Тебе вже чекають у районі «${DIST[s.goal.to].n}».`:s.goal.t==='fetch'?`Ну шо, знайшов «${QI[s.goal.k].n}»? Розпитай людей, хтось та й знає.`:'Ну як, просувається? Я почекаю.'}»</p>
+  wip.forEach(s=>{const pr=p.lvl>=s.lvl?qProg(s):0,n=qNeed(s);b+=`<div class="dline"><p class="say">«${p.lvl<s.lvl?TX.t('render.waitJob',[s.lvl]):s.goal.t==='visit'?`Ти ще тут? Тебе вже чекають у районі «${DIST[s.goal.to].n}».`:s.goal.t==='fetch'?`Ну шо, знайшов «${QI[s.goal.k].n}»? Розпитай людей, хтось та й знає.`:'Ну як, просувається? Я почекаю.'}»</p>
     <div class="item-meta">${s.title} · ${goalText(s.goal)} · <span class="num">${pr}/${n}</span></div></div>`;});
   open.forEach(s=>{b+=`<div class="dline"><p class="say">«${s.d}»</p><div class="item-meta">${s.title} · ${goalText(s.goal)} · ${rwText(s.rw)}</div>
     <div class="opts"><button class="btn main" data-act="take" data-k="${s.id}">${TX.t('render.viewNpc.11')}</button><button class="btn" data-act="npc" data-k="">${TX.t('render.viewNpc.12')}</button></div></div>`;});
-  if(!b)b=`<div class="dline"><p class="say">«${qs.length&&qs.every(s=>p.q.done.includes(s.id))?'Ти й так мені багато поміг. Заходь, як будеш поруч.':lock?'Поки роботи для тебе нема. Підкачайся трохи, тоді шось підкину.':'Поки роботи нема. Заходь пізніше.'}»</p></div>`;
+  if(!b)b=`<div class="dline"><p class="say">«${qs.length&&qs.every(s=>p.q.done.includes(s.id))?'Ти й так мені багато поміг. Заходь, як будеш поруч.':lock?TX.t('render.nextJob',[lock.lvl]):'Поки роботи нема. Заходь пізніше.'}»</p></div>`;
   return `<div class="panel pop" style="margin-top:16px"><div class="dlg">${npcFace(w,1)}<div class="grow" style="min-width:0"><div class="row"><div class="grow"><h2 style="margin:0">${esc(w)}</h2><div class="muted">${role}</div></div>
     <button class="btn sm" data-act="npc" data-k="">${TX.t('render.viewNpc.13')}</button></div><p class="say hi">«${!ready.length&&!wip.length&&!open.length&&!SO&&NPC_IDLE[w]||hi}»</p>${b}</div></div></div>`;}
 function doneLine(m){const h=[...m.id].reduce((a,c)=>a+c.charCodeAt(0),0);
@@ -124,6 +124,11 @@ function doneLine(m){const h=[...m.id].reduce((a,c)=>a+c.charCodeAt(0),0);
     :m.goal.t==='go'||m.goal.t==='visit'?[TX.t('render.doneLine.4'),TX.t('render.doneLine.5')]
     :[TX.t('render.doneLine.6'),TX.t('render.doneLine.7'),TX.t('render.doneLine.8'),TX.t('render.doneLine.9')];
   return {t:L[h%L.length]};}
+function storyWait(m){
+  if(m.who.startsWith('Едік'))return TX.t(knownEdik()?'render.edikAgain':'render.edikFirst');
+  if(['m11z','m047','mDouble','mBasement'].includes(m.id))return TX.t('main.'+m.id+'.wait');
+  return LOCK_SAY[[...m.id].reduce((a,c)=>a+c.charCodeAt(0),0)%LOCK_SAY.length];
+}
 const LOCK_SAY=TX.list([()=>TX.t('render.LOCK_SAY'),()=>TX.t('render.LOCK_SAY.2'),()=>TX.t('render.LOCK_SAY.3'),()=>TX.t('render.LOCK_SAY.4')],[0,1,2,3]);
 function viewStory(){
   let h='';
@@ -138,7 +143,7 @@ function viewStory(){
   else{
     h+=`<div class="actban">${actImg(m.act)}<b class="actno" aria-hidden="true">${m.act}</b><span class="acap">${TX.t('render.viewStory.8')} ${m.act}</span><div class="actt"><h2>${ACTS[m.act]}</h2></div></div>`;
     h+=`<div class="panel pop quest"><div class="row" style="align-items:flex-start;flex-wrap:nowrap">${portrait(m.who)}
-      <div class="grow"><div class="lbl">${esc(TX.display(m.who))}</div>${p.lvl<m.lvl?`<p class="say">«${LOCK_SAY[[...m.id].reduce((a,c)=>a+c.charCodeAt(0),0)%LOCK_SAY.length]}»</p>`:`<h3 style="font-size:20px;margin:2px 0 6px">${m.title}</h3>${m.goal.t!=='choice'&&p.lvl>=m.lvl&&qDone(m)?(d=>d.self?`<p class="say">${d.t}</p>`:`<p class="say">«${d.t}»</p>`)(doneLine(m)):`<p class="say">${tx(m.intro)}</p>`}`}</div></div>`;
+      <div class="grow"><div class="lbl">${esc(TX.display(m.who))}</div>${p.lvl<m.lvl?`<p class="say">«${storyWait(m)}»</p>`:`<h3 style="font-size:20px;margin:2px 0 6px">${m.title}</h3>${m.goal.t!=='choice'&&p.lvl>=m.lvl&&qDone(m)?(d=>d.self?`<p class="say">${d.t}</p>`:`<p class="say">«${d.t}»</p>`)(doneLine(m)):`<p class="say">${tx(m.intro)}</p>`}`}</div></div>`;
     if(p.lvl<m.lvl)h+=`<p class="lockmsg">${TX.t('render.viewStory.9')} ${m.lvl}${TX.t('render.viewStory.10')}</p>`;
     else if(m.goal.t==='choice')h+=`<div class="chs">${m.choices.map((c,i)=>c.if&&!c.if(p.q.flags)?'':`<div class="ch"><button class="btn" data-act="choose" data-i="${i}" ${c.cost&&p.gold<c.cost?'disabled':''}>${c.label}</button></div>`).join('')}</div>`;
     else if(qDone(m))h+=`<div class="row"><span class="muted grow">${TX.t('render.viewStory.11')} ${rwText(m.rw)}</span><button class="btn main" data-act="claim" data-k="${m.id}">${TX.t('render.viewStory.12')}</button></div>`;
@@ -150,7 +155,7 @@ function viewStory(){
     h+='</div>';}
   const here=p.loc||'center',look=w=>{const q=ptKey(w);if(q)return ptImg(q,'mqpt');const k=Object.keys(NPC_LOOK).find(x=>w.includes(x));return sprBox(k?NPC_LOOK[k]:{spr:'gop',filter:'none'},44);};
   const mine=SIDE.filter(s=>p.q.taken.includes(s.id)&&!p.q.done.includes(s.id));
-  const elsewhere=Object.keys(DIST).filter(d=>d!==here).map(d=>[d,SIDE.filter(s=>s.loc===d&&p.lvl>=s.lvl&&!p.q.done.includes(s.id)&&!p.q.taken.includes(s.id)).length]).filter(x=>x[1]);
+  const elsewhere=Object.keys(DIST).filter(d=>d!==here&&p.lvl>=DIST[d].lvl).map(d=>[d,SIDE.filter(s=>s.loc===d&&p.lvl>=s.lvl&&!p.q.done.includes(s.id)&&!p.q.taken.includes(s.id)).length]).filter(x=>x[1]);
   const folk=[...new Set(SIDE.filter(s=>s.loc===here).map(s=>s.who))];
   if(state.npc&&!folk.includes(state.npc))state.npc=null;
   if(state.npc)h+=viewNpc(state.npc,here);
@@ -163,7 +168,7 @@ function viewStory(){
     ${sabLead?`<div class="item qrow"><div class="irow">${look(SS.who)}<div style="min-width:0"><div class="item-name">${TX.t('render.viewStory.23')} <span class="muted">${TX.t('render.viewStory.24')}</span></div><div class="item-meta">${SS.hook}</div></div></div><span></span></div>`:''}
     ${mine.map(s=>{const on=p.lvl>=s.lvl,pr=on?qProg(s):0,n=qNeed(s),dn=on&&qDone(s),ok=dn&&s.loc===here;
       return `<div class="item qrow"><div class="irow">${look(s.who)}<div style="min-width:0"><div class="item-name">${s.title} <span class="muted">· ${TX.display(s.who)}, ${DIST[s.loc].n}</span></div>
-        <div class="item-meta">${goalText(s.goal)} · <span class="num">${pr}/${n}</span> · ${rwText(s.rw)}</div>
+        <div class="item-meta">${on?goalText(s.goal):TX.t('render.waitJob',[s.lvl])} · <span class="num">${pr}/${n}</span> · ${rwText(s.rw)}</div>
         ${dn&&!ok?`<div class="qd" style="color:var(--brass)">Готово. Здати: ${TX.display(s.who)} (${DIST[s.loc].n})</div>`:''}</div></div>
         ${ok?`<button class="btn sm main" data-act="npc" data-k="${esc(TX.display(s.who))}">Здати</button>`:'<span></span>'}</div>`}).join('')}</div>`;
   return h;

@@ -149,7 +149,14 @@ const RENAME={"Кроси Булата":"Кроси Блата","Ножара К
 p=load();
 if(p&&!p.sync)p.sync={dirty:true,serial:0};
 if(p&&p.q&&!p.q.v2){const OLD=['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','m12','m13','m14','m15','m16','m17','m18','m19','m20','m21','m22','m23'];
-  const i=p.q.main||0;if(i>=OLD.length){p.q.main=MI('m24');if(p.seenAct>=7)p.seenAct=6;}else{p.q.main=MI(OLD[i]);}p.q.v2=1;}
+  const i=p.q.main||0;if(i>=OLD.length){p.q.main=MI('m24');if(p.seenAct>=7)p.seenAct=6;}else{p.q.main=MI(OLD[i]);}p.q.v2=1;p.q.v3=1;}
+// v2 saved an array index. Resolve it against the order before the four insertions.
+if(p&&p.q&&!p.q.v3){
+  const old='m1 m2 m3 m4 m5 m6 m6a m6b m7 m8 m9 m10 m11 m11z m12 m13 m14 m15 m16 m17 m18 m19 m20 m20t m21 m21w m22 m22r m23 m24 m25 m25f m26 m27h m27w m28 m29 m30r m30j m31r m32 m33 m34 m35 m36r m36j m37b'.split(' ');
+  const current=old[p.q.main];
+  p.q.main=current?MI(current):MAIN.length;
+  p.q.v3=1;
+}
 if(p&&p.gen&&p.pv!==2){for(const g of p.gen){const b=Object.values(ITEMS).find(i=>!i.u&&(i.original||i.name)===g.base);if(b){g.price=Math.round(b.price*(1+(g.rar||0)*.9));if(ITEMS[g.id])ITEMS[g.id].price=g.price;}}p.pv=2;}
 if(p&&!p.gv){p.talents=[];p.moves=[];p.talentOffer=null;p.gv=2;}if(p&&!p.moves)p.moves=[];if(p&&p.talents)talSync();
 if(p){if(p.bag&&p.equip)for(const k in WARD_I){const nw=WARD_I[k],old=WARD_OLD[k];p.bag=p.bag.map(x=>x===old?nw:x);for(const sl in p.equip)if(p.equip[sl]===old){p.equip[sl]=null;if(!p.equip.charm)p.equip.charm=nw;else p.bag.push(nw);}}if(p.sg&&!p.sgv){for(const k in p.sg){const m=STIER[k]?gMax(k):0;while(p.sg[k]>m){p.sg[k]--;const C=FORGE_OLD[p.sg[k]];if(C){p.mat=(p.mat||0)+C.mat;p.gold+=C.gold;}}}p.sgv=1;}applySetGrades(p.sg);if(p.q)skipMain();p.bag=(p.bag||[]).filter(id=>ITEMS[id]||(p.gen||[]).some(g=>g.id===id));for(const k in p.equip){const id=p.equip[k];if(id&&!ITEMS[id]&&!(p.gen||[]).some(g=>g.id===id))p.equip[k]=null;}if(!p.q)p.q=initQ();if(!p.q.taken)p.q.taken=SIDE.filter(s=>/^s\d+$/.test(s.id)&&p.lvl>=s.lvl&&!p.q.done.includes(s.id)).map(s=>s.id);if(!p.qi)p.qi={};if(!p.seen)p.seen=[...p.bag];if(p.streak==null)p.streak=0;if(!p.talents)p.talents=[];if(!p.tal3){p.talents=[];p.talentOffer=null;p.tal3=1;p.tal4=1;}if(!p.tal4){const a=p.talents[3],b=p.talents[4],rest=p.talents.slice(5);if(a){p.talents=p.talents.slice(0,3);if(b)p.talents.push(b,a,...rest);}p.tal4=1;}talSync();if(!p.gen)p.gen=[];p.gen.forEach(it=>{const nb=RENAME[it.base];if(nb){it.name=it.name.replace(it.base,nb);it.base=nb;}ITEMS[it.id]=it;});if(p.seenAct==null)p.seenAct=sceneAct()-1;if(!p.buffs)p.buffs={};retroSets();if(!p.loc||!DIST[p.loc])p.loc='center';regen(Math.max(0,(Date.now()-(p.lastTick||Date.now()))/1000));state.screen='city';rollOpps();}
