@@ -57,7 +57,25 @@ function gearOv(f){return{};}
 // шари одягу поверх базового героя: кадри в атласах assets/lay/lay<N>.webp, координати в LAYM (js/laymap.js)
 const LAY_V=19,layImg=k=>LAYM[k]?img(`assets/lay/lay${LAYM[k][0]}.webp?v=${LAY_V}`):null,LAYF={};
 function layFr(k,cell){let m=LAYF[k];if(!m){m=LAYF[k]={};const a=LAYM[k]?LAYM[k][1]:[];for(let i=0;i<a.length;i+=7)m[a[i]]=a.slice(i+1,i+7);}return m[cell];}
-function drawLay(c,k,cell,dx,dy,sc){const li=layImg(k),q=layFr(k,cell);if(!li||!q||!li.complete||!li.naturalWidth)return;sc=sc||1;c.drawImage(li,q[0],q[1],q[2],q[3],dx+q[4]*sc,dy+q[5]*sc,q[2]*sc,q[3]*sc);}
+// Запасний малюнок для пропусків в атласі та очищеного порожнього кадру.
+function drawMissingBelt(c,k,cell,dx,dy,sc,li){
+  const female=k.endsWith('_f'),q=layFr(k,cell===43?42:0);
+  if(!q)return;
+  const [x,y,w,h,l,t]=q;
+  if(cell===44){
+    c.save();
+    c.translate(dx+(female?147:144)*sc,dy+(female?333:345)*sc);
+    c.rotate(-Math.PI/2);
+    c.drawImage(li,x,y,w,h,-w*sc/2,-h*sc/2,w*sc,h*sc);
+    c.restore();
+  }else{
+    const ox=cell===43?-9:(female?0:6),oy=cell===43?30:-12;
+    c.drawImage(li,x,y,w,h,dx+(l+ox)*sc,dy+(t+oy)*sc,w*sc,h*sc);
+  }
+}
+function drawLay(c,k,cell,dx,dy,sc){const li=layImg(k),q=layFr(k,cell);if(!li||!li.complete||!li.naturalWidth)return;sc=sc||1;
+  if(k.startsWith("b_")&&(!q||(cell===44&&k==="b_praporg_f")))return drawMissingBelt(c,k,cell,dx,dy,sc,li);
+  const adjust=gearAdjust[k]?.[cell];if(adjust)return drawGearTile(c,k,cell,dx,dy,sc,li,adjust);if(!q)return;c.drawImage(li,q[0],q[1],q[2],q[3],dx+q[4]*sc,dy+q[5]*sc,q[2]*sc,q[3]*sc);}
 // для sprBox: шари, зведені в один малий аркуш 1024×768 (як lpc_s), кешуються як blob-URL
 const LAYC={};
 function layComp(lay){const key=lay.join(',');if(LAYC[key]&&LAYC[key]!=='…')return LAYC[key];if(LAYC[key])return null;
@@ -83,12 +101,16 @@ const ITEM_LAY={'Бейс':'h_beis','Пусєр':'a_puser','Ремінь з Ба
   'Панама з Восьмьорки':'h_panama','Шуба з Польщі, трохи з міллю':'a_fur','Чоботи рибака':'f_fish','Респіратор з цеху':'h_resp','Роба зварювальника':'a_weld','Чоботи Палича':'f_palych','Кепка-восьмиклинка':'h_newsboy','Шкірянка «Вокзальна»':'a_vokzal','Ковбойські сапогі':'f_cowboy','Корона з ДК':'h_crown','Мантія з тюлю ДК':'a_mantle','Перука «Модерн Токінг»':'h_wig','Кожанка Равновєсія':'a_ravn','Лакові туфлі для танцполу':'f_dance','Кепка в червоно-білу клітинку':'h_check','Олімпійка «Три полоски»':'a_track','Кросівки «Абібас»':'f_abibas','Шолом для велика «Десна»':'h_desna','Майка «Качалка на Заводській»':'a_gym','Кросівки для станової':'f_deadlift','Капюшон з навушниками':'h_hoodphones','Худі «Hello, World»':'a_hello','Кроси доставщика':'f_courier','Капюшон-гребінь':'h_crest','Косуха Некроза':'a_necro','Студійні навушники Джаста':'h_studio','Худі з крилами Хорвата':'a_flannel','Кроси Блата':'f_suede','Ножик від мамки':'w_kknife','Розочка з-під «Рогані»':'w_bottle','Ланцюг з «Аїста»':'w_chain','Кастет «П’ятірня»':'w_knuckles','Нунчаки як у Брюса':'w_nunchaku','Мачете для бур’яну':'w_machete','Телескопічка':'w_tele','Арматурина з ЦШК':'w_rebar','Ключка, шо від сусіда':'w_hockey','Сокирка з пожарного щита':'w_fireaxe','Ланцюжок «Срібло-ніби»':'n_silver','Підвіска-дискокуля':'n_disco','Флешка на шнурку':'n_flash','Клавіша Esc на ланцюжку':'n_esc','Цепок «під себе», 585-та проба (кажуть)':'n_goldchain','Каска з ЦШК, жовта':'h_hard',
   'Маска «Джейсон з Посьолка»':'h_jason','Броник «Холодильник»':'a_fridge','Кроси «Бігом від ментів»':'f_runblack','Кепка з бази «Цельсію»':'h_celsius','Чоботи «Рєквізит»':'f_riding','Гумовий «демократизатор»':'w_tonfa','Заточка з ложки':'w_shiv','Мачете «Рембо»':'w_rambo','Нунчаки золоті, як зуби':'w_gnun','Ножара Сєрьоги':'w_combat','Ніж для карасів':'w_fillet','Ніж «Staff»':'w_folder','Ланцюг «Пєтушиний гребінь»':'w_redchain','Бита з цвяхами «Гаражна»':'w_nailbat','Сокирка для дров':'w_axe','Кувалда з РеМеЗе':'w_sledge','Ланцюг ГРМ від «Жигуля»':'w_timing','Метелик «Під мостом»':'w_butterfly','Ключ від міста':'w_citykey','Кастет «Три полоски»':'w_knux3','Мікрофон діджея на шнурі':'w_mic','Механічна клава з алюмінію':'w_keyboard','Ланцюг з Харлєя':'w_harley','Ключі від усіх підвалів':'w_keys','Ключ на 32 від «Яви»':'w_wrench','Труба з гаража':'w_pipe','Кастет Вади':'w_knuxvada','Меч сина коваля з-під Скаліци':'w_sword','Барсетка на пузі':'b_barsetka','Барсетка на пузо':'b_barsetka','Ремінь Лумича':'b_lumych','Ремінь «Пєтух»':'b_petuh','Ремінь «Гучі»':'b_gucci','Атлетичний пояс Миколайовича':'b_athlete','Ремінь з бляхою «Harley»':'b_harley','Пояс-гаманець Джаста':'b_wallet','Ремінь «Луї Віттон» з Хмельницького':'b_lv','Скотч «Нова пошта», три шари':'b_tape','Ремінь від «Варвіка»':'b_warwick','Жетон від патрульних':'n_badge','Ялинка-ароматизатор «Кокос»':'n_tree','Шарф «Вереса»':'n_scarf','Респіратор «Пелюстка»':'h_petal','Ліхтарик-налобник':'h_lamp','Маска Безликого':'h_faceless','Каптур «Нєгри»':'h_negri','Окуляри з синім фільтром':'h_bluegl','Протигаз «Зона», з болтами в кишені':'h_gasmask',
   'Кепка Сєрьоги з дірочкою':'h_serioga','Худі Вади з Посьолку':'a_vada','Кросівки Вєталя, тікали від усіх':'f_romich','Ланцюг «Карбон»':'w_carbon'};
-const LAY_ORD=['boots','belt','armor','ring','charm','helmet','weapon'];
+// Довжина верху визначає видимість пояса для всієї анімації.
+const LONG_TOPS=new Set(['a_fur','a_deer','a_tact','a_spec','a_weld','a_coat','a_mantle','a_flannel']);
+const LAY_ORD=['boots','armor','belt','ring','charm','helmet','weapon'];
 function itemLay(it){if(!it)return null;const nm=(it.base||it.original||it.name).replace(/ \+\d+$/,'');if(ITEM_LAY[nm])return ITEM_LAY[nm];if(it.slot==='armor'){const x=ARMOR_LAY.find(x=>x[0].test(it.original||it.name));return x?x[1]:null;}return null;}
 const gearHid=s=>!!(p&&p.hide&&p.hide[s]);
 function heroLook(k){const a=p&&!gearHid('armor')&&p.equip.armor&&ITEMS[p.equip.armor];let v='',f='none';
   if(a){if((a.original||a.name).includes('Чорн'))f='brightness(.6) contrast(1.2)';else v=a.lvl>=20?'4':a.lvl>=15?'3':a.lvl>=10?'2':a.lvl>=5?'1':'';}
-  const lk=k=>!k||!p?null:p.fem?(LAYM[k+'_f']?k+'_f':null):LAYM[k]?k:null,lay=p?LAY_ORD.filter(s=>!gearHid(s)).map(s=>lk(itemLay(p.equip[s]&&ITEMS[p.equip[s]]))).filter(Boolean):[];
+  const lk=k=>!k||!p?null:p.fem?(LAYM[k+'_f']?k+'_f':null):LAYM[k]?k:null;
+  const top=itemLay(a),cover=LONG_TOPS.has(top)&&lk(top);
+  const lay=p?LAY_ORD.filter(s=>!gearHid(s)).map(s=>lk(itemLay(p.equip[s]&&ITEMS[p.equip[s]]))).filter(k=>k&&!(cover&&k.startsWith('b_'))):[];
   if(lay.length&&(!a||lk(itemLay(a)))){v='';f='none';}
   return{spr:'herox'+(p&&p.fem?'f':'')+v,filter:f,k:k||1,...(lay.length?{lay}:{}),...gearOv(p)};}
 function look(f,side){
