@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+if(location.hostname==='127.0.0.1'){
+ const local=new URL(location.href);
+ local.hostname='localhost';
+ location.replace(local.href);
+}
+</script>
+<title>Тексти · Битва за Здолбунів</title>
+<link rel="stylesheet" href="style.css?v=37"><link rel="stylesheet" href="theme.css?v=85">
+<link rel="stylesheet" href="admin.css?v=1"></head>
+<body id="studio">
+<header><strong>ЗДОЛБУНІВ <i>/</i> Тексти</strong><span id="status" role="status">Підключення…</span><button id="logout" hidden>Вийти</button></header>
+<section id="gate"><small>Битва за Здолбунів</small><h1>Редактор текстів</h1><p>Доступ лише для власника гри.</p><button class="primary" id="login" disabled>Увійти через Google</button><p id="loginError" role="alert" hidden></p></section>
+<main id="editor" hidden>
+<aside>
+<nav><button id="texts" class="selected">Тексти</button><button id="words">Словник</button></nav>
+<input id="search" type="search" placeholder="Пошук за текстом або ID" aria-label="Пошук">
+<label><input type="checkbox" id="changed"> Лише змінені</label>
+<div id="tree"></div></aside>
+<article>
+<div class="line"><small id="path"></small><button id="export">Експорт JSON</button></div>
+<button id="seed" hidden>Опублікувати відсутні розділи</button>
+<h2 id="title"></h2>
+<div class="grid"><section>
+<div class="line"><label for="input">Шаблон</label><small id="count"></small></div>
+<textarea id="input" rows="6" spellcheck="true"></textarea>
+<details><summary>Як вставляти змінні</summary><p>Наприклад, {toha.р} або {г:готовий|готова}. Форми слова за відмінками — н, р, д, з, о, м, к. Числа у фігурних дужках гра заповнює під час події.</p><select id="variables"></select><button id="insert">Вставити</button></details>
+<p id="error" role="alert"></p>
+<div class="line"><button class="primary" id="save">Зберегти</button><button id="undo">Скасувати</button></div>
+<hr><h3>Історія версій</h3><div id="history"></div></section>
+<section><div id="preview"></div>
+<small>Герой</small><p id="male"></p><small>Героїня</small><p id="female"></p>
+</section></div></article>
+</main>
+<script src="js/texts-base.js?v=1"></script>
+<script src="js/texts.js?v=1"></script>
+<script src="js/data.js?v=30"></script>
+<script src="js/story.js?v=49"></script>
+<script src="js/core.js?v=16"></script>
+<script src="js/quests.js?v=24"></script>
+<script src="js/render.js?v=103"></script>
+<script src="js/raids.js?v=17"></script>
+<script src="js/fight.js?v=16"></script>
+<script src="js/laymap.js?v=8"></script>
+<script src="js/stage.js?v=77"></script>
+<script src="js/icons.js?v=29"></script>
+<script src="js/kia.js?v=17"></script>
+<script src="js/firebase-config.js?v=1"></script>
+<script src="js/admin.js?v=2"></script>
+</body></html>

@@ -84,9 +84,9 @@ const ITEM_LAY={'Бейс':'h_beis','Пусєр':'a_puser','Ремінь з Ба
   'Маска «Джейсон з Посьолка»':'h_jason','Броник «Холодильник»':'a_fridge','Кроси «Бігом від ментів»':'f_runblack','Кепка з бази «Цельсію»':'h_celsius','Чоботи «Рєквізит»':'f_riding','Гумовий «демократизатор»':'w_tonfa','Заточка з ложки':'w_shiv','Мачете «Рембо»':'w_rambo','Нунчаки золоті, як зуби':'w_gnun','Ножара Сєрьоги':'w_combat','Ніж для карасів':'w_fillet','Ніж «Staff»':'w_folder','Ланцюг «Пєтушиний гребінь»':'w_redchain','Бита з цвяхами «Гаражна»':'w_nailbat','Сокирка для дров':'w_axe','Кувалда з РеМеЗе':'w_sledge','Ланцюг ГРМ від «Жигуля»':'w_timing','Метелик «Під мостом»':'w_butterfly','Ключ від міста':'w_citykey','Кастет «Три полоски»':'w_knux3','Мікрофон діджея на шнурі':'w_mic','Механічна клава з алюмінію':'w_keyboard','Ланцюг з Харлєя':'w_harley','Ключі від усіх підвалів':'w_keys','Ключ на 32 від «Яви»':'w_wrench','Труба з гаража':'w_pipe','Кастет Вади':'w_knuxvada','Меч сина коваля з-під Скаліци':'w_sword','Барсетка на пузі':'b_barsetka','Барсетка на пузо':'b_barsetka','Ремінь Лумича':'b_lumych','Ремінь «Пєтух»':'b_petuh','Ремінь «Гучі»':'b_gucci','Атлетичний пояс Миколайовича':'b_athlete','Ремінь з бляхою «Harley»':'b_harley','Пояс-гаманець Джаста':'b_wallet','Ремінь «Луї Віттон» з Хмельницького':'b_lv','Скотч «Нова пошта», три шари':'b_tape','Ремінь від «Варвіка»':'b_warwick','Жетон від патрульних':'n_badge','Ялинка-ароматизатор «Кокос»':'n_tree','Шарф «Вереса»':'n_scarf','Респіратор «Пелюстка»':'h_petal','Ліхтарик-налобник':'h_lamp','Маска Безликого':'h_faceless','Каптур «Нєгри»':'h_negri','Окуляри з синім фільтром':'h_bluegl','Протигаз «Зона», з болтами в кишені':'h_gasmask',
   'Кепка Сєрьоги з дірочкою':'h_serioga','Худі Вади з Посьолку':'a_vada','Кросівки Вєталя, тікали від усіх':'f_romich','Ланцюг «Карбон»':'w_carbon'};
 const LAY_ORD=['boots','belt','armor','ring','charm','helmet','weapon'];
-function itemLay(it){if(!it)return null;const nm=(it.base||it.name).replace(/ \+\d+$/,'');if(ITEM_LAY[nm])return ITEM_LAY[nm];if(it.slot==='armor'){const x=ARMOR_LAY.find(x=>x[0].test(it.name));return x?x[1]:null;}return null;}
+function itemLay(it){if(!it)return null;const nm=(it.base||it.original||it.name).replace(/ \+\d+$/,'');if(ITEM_LAY[nm])return ITEM_LAY[nm];if(it.slot==='armor'){const x=ARMOR_LAY.find(x=>x[0].test(it.original||it.name));return x?x[1]:null;}return null;}
 function heroLook(k){const a=p&&p.equip.armor&&ITEMS[p.equip.armor];let v='',f='none';
-  if(a){if(a.name.includes('Чорн'))f='brightness(.6) contrast(1.2)';else v=a.lvl>=20?'4':a.lvl>=15?'3':a.lvl>=10?'2':a.lvl>=5?'1':'';}
+  if(a){if((a.original||a.name).includes('Чорн'))f='brightness(.6) contrast(1.2)';else v=a.lvl>=20?'4':a.lvl>=15?'3':a.lvl>=10?'2':a.lvl>=5?'1':'';}
   const lk=k=>!k||!p?null:p.fem?(LAYM[k+'_f']?k+'_f':null):LAYM[k]?k:null,lay=p?LAY_ORD.map(s=>lk(itemLay(p.equip[s]&&ITEMS[p.equip[s]]))).filter(Boolean):[];
   if(lay.length&&(!a||lk(itemLay(a)))){v='';f='none';}
   return{spr:'herox'+(p&&p.fem?'f':'')+v,filter:f,k:k||1,...(lay.length?{lay}:{}),...gearOv(p)};}
@@ -122,7 +122,7 @@ function drawSprite(c,L,x,y,dir,ps,t){
   c.restore();
 }
 const Stage={cv:null,c:null,t:0,last:0,q:[],parts:[],texts:[],stains:[],embers:[],crowd:[],shake:0,zoom:1,zA:0,zT:0,zx:SW/2,zy:200,slow:0,dim:0,wflash:0,excite:0,pose:{p:mkPose(),e:mkPose()},L:{},bg:BGS.arena,running:false,onDone:null,
-  init(){try{document.fonts.load('30px "Rubik Mono One"','БЛОК!');}catch(e){}this.cv=document.createElement('canvas');this.cv.className='stage';this.cv.setAttribute('aria-label','Арена: анімація бою');this.c=this.cv.getContext('2d');},
+  init(){try{document.fonts.load('30px "Rubik Mono One"',TX.t('stage.Stage.init'));}catch(e){}this.cv=document.createElement('canvas');this.cv.className='stage';this.cv.setAttribute('aria-label',TX.t('stage.Stage.init.2'));this.c=this.cv.getContext('2d');},
   reset(e){this.q=[];this.parts=[];this.texts=[];this.stains=[];this.embers=[];this.shake=0;this.zoom=1;this.zA=0;this.zT=0;this.slow=0;this.dim=0;this.wflash=0;this.excite=0;
     this.pose={p:mkPose(),e:mkPose()};this.L={p:look(p,'p'),e:look(e,'e')};this.onDone=null;
     const sq=e.story&&MAIN.find(x=>x.id===e.story),q=sq&&BGS[sq.act]?sq:null;const pb=!q&&(PLACE_BG[p.loc+':'+e.place]||PLACE_BG[e.place]);this.bg=q?BGS[q.act]:bgPath(pb||dist().rbg||dist().bg);this.bgk=q?String(BGS[q.act]).split('/').pop().replace(/\..*$/,''):(pb||dist().rbg||dist().bg);this.bgf=((q?(ACT_F[q.act]||''):pb?'':(dist().flt==='none'?'':dist().flt))+TOD_F[todK()]).trim();img(this.bg);
@@ -130,10 +130,10 @@ const Stage={cv:null,c:null,t:0,last:0,q:[],parts:[],texts:[],stains:[],embers:[
     for(const s of ['p','e']){ANIMS.forEach(a=>sheet(this.L[s].spr,a));[...(this.L[s].ov||[]),...(this.L[s].ovb||[])].forEach(o=>img(`assets/lpc/ov_${o}.png`));(this.L[s].lay||[]).forEach(o=>layImg(o));}},
   busy(){return this.q.length>0},
   quick(ev){if(ev.hpE!=null||ev.hpP!=null)hpDom(ev);
-    if(ev.type==='end'){const L=ev.win?'e':'p';this.pose[L].dead=true;if(this.pose[L].anim!=='death')setAnim(this.pose[L],'death',true);cmx(ev.win?'win':'lose',SW/2,95,ev.win?'ПЕРЕМОГА!':'ПОРАЗКА',50,{life:1.8});}
+    if(ev.type==='end'){const L=ev.win?'e':'p';this.pose[L].dead=true;if(this.pose[L].anim!=='death')setAnim(this.pose[L],'death',true);cmx(ev.win?'win':'lose',SW/2,95,ev.win?TX.t('stage.Stage.quick'):TX.t('stage.Stage.quick.2'),50,{life:1.8});}
     else if(ev.type==='potion')ftxt(sx(ev.who||'p'),GROUND-190,'+'+ev.d,'#6bbf7a',28,{cf:1});
     else if(ev.type==='bleed')ftxt(sx(ev.who),GROUND-170,'−'+ev.d,'#ff6b5b',22,{cf:1});
-    else if(ev.r){const df=ev.who==='p'?'e':'p',r=ev.r;{const yy=GROUND-(ev.who==='p'?200:170);if(r.t==='hit')ftxt(sx(df),yy,'−'+r.d,'#ff7a6b',24,{cf:1});else cmx(r.t==='block'?'blok':r.t==='dodge'?'uhyl':r.t==='crit'?'krit':'prob',sx(df),yy,r.t==='block'?'БЛОК!':r.t==='dodge'?'УХИЛ!':(r.t==='crit'?'КРИТ! −':'ПРОБИТО! −')+r.d,28);}if(r.d>0)this.pose[df].flash=.6;}},
+    else if(ev.r){const df=ev.who==='p'?'e':'p',r=ev.r;{const yy=GROUND-(ev.who==='p'?200:170);if(r.t==='hit')ftxt(sx(df),yy,'−'+r.d,'#ff7a6b',24,{cf:1});else cmx(r.t==='block'?'blok':r.t==='dodge'?'uhyl':r.t==='crit'?'krit':'prob',sx(df),yy,r.t==='block'?TX.t('stage.Stage.quick.3'):r.t==='dodge'?TX.t('stage.Stage.quick.4'):(r.t==='crit'?TX.t('stage.Stage.quick.5'):TX.t('stage.Stage.quick.6'))+r.d,28);}if(r.d>0)this.pose[df].flash=.6;}},
   settle(){for(const k of ['p','e']){const q=this.pose[k];q.ax=0;q.face=1;if(!q.dead)setAnim(q,'idle');}this.slow=0;this.zT=0;},
   skip(){if(!this.q.length)return;const q=this.q.splice(0);q.forEach(ev=>{if(!ev.hit||ev.type==='end')this.quick(ev);});this.settle();const d=this.onDone;this.onDone=null;if(d)d();},
   play(evs,done){if(spd()===3){this.texts=this.texts.filter(t=>!t.id);this.settle();evs.forEach(ev=>this.quick(ev));this.onDone=null;ensureLoop();setTimeout(done,0);return;}
@@ -169,10 +169,10 @@ function impact(side,zone,r){
   const S=Stage,ps=S.pose[side],d=side==='p'?1:-1,x=sx(side),y=GROUND+ZY[zone],hx=x+d*14,back=-d;
   const hurt=()=>setAnim(ps,'hit',true);
   if(r.t==='hit'){ps.kx-=24;ps.flash=1;hurt();burst(hx,y,14,'#b3261c',back*170,200,600,1);S.shake=Math.max(S.shake,5);hitStop(.05);ftxt(x,y-50,'−'+r.d,'#ff6b5b',30,{pop:1,cf:1});}
-  else if(r.t==='crit'){ps.kx-=55;ps.flash=1;hurt();burst(hx,y,24,'#b3261c',back*240,280,600,1);burst(hx,y,18,'#ffd25a',back*150,400,500,0,1);S.shake=14;hitStop(.13);cmx('krit',x,y-60,'КРИТ! −'+r.d,38,{pop:1});zoomTo(x,y,.2,.55);S.excite=1.2;}
-  else if(r.t==='pierce'){ps.shield=1;ps.kx-=34;ps.flash=1;hurt();burst(hx,y,12,'#8fd0ff',back*150,380,500,0,1);burst(hx,y,14,'#b3261c',back*180,240,600,1);S.shake=9;hitStop(.09);cmx('prob',x,y-60,'ПРОБИТО! −'+r.d,32,{pop:1});zoomTo(x,y,.1,.4);S.excite=.8;}
-  else if(r.t==='block'){ps.shield=1;ps.kx-=12;burst(hx+d*10,y,16,'#cfeaff',back*120,380,300);cmx('blok',x,y-55,'БЛОК!',30,{pop:1});}
-  else if(r.t==='dodge'){ps.kx-=62;ps.ky-=26;cmx('uhyl',x,y-55,'УХИЛ!',30,{pop:1});dust(x,d,8);}
+  else if(r.t==='crit'){ps.kx-=55;ps.flash=1;hurt();burst(hx,y,24,'#b3261c',back*240,280,600,1);burst(hx,y,18,'#ffd25a',back*150,400,500,0,1);S.shake=14;hitStop(.13);cmx('krit',x,y-60,TX.t('stage.impact')+r.d,38,{pop:1});zoomTo(x,y,.2,.55);S.excite=1.2;}
+  else if(r.t==='pierce'){ps.shield=1;ps.kx-=34;ps.flash=1;hurt();burst(hx,y,12,'#8fd0ff',back*150,380,500,0,1);burst(hx,y,14,'#b3261c',back*180,240,600,1);S.shake=9;hitStop(.09);cmx('prob',x,y-60,TX.t('stage.impact.2')+r.d,32,{pop:1});zoomTo(x,y,.1,.4);S.excite=.8;}
+  else if(r.t==='block'){ps.shield=1;ps.kx-=12;burst(hx+d*10,y,16,'#cfeaff',back*120,380,300);cmx('blok',x,y-55,TX.t('stage.impact.3'),30,{pop:1});}
+  else if(r.t==='dodge'){ps.kx-=62;ps.ky-=26;cmx('uhyl',x,y-55,TX.t('stage.impact.4'),30,{pop:1});dust(x,d,8);}
 }
 function updStage(dt){
   const S=Stage;
@@ -183,8 +183,8 @@ function updStage(dt){
   const ev=S.q[0];
   if(ev){if(ev.start==null){ev.start=S.t;ev.hit=false;ev.ph=0;}const k=(S.t-ev.start)/ev.dur;
     if(ev.type==='end'){if(!ev.hit){ev.hit=true;const L=ev.win?'e':'p';S.pose[L].dead=true;if(S.pose[L].anim!=='death')setAnim(S.pose[L],'death',true);S.excite=2;zoomTo(sx(L),GROUND-80,.18,1);
-      cmx(ev.win?'win':'lose',SW/2,95,ev.win?'ПЕРЕМОГА!':'ПОРАЗКА',50,{life:1.8});}}
-    else if(ev.type==='rage'){if(!ev.hit){ev.hit=true;S.pose.e.rage=1;S.shake=10;burst(sx('e'),GROUND-90,30,'#ff7a2a',0,500,200);cmx('lyut',sx('e'),GROUND-200,'ЛЮТЬ!',36,{pop:1});}}
+      cmx(ev.win?'win':'lose',SW/2,95,ev.win?TX.t('stage.updStage'):TX.t('stage.updStage.2'),50,{life:1.8});}}
+    else if(ev.type==='rage'){if(!ev.hit){ev.hit=true;S.pose.e.rage=1;S.shake=10;burst(sx('e'),GROUND-90,30,'#ff7a2a',0,500,200);cmx('lyut',sx('e'),GROUND-200,TX.t('stage.updStage.3'),36,{pop:1});}}
     else if(ev.type==='bleed'){if(!ev.hit){ev.hit=true;hpDom(ev);const x=sx(ev.who);S.pose[ev.who].flash=.7;burst(x,GROUND-90,10,'#b3261c',0,160,600,1);ftxt(x,GROUND-170,'−'+ev.d,'#ff6b5b',24,{cf:1});}}
     else if(ev.type==='potion'){if(!ev.hit&&k>.3){ev.hit=true;hpDom(ev);const wx=sx(ev.who||'p');burst(wx,GROUND-110,24,'#6bbf7a',0,200,-120);ftxt(wx,GROUND-190,'+'+ev.d,'#6bbf7a',30,{cf:1});}}
     else{const A=S.pose[ev.who],reach=(BX.e-BX.p)-150;
@@ -352,20 +352,20 @@ function showVS(e){const old=document.getElementById('vsov');if(old)old.remove()
   const sq=e.story&&MAIN.find(x=>x.id===e.story),champ=!sq&&e.boss&&e.arch==='Авторитет';
   const el=document.createElement('div');el.id='vsov';el.className='vsov';
   el.innerHTML=`<div class="vsc ${sq?'vsstory':champ?'vschamp':''}">${sq?`<div class="vsart" style="background-image:url(${BANNER[sq.act]||BANNER[7]})"></div>`:'<div class="vsh vsl"></div><div class="vsh vsr"></div>'}
-    <div class="vsm">${sq?`Дія ${sq.act} · ${esc(ACTS[sq.act]||'')}`:`${esc(place)} · ${esc(dist().n)} · ${esc(tm)}<i>${champ?'головний бій':`№${iss}`}</i>`}</div>
-    ${sq?`<div class="vsq">${esc(sq.title)}</div>`:''}${champ?`<div class="vsbelt">♛ Авторитет ${esc(dist().ringG||dist().ring)}</div>`:''}
+    <div class="vsm">${sq?TX.t('stage.showVS.4', [sq.act,esc(ACTS[sq.act]||'')]):`${esc(place)} · ${esc(dist().n)} · ${esc(tm)}<i>${champ?'головний бій':`№${iss}`}</i>`}</div>
+    ${sq?`<div class="vsq">${esc(sq.title)}</div>`:''}${champ?`<div class="vsbelt">${TX.t('stage.showVS.5')} ${esc(dist().ringG||dist().ring)}</div>`:''}
     <div class="vsp vspl">${heroPt('vspt')}</div><div class="vsp vspr">${faceOf(e,'vspt',150)}</div>
     <div class="vsb"><span>VS</span></div>
-    <div class="vsn vsnl"><b>${esc(p.name)}</b>рів. ${p.lvl}${p.cls?` · ${esc(clsN(p.cls,p.fem))}`:''}</div>
-    <div class="vsn vsnr"><b>${esc(e.name)}</b>рів. ${e.lvl}${e.arch&&e.arch!=='Сюжет'&&!champ?` · ${esc(clsN(e.arch,e.fem))}`:''}</div></div>
-    <button class="btn main vsgo" disabled>Зачекай…</button>`;
+    <div class="vsn vsnl"><b>${esc(p.name)}</b>${TX.t('stage.showVS')} ${p.lvl}${p.cls?` · ${esc(clsN(p.cls,p.fem))}`:''}</div>
+    <div class="vsn vsnr"><b>${esc(e.name)}</b>${TX.t('stage.showVS.2')} ${e.lvl}${e.arch&&e.arch!=='Сюжет'&&!champ?` · ${esc(clsN(e.arch,e.fem))}`:''}</div></div>
+    <button class="btn main vsgo" disabled>${TX.t('stage.showVS.3')}</button>`;
   document.body.appendChild(el);
   // банер тримається, доки гравець не натисне «В бій!» (або Enter/пробіл); кнопка оживає, коли сцена довантажилась
   const go=el.querySelector('.vsgo'),t0=Date.now();
   const close=()=>{clearTimeout(vsT);document.removeEventListener('keydown',key);if(!el.isConnected)return;el.classList.add('out');setTimeout(()=>el.remove(),220);};
   const key=ev=>{if(!go.disabled&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();close();}};
   go.addEventListener('click',close);document.addEventListener('keydown',key);
-  const tick=()=>{const dt=Date.now()-t0;if(dt>=2500||(dt>=700&&ready())){go.disabled=false;go.textContent='В бій!';go.classList.add('ready');}else vsT=setTimeout(tick,100);};vsT=setTimeout(tick,100);}
+  const tick=()=>{const dt=Date.now()-t0;if(dt>=2500||(dt>=700&&ready())){go.disabled=false;go.textContent=TX.t('stage.showVS.6');go.classList.add('ready');}else vsT=setTimeout(tick,100);};vsT=setTimeout(tick,100);}
 function figFace(f,who){return who==='fp'?heroPt('fpt'):faceOf(f,'fpt',132);}
 function portrait(who){if(who==='Ти')return heroPt('qpt');if(FIX_PT[who]!=null)return fixPt(FIX_PT[who],'qpt');{const q=ptKey(who);if(q)return ptImg(q,'qpt');}const k=Object.keys(NPC_LOOK).find(x=>who.includes(x));return sprBox(k?NPC_LOOK[k]:{spr:'gop',filter:'none'},72);}
 

@@ -1,194 +1,194 @@
 // ---------- Сюжет ----------
-const ACTS=['','Приїзд у Здолбунів','Підпільні бої','Гаражі на Посьолку','Турнір «Брама»','Офіс Боса','Баракі','Хорват','Рівне'];
+const ACTS=TX.list(['',()=>TX.t('story.ACTS'),()=>TX.t('story.ACTS.2'),()=>TX.t('story.ACTS.3'),()=>TX.t('story.ACTS.4'),()=>TX.t('story.ACTS.5'),()=>TX.t('story.ACTS.6'),()=>TX.t('story.ACTS.7'),()=>TX.t('story.ACTS.8')],[1,2,3,4,5,6,7,8]);
 const FL=()=>p.q.flags;
-const NECRO=['Сію, сію, посіваю!','Сію-сію посіваю… а ти вже й не встаєш','Чуєш мотор? То Харлєй. То по тебе.','Розсіявся, вибач. Ще раз: сію, сію, посіваю!','Шо посієш, те й пожнеш. А я посіяв тебе.'];
-const MYAK=['Я м’який, а ти об мене ламаєшся.','Не спіши. Я нікуди не поспішаю.','Некроз сказав тебе потримати. Я тримаю.'];
-const HORV=['Я бачив усі твої бої. Усі.','Чуйка? Це я тобі її підкидаю.','Ти моя найкраща інвестиція. Шкода.'];
+const NECRO=TX.list([()=>TX.t('story.NECRO'),()=>TX.t('story.NECRO.2'),()=>TX.t('story.NECRO.3'),()=>TX.t('story.NECRO.4'),()=>TX.t('story.NECRO.5')],[0,1,2,3,4]);
+const MYAK=TX.list([()=>TX.t('story.MYAK'),()=>TX.t('story.MYAK.2'),()=>TX.t('story.MYAK.3')],[0,1,2]);
+const HORV=TX.list([()=>TX.t('story.HORV'),()=>TX.t('story.HORV.2'),()=>TX.t('story.HORV.3')],[0,1,2]);
 const MAIN=[
- {id:'m1',act:1,lvl:1,title:'Перший вечір',who:'Бармен Сєрий',
-  intro:'Тоху шукаєш? Та він пів року як поліз у ті підпільні бої, і з концами. Тут чужим нічо не розказують, сам розумієш. Виграй три бійки, тоді, може, і з тобою балакати почнуть.',
-  goal:{t:'win',n:3},rw:{xp:40,gold:30},outro:'Сєрий протирає келих і киває: «Ну, для першого разу нормально. Сходи в зал до Блата, хай тебе хоч удар тримати навчить. І в кості в мене не грай, як фарту нема. Хоча… буває, шо й без фарту щастить».'},
- {id:'m2',act:1,lvl:1,title:'Зал Блата',who:'Сергій Блат',
-  intro:'Шо з твоєї сили, як тобі голову розіб’ють? Нуль. Відбий мені вісім ударів. Блоком, ухилом, як хочеш, мені однаково.',
-  goal:{t:'blocks',n:8},rw:{xp:60,gold:20,potions:2},outro:'«О, вже шось. Тоха так само блок тримав. І правий бік вічно відкривав, дурень». Блат уперше за весь час усміхається.'},
- {id:'m3',act:1,lvl:1,title:'М’ясо для підвалів',who:'Сергій Блат',
-  intro:'Новеньких у підвалах жеруть і не давляться. Підтягнись хоч до третього рівня, а тоді вже про Сєрьогу поговоримо.',
-  goal:{t:'level',n:3},rw:{gold:40},outro:'«О, тепер хоч на бійця схожий. Іди, Сєрьога чекає».'},
- {id:'m4',act:1,lvl:3,title:'Сєрьога',who:'Сергій Блат',
-  intro:'Сєрьога стоїть на дверях у підвалі під Базаром. Тоху останнім бачив він. Б’є в голову, тільки в голову, завжди. Сам думай, шо прикривати.',
+ {id:'m1',act:1,lvl:1,get title(){return TX.t('main.m1.title')},who:'Бармен Сєрий',
+  get intro(){return TX.t('main.m1.intro')},
+  goal:{t:'win',n:3},rw:{xp:40,gold:30},get outro(){return TX.t('main.m1.outro')+"«"+TX.t('main.m1.outro.2')+TX.t('main.m1.outro.3')+TX.t('main.m1.outro.4')+"»"+"."}},
+ {id:'m2',act:1,lvl:1,get title(){return TX.t('main.m2.title')},who:'Сергій Блат',
+  get intro(){return TX.t('main.m2.intro')},
+  goal:{t:'blocks',n:8},rw:{xp:60,gold:20,potions:2},get outro(){return "«"+TX.t('main.m2.outro')+TX.t('main.m2.outro.2')+"»"+TX.t('main.m2.outro.3')}},
+ {id:'m3',act:1,lvl:1,get title(){return TX.t('main.m3.title')},who:'Сергій Блат',
+  get intro(){return TX.t('main.m3.intro')},
+  goal:{t:'level',n:3},rw:{gold:40},get outro(){return "«"+TX.t('main.m3.outro')+"»"+"."}},
+ {id:'m4',act:1,lvl:3,get title(){return TX.t('main.m4.title')},who:'Сергій Блат',
+  get intro(){return TX.t('main.m4.intro')},
   goal:{t:'story'},foe:()=>({name:'Сєрьога',lvl:3,arch:'Гопнік',hpMul:1.4,pts:4,ai:'head'}),
-  rw:{xp:120,gold:60,item:U.tesak},outro:'Сєрьога витирає кров з губи: «Тоха? Та його хлопці з «Бараків» забрали. Питай Едіка на Базарі, він з ними шось мутить». Його ножара тепер твоя. Наостанок він спльовує: «І не лупи куди попало. Я от б’ю в одне місце, поки не дійде»'},
- {id:'m5',act:2,lvl:4,title:'Боржники Едіка',who:'Едік з Базару',
-  intro:'Як тебе там звати? А, пофіг, тут усі по погонялах. Інфа, брат, не безплатна. Мені троє мажорчиків винні. Поклади трьох таких, тоді й про «Баракі» побалакаєм.',
-  goal:{t:'win',n:3,arch:'Мажор'},rw:{xp:150,gold:80},outro:'Едік перераховує гроші, слинячи палець: «Ну, добре. Але є ще одне діло. Тобі не сподобається».'},
- {id:'m6',act:2,lvl:5,title:'Договорняк',who:'Едік з Базару',
-  intro:'Короче. Завтра в тебе бій, суддя куплений, ставки стоять. Ляжеш у третьому раунді, і я розкажу все про «Баракі». Не хочеш — біжи в поліцію, твоє діло. Тільки тоді від мене ні слова не почуєш.',
+  rw:{xp:120,gold:60,item:U.tesak},get outro(){return TX.t('main.m4.outro')+"«"+TX.t('main.m4.outro.2')+"»"+TX.t('main.m4.outro.3')+"«"+TX.t('main.m4.outro.4')+"»"}},
+ {id:'m5',act:2,lvl:4,get title(){return TX.t('main.m5.title')},who:'Едік з Базару',
+  get intro(){return TX.t('main.m5.intro')},
+  goal:{t:'win',n:3,arch:'Мажор'},rw:{xp:150,gold:80},get outro(){return TX.t('main.m5.outro')+"«"+TX.t('main.m5.outro.2')+"»"+"."}},
+ {id:'m6',act:2,lvl:5,get title(){return TX.t('main.m6.title')},who:'Едік з Базару',
+  get intro(){return TX.t('main.m6.intro')},
   goal:{t:'choice'},choices:[
-   {label:'Погодитися на договорняк',flag:['shulga','helped'],rw:{gold:150},hint:'Едік стане «своїм». Але й ти тепер у його бухгалтерії.',text:'Ти падаєш у третьому раунді. Зал свистить. Увечері Едік шепоче: «Тоху бачили на гаражах на Посьолку, у Назарчіка». Він гортає блокнот, і ти мигцем бачиш: навпроти кожної суми стоїть одна літера, «Х.».'},
-   {label:'Здати Едіка поліції',flag:['shulga','reported'],rw:{xp:200,item:U.badge},hint:'Чесно, але в Едіка є рідня.',text:'Патруль забирає Едіка просто з ларька. У його блокноті запис: «Т. — гаражі, Назарчік». Патрульний віддає тобі старий жетон «на пам’ять». «Баракі» тепер точно знають твоє ім’я.'}]},
- {id:'m6a',act:2,lvl:6,title:'Десятина',who:'Едік з Базару',if:f=>f.shulga==='helped',
-  intro:'Ну шо, ти тепер свій. А свої в нас працюють. У Здовбиці троє десятину зажали. Поясни їм на арені, шо так не робиться.',
-  goal:{t:'win',n:3,at:'zdovbytsia'},rw:{xp:180,gold:140},outro:'Останній боржник спльовує кров і сміється: «Думаєш, Едік собі збирає? Та він сам конверти Хорвату носить. Хто такий Хорват? Не питай. Хто питав, той тепер під мостом у Нєграх рибу годує».'},
- {id:'m6b',act:2,lvl:5,title:'Брат Едіка',who:'Юра',if:f=>f.shulga==='reported',
-  intro:'О, явився. Брата мого здав, а тепер по Базару ходиш, як у себе вдома? Ану виходь. Прямо зараз.',
+   {get label(){return TX.t('main.m6.choices.label')},flag:['shulga','helped'],rw:{gold:150},get hint(){return TX.t('main.m6.choices.hint')},get text(){return TX.t('main.m6.choices.text')}},
+   {get label(){return TX.t('main.m6.choices.label.2')},flag:['shulga','reported'],rw:{xp:200,item:U.badge},get hint(){return TX.t('main.m6.choices.hint.2')},get text(){return TX.t('main.m6.choices.text.2')}}]},
+ {id:'m6a',act:2,lvl:6,get title(){return TX.t('main.m6a.title')},who:'Едік з Базару',if:f=>f.shulga==='helped',
+  get intro(){return TX.t('main.m6a.intro')},
+  goal:{t:'win',n:3,at:'zdovbytsia'},rw:{xp:180,gold:140},get outro(){return TX.t('main.m6a.outro')+"«"+TX.t('main.m6a.outro.2')+"»"+"."}},
+ {id:'m6b',act:2,lvl:5,get title(){return TX.t('main.m6b.title')},who:'Юра',if:f=>f.shulga==='reported',
+  get intro(){return TX.t('main.m6b.intro')},
   goal:{t:'story'},foe:()=>({name:'Юра',lvl:5,arch:'Гопнік',hpMul:1.4,pts:5,ai:'smart'}),
-  rw:{xp:220,gold:60},outro:'У телефоні Юри останнє повідомлення від контакту «Х.»: «Едіка не витягувати. Хай посидить, йому корисно». Юра витирає ніс: «Х.? А хто його зна. Хорватом кличуть, і все. Більше тобі ніхто нічо не скаже».'},
- {id:'m7',act:2,lvl:6,title:'Дімон',who:'Сергій Блат',
-  intro:'Ти задаєш забагато питань, а «Баракі» такого не люблять. Тепер проти тебе Дімон, колишній мент. З наскоку ти його не візьмеш: він дивиться, куди ти б’єш, і саме там закривається.',
+  rw:{xp:220,gold:60},get outro(){return TX.t('main.m6b.outro')+"«"+TX.t('main.m6b.outro.2')+"»"+": "+"«"+TX.t('main.m6b.outro.3')+"»"+TX.t('main.m6b.outro.4')+"«"+TX.t('main.m6b.outro.5')+"»"+"."}},
+ {id:'m7',act:2,lvl:6,get title(){return TX.t('main.m7.title')},who:'Сергій Блат',
+  get intro(){return TX.t('main.m7.intro')},
   goal:{t:'story'},foe:()=>({name:'Дімон',lvl:6,arch:'Качок',hpMul:1.5,pts:6,ai:'smart'}),
-  rw:{xp:300,gold:120,item:U.amulet},outro:'На ключах у Дімона брелок. Ти його впізнаєш: ви з Тохою малими купили такі на Базарі. Значить, Тоха тут був. Живий. Тільки дивно: Дімон почепив його так, наче спеціально, шоб ти побачив.'},
- {id:'m8',act:2,lvl:6,title:'Дорога на Посьолок',who:'Бармен Сєрий',
-  intro:'На гаражі без аптечок ходять або дурні, або дуже сильні. Покажи, шо ти не з перших: чотири перемоги, і жодної аптечки.',
-  goal:{t:'win',n:4,nopot:1},rw:{xp:150,potions:3},outro:'«На, про всяк випадок». Сєрий кидає тобі в торбу три аптечки. «Сильні теж бувають дурні, повір мені».'},
- {id:'m9',act:3,lvl:7,title:'Назарчік',who:'Назарчік з гаражів',
-  intro:'Хто б’є прямо, той прямо й у лікарню їде. Навчись бачити слабке місце. Десять критичних ударів, і я скажу тобі правду.',
-  goal:{t:'crits',n:10},rw:{xp:250,gold:100},outro:'Назарчік довго дивиться на вогонь у бочці. «Живий твій Тоха. Але чи це ще він? І ще. Як тебе життя покладе, і не раз, а підряд, — приходь. Я таких знаю»'},
- {id:'m10',act:3,lvl:8,title:'Ціна правди',who:'Назарчік з гаражів',
-  intro:'Правда коштує дорого. Або випий зі мною мого самогону, або сто гривень на стіл. Самогон тебе загартує, але потім будеш винен мені послугу.',
+  rw:{xp:300,gold:120,item:U.amulet},get outro(){return TX.t('main.m7.outro')}},
+ {id:'m8',act:2,lvl:6,get title(){return TX.t('main.m8.title')},who:'Бармен Сєрий',
+  get intro(){return TX.t('main.m8.intro')},
+  goal:{t:'win',n:4,nopot:1},rw:{xp:150,potions:3},get outro(){return "«"+TX.t('main.m8.outro')+"»"+TX.t('main.m8.outro.2')+"«"+TX.t('main.m8.outro.3')+"»"+"."}},
+ {id:'m9',act:3,lvl:7,get title(){return TX.t('main.m9.title')},who:'Назарчік з гаражів',
+  get intro(){return TX.t('main.m9.intro')},
+  goal:{t:'crits',n:10},rw:{xp:250,gold:100},get outro(){return TX.t('main.m9.outro')+"«"+TX.t('main.m9.outro.2')+"»"}},
+ {id:'m10',act:3,lvl:8,get title(){return TX.t('main.m10.title')},who:'Назарчік з гаражів',
+  get intro(){return TX.t('main.m10.intro')},
   goal:{t:'choice'},choices:[
-   {label:'Випити самогону',flag:['mavra','blood'],rw:{stat:{int:2}},hint:'+2 чуєчки і борг перед Назарчіком. Борги тут повертають.',text:'Горло палить, у голові дзвенить, а світ раптом стає різкішим (+2 чуєчки). Назарчік шепоче: «Твій брат тепер Безликий, чемпіон Боса. Його підсадили на якісь таблетки, він нічого не пам’ятає». А потім ще тихіше: «І ще. Як почуєш ім’я Хорват — нікого не питай. Прийди до мене. Ти мені тепер не чужий».'},
-   {label:'Заплатити 100 грн',flag:['mavra','gold'],cost:100,rw:{xp:250},hint:'Чисто, без боргів. І без дружби.',text:'Назарчік ховає гроші, не рахуючи. «Твій брат тепер Безликий, чемпіон Боса. Його підсадили на якісь таблетки. Більше до мене не приходь».'}]},
- {id:'m11',act:3,lvl:9,title:'Загон',who:'Назарчік з гаражів',
-  intro:'Загон, браконьєр з-під Богдашева, стереже дорогу назад у місто. Він майже не захищається, зате б’є до кісток. Часто й боляче.',
+   {get label(){return TX.t('main.m10.choices.label')},flag:['mavra','blood'],rw:{stat:{int:2}},get hint(){return TX.t('main.m10.choices.hint')},get text(){return TX.t('main.m10.choices.text')}},
+   {get label(){return TX.t('main.m10.choices.label.2')},flag:['mavra','gold'],cost:100,rw:{xp:250},get hint(){return TX.t('main.m10.choices.hint.2')},get text(){return TX.t('main.m10.choices.text.2')}}]},
+ {id:'m11',act:3,lvl:9,get title(){return TX.t('main.m11.title')},who:'Назарчік з гаражів',
+  get intro(){return TX.t('main.m11.intro')},
   goal:{t:'story'},foe:()=>({name:'Загон',lvl:9,arch:'Айтішнік',hpMul:1.5,pts:5,ai:'random',critB:5}),
-  rw:{xp:400,gold:150,item:U.rotdag},outro:'Дорога вільна. У телефоні нове повідомлення з незнайомого номера: «Гарно бився із Загоном. Заходь у Нєгри, є розмова про Безликого. З.»'},
- {id:'m11z',act:3,lvl:10,title:'Айтішнік з Нєгрів',who:'Зюзік',
-  intro:'«Я Зюзік, з Нєгрів. Допомагаю тим, кого Бос дістав. Приходь у мій підвал». Зюзіка в Нєграх знають усі: вічне чорне худі з білими крилами на рукавах, ноутбук під пахвою і тиха усмішка. Його ніхто не боїться.',
-  goal:{t:'go',to:'negry'},rw:{xp:250},outro:'Підвал Зюзіка гуде серверами. «Безликий — найкращий боєць Боса. Його колють чимось, шо стирає пам’ять. Щоб до нього дістатися, треба виграти «Браму». Дикій тобі напише, я вже попросив». Він натягує на голову каптур худі з крилами й всміхається так, ніби знав, шо ти прийдеш.'},
- {id:'m12',act:4,lvl:10,title:'Заявка на «Браму»',who:'Дикій',
-  intro:'Зюзік за тебе попросив, а Зюзіку тут не відмовляють. Але без імені на турнір не пускаємо. Три перемоги поспіль, і твоє ім’я буде в сітці.',
-  goal:{t:'streak',n:3},rw:{xp:300,item:U.yarBoots},outro:'Твоє ім’я в сітці. Блат притягує старі кросівки: «Мої ще, з тих часів, як сам бився. Бери, тобі ще бігати й бігати».'},
- {id:'m13',act:4,lvl:11,title:'Авторитети',who:'Сергій Блат',
-  intro:'Бос на дрібноту не дивиться. Йому цікаві ті, хто авторитетів кладе. На районі завжди якийсь авторитет крутиться. От його й поклади.',
-  goal:{t:'win',n:1,boss:1},rw:{xp:350,gold:250},outro:'У VIP-ложі хтось підвівся й довго на тебе дивиться. Тебе помітили.'},
- {id:'m14',act:4,lvl:12,title:'Серед рівних',who:'Дикій',
-  intro:'Тут тобі не новачків бити. Шість перемог, і тільки над тими, хто не слабший за тебе.',
-  goal:{t:'win',n:6,higher:1},rw:{xp:500,gold:150},outro:'«Ну все, ти у фіналі «Брами». Проти тебе вийде Вампір. Його без балаклави ще ніхто не бачив».'},
- {id:'m15',act:4,lvl:13,title:'Вампір',who:'Сергій Блат',
-  intro:'Вампір тебе копіює, як дзеркало. Де ти щойно відкрився, туди він і вріже. Куди ти щойно бив, там він і закриється. Тож не повторюйся.',
+  rw:{xp:400,gold:150,item:U.rotdag},get outro(){return TX.t('main.m11.outro')+"«"+TX.t('main.m11.outro.2')+"»"}},
+ {id:'m11z',act:3,lvl:10,get title(){return TX.t('main.m11z.title')},who:'Зюзік',
+  get intro(){return TX.t('main.m11z.intro')},
+  goal:{t:'go',to:'negry'},rw:{xp:250},get outro(){return TX.t('main.m11z.outro')+"«"+TX.t('main.m11z.outro.2')+"»"+TX.t('main.m11z.outro.3')}},
+ {id:'m12',act:4,lvl:10,get title(){return TX.t('main.m12.title')},who:'Дикій',
+  get intro(){return TX.t('main.m12.intro')},
+  goal:{t:'streak',n:3},rw:{xp:300,item:U.yarBoots},get outro(){return TX.t('main.m12.outro')+"«"+TX.t('main.m12.outro.2')+"»"+"."}},
+ {id:'m13',act:4,lvl:11,get title(){return TX.t('main.m13.title')},who:'Сергій Блат',
+  get intro(){return TX.t('main.m13.intro')},
+  goal:{t:'win',n:1,boss:1},rw:{xp:350,gold:250},get outro(){return TX.t('main.m13.outro')}},
+ {id:'m14',act:4,lvl:12,get title(){return TX.t('main.m14.title')},who:'Дикій',
+  get intro(){return TX.t('main.m14.intro')},
+  goal:{t:'win',n:6,higher:1},rw:{xp:500,gold:150},get outro(){return "«"+TX.t('main.m14.outro')+"»"+"."}},
+ {id:'m15',act:4,lvl:13,get title(){return TX.t('main.m15.title')},who:'Сергій Блат',
+  get intro(){return TX.t('main.m15.intro')},
   goal:{t:'story'},foe:()=>({name:'Вампір',lvl:13,arch:'Качок',hpMul:1.6,pts:7,ai:'mirror',dodgeB:5}),
-  rw:{xp:600,gold:200,item:SETI.guardBoots},outro:'Вампір стоїть на колінах. Балаклава злітає, а під нею звичайне втомлене обличчя. Мужик як мужик.'},
- {id:'m16',act:4,lvl:13,title:'Доля Вампіра',who:'Вампір',
-  intro:'Ну, давай. Добивай або відпускай. Я за Боса бився не з любові, в нього моя сім’я на гачку. Сам вирішуй.',
+  rw:{xp:600,gold:200,item:SETI.guardBoots},get outro(){return TX.t('main.m15.outro')}},
+ {id:'m16',act:4,lvl:13,get title(){return TX.t('main.m16.title')},who:'Вампір',
+  get intro(){return TX.t('main.m16.intro')},
   goal:{t:'choice'},choices:[
-   {label:'Відпустити',flag:['knight','spared'],rw:{item:U.ratHelm},hint:'Вампір запам’ятає.',text:'«…Я цього не забуду». Вампір сує тобі свою балаклаву. «Як буде зовсім погано, я прийду».'},
-   {label:'Добити',flag:['knight','killed'],rw:{item:U.blackArm,gold:200},hint:'Броник і гроші одразу. А далі — сам.',text:'Зал реве. Чорний броник Вампіра тепер твій. У VIP-ложі Бос повільно плескає.'}]},
- {id:'m17',act:5,lvl:14,title:'Шепіт у роздягальні',who:'Сергій Блат',
-  intro:'Хлопці Боса по кутках шепочуться про бунт, але бояться. Покажи їм, шо можна вигравати й не стікати кров’ю: три перемоги, і шоб здоров’я не падало нижче половини.',
-  goal:{t:'win',n:3,flawless:.5},rw:{xp:600,potions:2},outro:'Тепер у роздягальні про тебе говорять тихо. З повагою.'},
- {id:'m18',act:5,lvl:15,title:'Читати удари',who:'Сергій Блат',
-  intro:'Безликий б’є так само, як ти. Ви ж із Тохою в одному залі вчились. Відбий тридцять ударів, привчайся бачити удар раніше, ніж він прилетить.',
-  goal:{t:'blocks',n:30},rw:{xp:600,potions:3},outro:'«Ну… готовий. Наскільки до такого взагалі можна бути готовим».'},
- {id:'m19',act:5,lvl:15,title:'Рівень майстра',who:'Бармен Сєрий',
-  intro:'Безликий тягне на сімнадцятий рівень, не менше. Раніше навіть не сунься, чуєш?',
-  goal:{t:'level',n:17},rw:{gold:300},outro:'Сєрий ставить на стійку дві чарки: «За Тоху. Поверни його».'},
- {id:'m20',act:5,lvl:17,title:'Безликий',who:'Сергій Блат',
-  intro:'Перед тобою твій брат. Очі пусті, а рухи твої. Він знає всі твої звички, бо колись сам так бився.',
+   {get label(){return TX.t('main.m16.choices.label')},flag:['knight','spared'],rw:{item:U.ratHelm},get hint(){return TX.t('main.m16.choices.hint')},get text(){return TX.t('main.m16.choices.text')}},
+   {get label(){return TX.t('main.m16.choices.label.2')},flag:['knight','killed'],rw:{item:U.blackArm,gold:200},get hint(){return TX.t('main.m16.choices.hint.2')},get text(){return TX.t('main.m16.choices.text.2')}}]},
+ {id:'m17',act:5,lvl:14,get title(){return TX.t('main.m17.title')},who:'Сергій Блат',
+  get intro(){return TX.t('main.m17.intro')},
+  goal:{t:'win',n:3,flawless:.5},rw:{xp:600,potions:2},get outro(){return TX.t('main.m17.outro')}},
+ {id:'m18',act:5,lvl:15,get title(){return TX.t('main.m18.title')},who:'Сергій Блат',
+  get intro(){return TX.t('main.m18.intro')},
+  goal:{t:'blocks',n:30},rw:{xp:600,potions:3},get outro(){return "«"+TX.t('main.m18.outro')+"»"+"."}},
+ {id:'m19',act:5,lvl:15,get title(){return TX.t('main.m19.title')},who:'Бармен Сєрий',
+  get intro(){return TX.t('main.m19.intro')},
+  goal:{t:'level',n:17},rw:{gold:300},get outro(){return TX.t('main.m19.outro')+"«"+TX.t('main.m19.outro.2')+"»"+"."}},
+ {id:'m20',act:5,lvl:17,get title(){return TX.t('main.m20.title')},who:'Сергій Блат',
+  get intro(){return TX.t('main.m20.intro')},
   goal:{t:'story'},foe:()=>({name:'Безликий',lvl:17,mirror:1,hpMul:1.6,pts:8,ai:'mirror'}),
-  rw:{xp:1200,item:U.mask},outro:'Маска падає. Тоха довго дивиться на тебе, а потім ледь чутно каже твоє ім’я. Таблетки відпускають. «Бос… весь запас у сейфі тримає, в офісі. Як не забрати, він інших так само посадить».'},
+  rw:{xp:1200,item:U.mask},get outro(){return TX.t('main.m20.outro')+"«"+TX.t('main.m20.outro.2')+"»"+"."}},
  {id:'m20t',act:5,lvl:17,title:'Тоха',who:'Тоха',
-  intro:'Тоха ледве на ногах тримається. «Я з тобою піду. Хочу сам Босу в очі глянути». А руки в нього трусяться, ти ж бачиш.',
+  get intro(){return TX.t('main.m20t.intro')},
   goal:{t:'choice'},choices:[
-   {label:'Взяти Тоху з собою',flag:['toha','with'],rw:{xp:300},hint:'Удвох легше. Але тепер у тебе є слабке місце.',text:'Тоха стискає кулаки: «Разом, до кінця». З ним «Баракі» розбігатимуться швидше. Але тепер кожен, хто захоче тебе дістати, знає, кого хапати першим.'},
-   {label:'Відправити Тоху додому',flag:['toha','home'],rw:{potions:3},hint:'Безпечніше для нього. Тобі доведеться самому.',text:'«Добре. Тільки ти там обережно». Тоха віддає тобі свої аптечки й шкандибає додому. Далі ти сам.'}]},
- {id:'m21',act:6,lvl:18,title:'Крізь «Баракі»',who:'Тоха',if:f=>f.toha!=='with',
-  intro:'Зараз «Бараків» на тебе всіх випустять, кого мають. Протримайся вісім бійок, а я поки з дому старим знайомим подзвоню. Знайду, як до офісу пролізти.',
-  goal:{t:'win',n:8},rw:{xp:900,gold:300},outro:'Дзвонить Тоха: «Є, знайшов. Тільки біля Боса вічно Лумич і Скевич стоять».'},
- {id:'m21w',act:6,lvl:18,title:'Удвох крізь «Баракі»',who:'Тоха',if:f=>f.toha==='with',
-  intro:'Удвох ми їх швидко розкидаємо. П’ять бійок, і ми під офісом.',
-  goal:{t:'win',n:5},rw:{xp:900,gold:300},outro:'«Ну, ось двері. Тільки біля Боса вічно Лумич і Скевич стоять».'},
- {id:'m22',act:6,lvl:19,title:'Лумич і Скевич',who:'Тоха',
-  intro:'Лумич і Скевич вертляві, як дим: б’єш, а там уже нікого. Виходять по одному: спершу Лумич, потім Скевич.',
+   {get label(){return TX.t('main.m20t.choices.label')},flag:['toha','with'],rw:{xp:300},get hint(){return TX.t('main.m20t.choices.hint')},get text(){return TX.t('main.m20t.choices.text')}},
+   {get label(){return TX.t('main.m20t.choices.label.2')},flag:['toha','home'],rw:{potions:3},get hint(){return TX.t('main.m20t.choices.hint.2')},get text(){return TX.t('main.m20t.choices.text.2')}}]},
+ {id:'m21',act:6,lvl:18,get title(){return TX.t('main.m21.title')},who:'Тоха',if:f=>f.toha!=='with',
+  get intro(){return TX.t('main.m21.intro')},
+  goal:{t:'win',n:8},rw:{xp:900,gold:300},get outro(){return TX.t('main.m21.outro')+"«"+TX.t('main.m21.outro.2')+"»"+"."}},
+ {id:'m21w',act:6,lvl:18,get title(){return TX.t('main.m21w.title')},who:'Тоха',if:f=>f.toha==='with',
+  get intro(){return TX.t('main.m21w.intro')},
+  goal:{t:'win',n:5},rw:{xp:900,gold:300},get outro(){return "«"+TX.t('main.m21w.outro')+"»"+"."}},
+ {id:'m22',act:6,lvl:19,get title(){return TX.t('main.m22.title')},who:'Тоха',
+  get intro(){return TX.t('main.m22.intro')},
   goal:{t:'story'},foes:()=>{const v=FL().knight==='spared',t=FL().toha==='with';
-   const A={name:'Лумич',lvl:19,arch:'Мажор',hpMul:v?1.25:1.15,pts:6,ai:'smart',dodgeB:8,say:['Скевич, глянь, ще один герой.','Не махай так, спітнієш.','Ми тут стоїмо не для краси.']};
+   const A={name:'Лумич',lvl:19,arch:'Мажор',hpMul:v?1.25:1.15,pts:6,ai:'smart',dodgeB:8,say:[TX.t('main.m22.foes.say'),TX.t('main.m22.foes.say.2'),TX.t('main.m22.foes.say.3')]};
    if(v)return[{...A,ally:'Вампір перехоплює Скевича. Тобі лишається тільки Лумич.'}];
    return[{...A,ally:t?'Тоха бере на себе Скевича, хоч і ледве тримається. Спершу Лумич.':'Спершу виходить Лумич. Скевич стоїть збоку й чекає своєї черги.'},
-     {name:'Скевич',lvl:19,arch:'Гопнік',hpMul:t?.85:1.1,pts:6,ai:'smart',dodgeB:5,critB:4,say:['За Лумича ти мені зараз відповіси.','Шо, видихся?','Я не Лумич, я не ухиляюсь. Я б’ю.'],
+     {name:'Скевич',lvl:19,arch:'Гопнік',hpMul:t?.85:1.1,pts:6,ai:'smart',dodgeB:5,critB:4,say:[TX.t('main.m22.foes.say.4'),TX.t('main.m22.foes.say.5'),TX.t('main.m22.foes.say.6')],
       ally:t?'Тоха встиг добряче пом’яти Скевича, поки ти бився з Лумичем.':'Скевич виходить слідом за Лумичем, злий за друга.'}];},
-  rw:{xp:1000,item:U.twinBelt},outro:'Лумич і Скевич лежать. А під дверима кабінету ще один: Кум, права рука Боса.'},
- {id:'m22r',act:6,lvl:19,title:'Права рука',who:'Кум',
-  intro:'Кум розрулює все, до чого в Боса руки не доходять. Кумом його прозвали, бо він пів міста в Боса похрестив, а друга половина йому винна. «Бос не любить, коли його відволікають. А я не люблю, коли Бос не в настрої». Б’є Кум без поспіху, з розрахунком, і завжди думає на крок наперед.',
+  rw:{xp:1000,item:U.twinBelt},get outro(){return TX.t('main.m22.outro')}},
+ {id:'m22r',act:6,lvl:19,get title(){return TX.t('main.m22r.title')},who:'Кум',
+  get intro(){return TX.t('main.m22r.intro')},
   goal:{t:'story'},foe:()=>({name:'Кум',lvl:19,arch:'Качок',hpMul:1.6,pts:8,ai:'smart',dodgeB:3}),
-  rw:{xp:900,gold:300},outro:'Кум сповзає по стіні й витирає губу: «Йди вже. Бос тебе чекає. Він усіх чекає». Двері в кабінет відчинені. Звідти тягне дорогими сигарами.'},
+  rw:{xp:900,gold:300},get outro(){return TX.t('main.m22r.outro')+"«"+TX.t('main.m22r.outro.2')+"»"+TX.t('main.m22r.outro.3')}},
  {id:'m23',act:6,lvl:20,title:'Бос',who:'Бос',
-  intro:'О, нарешті. Давно хотів глянути, кого там ще ця сім’я виростила. Тільки знай: як я заведусь, мене вже ніхто не зупинить.',
+  get intro(){return TX.t('main.m23.intro')},
   goal:{t:'story'},foe:()=>({name:'Бос',lvl:20,arch:'Гопнік',hpMul:2.1,pts:12,ai:'smart',rage:1,dodgeB:FL().shulga==='helped'?5:0,bond:FL().mavra==='blood',
    ally:(FL().shulga==='helped'?'Едік злив Босу твої звички. Він ухиляється краще. ':'')+(FL().mavra==='blood'?'Самогон Назарчіка досі гріє кров: твій шанс криту вищий.':'')}),
-  rw:{xp:2000,gold:1000,item:SETI.ashRing},outro:'Бос падає. І сміється, хоч мав би боятись. «Шо, думаєш, переміг? Сейф пустий, дурню. Хтось годину тому все звідти вигріб. Я тут ніколи головним не був. Я двері тримав… для Хорвата». Його виносять на ношах, а ти стоїш перед відчиненим пустим сейфом.'},
+  rw:{xp:2000,gold:1000,item:SETI.ashRing},get outro(){return TX.t('main.m23.outro')+"«"+TX.t('main.m23.outro.2')+"»"+TX.t('main.m23.outro.3')}},
  // ---------- Дія 7: Хорват ----------
- {id:'m24',act:7,lvl:20,title:'Порожній сейф',who:'Бармен Сєрий',
-  intro:'Хорват? Та то бабки на лавочках вигадали. Ніби він вирішує, хто на Базарі торгує, а хто сидить. Ніхто його в очі не бачив. Хочеш правди — потруси Едікових людей на Базарі.',
+ {id:'m24',act:7,lvl:20,get title(){return TX.t('main.m24.title')},who:'Бармен Сєрий',
+  get intro(){return TX.t('main.m24.intro')},
   goal:{t:'win',n:4,at:'bazar'},rw:{xp:1500,gold:400},
-  outro:(flags=FL())=>flags.shulga==='helped'?'Едік сам до тебе приходить, білий як стіна: «Сім років я йому десятину платив. Конверти малий забирав, на велику, з Нєгрів. Більше нічо не знаю, мамою клянусь».':'Той патрульний, шо колись забирав Едіка, мовчки сує тобі ксерокопію з його блокнота: «Х. — Нєгри. Х. — Рівне. Х. — сам». Далі сторінки вирвані.'},
- {id:'m25',act:7,lvl:20,title:'Ціна Хорвата',who:'Назарчік з гаражів',
-  intro:'Назарчік гріє руки над бочкою. «Про Хорвата, кажеш? Ну-ну. За таке тут або платять, або борг віддають, або б’ються».',
+  outro:(flags=FL())=>flags.shulga==='helped'?TX.t('main.m24.outro')+"«"+TX.t('main.m24.outro.2')+"»"+".":TX.t('main.m24.outro.3')+"«"+TX.t('main.m24.outro.4')+"»"+TX.t('main.m24.outro.5')},
+ {id:'m25',act:7,lvl:20,get title(){return TX.t('main.m25.title')},who:'Назарчік з гаражів',
+  get intro(){return TX.t('main.m25.intro')},
   goal:{t:'choice'},choices:[
-   {label:'Нагадати про послугу',if:f=>f.mavra==='blood',flag:['pez','favor'],rw:{xp:800},hint:'Самогон тоді був не дарма.',text:'«Я ж казав: приходь до мене». Назарчік стишує голос: «Хорват колись сам бився. Потім з рингу пішов і почав інших тренувати. В лице його ніхто не знає, бо він весь час у всіх на виду». Тренував інших… Блат?'},
-   {label:'Заплатити 1500 грн',cost:1500,flag:['pez','paid'],rw:{xp:400},hint:'Дорого, зате швидко.',text:'Назарчік двічі перераховує гроші. «Хорват колись сам бився. Потім з рингу пішов і почав інших тренувати. Більше нічо не знаю». Тренував інших… Блат?'},
-   {label:'Вибити правду',flag:['pez','force'],rw:{},hint:'Доведеться битися з його племінником.',text:'Назарчік свистить, і з-за гаражів вивалюється його племінник Кабан. «Спершу з ним побалакай. Тоді й зі мною».'}]},
- {id:'m25f',act:7,lvl:20,title:'Кабан',who:'Назарчік з гаражів',if:f=>f.pez==='force',
-  intro:'Кабан розминає шию. Розуму там небагато, зате важить, як «Жигуль».',
+   {get label(){return TX.t('main.m25.choices.label')},if:f=>f.mavra==='blood',flag:['pez','favor'],rw:{xp:800},get hint(){return TX.t('main.m25.choices.hint')},get text(){return TX.t('main.m25.choices.text')}},
+   {get label(){return TX.t('main.m25.choices.label.2')},cost:1500,flag:['pez','paid'],rw:{xp:400},get hint(){return TX.t('main.m25.choices.hint.2')},get text(){return TX.t('main.m25.choices.text.2')}},
+   {get label(){return TX.t('main.m25.choices.label.3')},flag:['pez','force'],rw:{},get hint(){return TX.t('main.m25.choices.hint.3')},get text(){return TX.t('main.m25.choices.text.3')}}]},
+ {id:'m25f',act:7,lvl:20,get title(){return TX.t('main.m25f.title')},who:'Назарчік з гаражів',if:f=>f.pez==='force',
+  get intro(){return TX.t('main.m25f.intro')},
   goal:{t:'story'},foe:()=>({name:'Кабан',lvl:20,arch:'Качок',hpMul:1.7,pts:8,ai:null}),
-  rw:{xp:1200,gold:200},outro:'Кабан сидить у калюжі. Назарчік зітхає: «Ну добре. Хорват колись сам бився. Потім з рингу пішов і почав інших тренувати. В лице його ніхто не знає». Тренував інших… Блат?'},
- {id:'m26',act:7,lvl:20,title:'Фото з ложі',who:'Дикій',
-  intro:'Дикій кидає на стіл фото: Блат у VIP-ложі Боса, поряд конверт. «Вчора підкинули. Хто — не знаю. Колишній боєць, тренує інших… Все сходиться, нє?»',
+  rw:{xp:1200,gold:200},get outro(){return TX.t('main.m25f.outro')+"«"+TX.t('main.m25f.outro.2')+"»"+TX.t('main.m25f.outro.3')}},
+ {id:'m26',act:7,lvl:20,get title(){return TX.t('main.m26.title')},who:'Дикій',
+  get intro(){return TX.t('main.m26.intro')},
   goal:{t:'choice'},choices:[
-   {label:'Звинуватити Блата при всіх',flag:['bulat','accused'],rw:{gold:500},hint:'Гучно. Якщо помилишся — назад не відкрутиш.',text:'Зал Блата гуде. Блат мовчки знімає рукавиці, кладе ключі на ринг і йде. Тільки на виході каже: «Я вчив тебе тримати удар. Шкода, шо не вчив думати».'},
-   {label:'Поговорити з Блатом наодинці',flag:['bulat','trusted'],rw:{xp:800},hint:'Тихо, і Блат це оцінить.',text:'Блат довго мовчить. «Був я в тій ложі, був. Бос мого малого на тих самих таблетках тримав, і я платив, шоб відпустив. Не Хорват я. А хто тобі це фото приніс — подумай, кому треба, шоб ти мене прибрав». Потім тисне тобі руку: «Як прижме — клич».'}]},
- {id:'m27h',act:7,lvl:21,title:'Тоха згадує',who:'Тоха',if:f=>f.toha!=='with',
-  intro:'Тоха дзвонить: «Слухай, біля нашого під’їзду якісь чужі третій вечір крутяться». Прожени їх: три бійки в Центрі.',
-  goal:{t:'win',n:3,at:'center'},rw:{xp:1500,potions:3},outro:'Тоха сидить на кухні над чаєм і раптом каже: «Слухай, я згадав. До Боса один приходив. І Бос перед ним вставав, прикинь? Лице не пам’ятаю. А худі пам’ятаю: чорне, з білими крилами на рукавах. Бос його Хорватом називав».'},
- {id:'m27w',act:7,lvl:21,title:'Викрадення',who:'Тоха',if:f=>f.toha==='with',
-  intro:'Тоха не бере трубку. Від нього тільки одне голосове: реве мотоцикл, і хрипкий голос тягне: «Сію, сію, посіваю…». Його тримають у гаражах на Здовбиці, а стерегти лишили одного рівненського.',
+   {get label(){return TX.t('main.m26.choices.label')},flag:['bulat','accused'],rw:{gold:500},get hint(){return TX.t('main.m26.choices.hint')},get text(){return TX.t('main.m26.choices.text')}},
+   {get label(){return TX.t('main.m26.choices.label.2')},flag:['bulat','trusted'],rw:{xp:800},get hint(){return TX.t('main.m26.choices.hint.2')},get text(){return TX.t('main.m26.choices.text.2')}}]},
+ {id:'m27h',act:7,lvl:21,get title(){return TX.t('main.m27h.title')},who:'Тоха',if:f=>f.toha!=='with',
+  get intro(){return TX.t('main.m27h.intro')},
+  goal:{t:'win',n:3,at:'center'},rw:{xp:1500,potions:3},get outro(){return TX.t('main.m27h.outro')+"«"+TX.t('main.m27h.outro.2')+TX.t('main.m27h.outro.3')+"»"+"."}},
+ {id:'m27w',act:7,lvl:21,get title(){return TX.t('main.m27w.title')},who:'Тоха',if:f=>f.toha==='with',
+  get intro(){return TX.t('main.m27w.intro')},
   goal:{t:'story'},foe:()=>({name:'Міша Форсунка',lvl:21,arch:'Мажор',hpMul:1.6,pts:8,ai:'smart'}),
-  rw:{xp:1500,gold:300},outro:'Тоха живий, тільки побитий. Дорогою додому каже: «Слухай, я згадав. До Боса один приходив, і Бос перед ним вставав. Лице не пам’ятаю, а худі пам’ятаю: чорне, з білими крилами на рукавах. Бос його Хорватом називав». А в тебе з голови не йде те голосове. Хто він в біса такий, той, шо «сіє»?'},
- {id:'m28',act:7,lvl:21,title:'Худі з крилами',who:'Ти',
-  intro:'Чорне худі з білими крилами. Та ти його сто разів бачив: у підвалі в Нєграх, на айтішнику, який завжди знав більше, ніж мав би. Хто перший написав тобі після Загона? Хто попросив Дикого вписати тебе на «Браму»? Хто міг підкинути фото Блата? Треба в Нєгри.',
-  goal:{t:'go',to:'negry'},rw:{xp:1000},outro:'Двері підвалу відчинені. Зюзік сидить спиною до входу, а на моніторі перед ним — твоя фотографія.'},
- {id:'m29',act:7,lvl:21,title:'Хорват',who:'Зюзік',
-  intro:'«Довго ти. Я думав, ще на Безликому допреш». Зюзік розвертається в кріслі. «Так, Хорват — то я. Ще з восьмого класу, через футболку хорватської збірної, я її тоді взагалі не знімав. А Зюзіком мене кличуть ті, хто думає, шо я просто за компом сиджу. Бос зажерся: почав брати таблетки в Рівному в обхід мене. Треба було, шоб його прибрали, і шоб не моїми руками. Тоха в «Баракі» сам вліз. А от ти прийшов, бо мені так було треба: брелок на ключах Дімона, повідомлення після Загона, місце на «Брамі», фото Блата — то все я. Ти моя найкраща інвестиція. Тепер вибирай: будеш моєю правою рукою, і Здолбунів наш. Або…»',
+  rw:{xp:1500,gold:300},get outro(){return TX.t('main.m27w.outro')+"«"+TX.t('main.m27w.outro.2')+TX.t('main.m27w.outro.3')+"»"+TX.t('main.m27w.outro.4')+"«"+TX.t('main.m27w.outro.5')+"»"+"?"}},
+ {id:'m28',act:7,lvl:21,get title(){return TX.t('main.m28.title')},who:'Ти',
+  get intro(){return TX.t('main.m28.intro')},
+  goal:{t:'go',to:'negry'},rw:{xp:1000},get outro(){return TX.t('main.m28.outro')}},
+ {id:'m29',act:7,lvl:21,get title(){return TX.t('main.m29.title')},who:'Зюзік',
+  get intro(){return TX.t('main.m29.intro')},
   goal:{t:'choice'},choices:[
-   {label:'Стати правою рукою Хорвата',flag:['horvat','joined'],rw:{gold:2000},hint:'Гроші, влада, і він завжди на крок попереду.',text:'«Знав, шо ти не дурний». Зюзік кидає тобі ключі від підвалу. «Перше діло — Рівне. Там Розсіяний Некроз, він Босу таблетки возив. А тепер сам їх по всьому району сіє, без мене. Поясни йому, хто тут хазяїн. І Джаста там не слухай. Він усе під себе гребе, зараза».'},
-   {label:'Відмовитися',flag:['horvat','refused'],rw:{xp:1500},hint:'Тоді він — твій ворог.',text:'«Шкода». Зюзік клацає мишкою, і зі складу за підвалом вилазить його охорона. «Ну, тоді ти просто ще одна проблема. А проблеми я вирішую».'}]},
- {id:'m30r',act:7,lvl:21,title:'Охорона Хорвата',who:'Закон',if:f=>f.horvat==='refused',
-  intro:'Закон, той, шо під мостом торгує, натягує рукавиці. «Нічо особистого, брат. Хорват платить більше».',
+   {get label(){return TX.t('main.m29.choices.label')},flag:['horvat','joined'],rw:{gold:2000},get hint(){return TX.t('main.m29.choices.hint')},get text(){return TX.t('main.m29.choices.text')}},
+   {get label(){return TX.t('main.m29.choices.label.2')},flag:['horvat','refused'],rw:{xp:1500},get hint(){return TX.t('main.m29.choices.hint.2')},get text(){return TX.t('main.m29.choices.text.2')}}]},
+ {id:'m30r',act:7,lvl:21,get title(){return TX.t('main.m30r.title')},who:'Закон',if:f=>f.horvat==='refused',
+  get intro(){return TX.t('main.m30r.intro')},
   goal:{t:'story'},foe:()=>({name:'Закон',lvl:21,arch:'Гопнік',hpMul:1.7,pts:9,ai:'smart'}),
-  rw:{xp:2000,gold:400},outro:'Поки ти возишся із Законом, Зюзік вилазить у вікно. Надворі гуркоче мотоцикл: здоровенний Харлєй, а на ньому тип у синіх окулярах, з гітарою за спиною, горланить на всю вулицю: «Сію, сію, посіваю!». Зюзік застрибує ззаду, і вони звалюють у бік Рівного.'},
- {id:'m30j',act:8,lvl:21,title:'Перше доручення',who:'Зюзік',if:f=>f.horvat==='joined',
-  intro:'«Значить, так. Рівне. Знайдеш там Некроза й поясниш, шо Здолбунів не його город. Джасту привіт не передавай. І обережно там: у Рівному свої. Чужих не люблять, а моїх — тим більше».',
-  goal:{t:'go',to:'rivne'},rw:{xp:1500,gold:500},outro:'На репетиційній базі «Цельсію» на Газотроні тебе вже чекають. «Шо, ще один від Хорвата? — питає хлопець із пучком на голові, в дзеркальних окулярах. — Я Джаст, для своїх Сашка. Шо там Зюзік про мене розказував, мені пофіг. Доведи, шо ти не такий, як він».'},
- {id:'m31r',act:8,lvl:21,title:'Дорога на Рівне',who:'Бармен Сєрий',if:f=>f.horvat==='refused',
-  intro:'Хорват дременув у Рівне, до свого постачальника. Там тобі ніхто нічо не винен. Але кажуть, є в Рівному хлопці, яким той Некроз теж уже в печінках сидить.',
-  goal:{t:'go',to:'rivne'},rw:{xp:1500},outro:'На репетиційній базі «Цельсію» на Газотроні тебе зустрічає хлопець із пучком на голові, в дзеркальних окулярах: «То це ти Боса поклав? Я Джаст, для своїх Сашка. Некроз колись у нас на гітарі грав, а тепер і нам кров п’є. Хочеш, шоб помогли — покажи, шо ти можеш».'},
+  rw:{xp:2000,gold:400},get outro(){return TX.t('main.m30r.outro')+"«"+TX.t('main.m30r.outro.2')+"»"+TX.t('main.m30r.outro.3')}},
+ {id:'m30j',act:8,lvl:21,get title(){return TX.t('main.m30j.title')},who:'Зюзік',if:f=>f.horvat==='joined',
+  get intro(){return TX.t('main.m30j.intro')},
+  goal:{t:'go',to:'rivne'},rw:{xp:1500,gold:500},get outro(){return TX.t('main.m30j.outro')+"«"+TX.t('main.m30j.outro.2')+"»"+TX.t('main.m30j.outro.3')+"«"+TX.t('main.m30j.outro.4')+"»"+"."}},
+ {id:'m31r',act:8,lvl:21,get title(){return TX.t('main.m31r.title')},who:'Бармен Сєрий',if:f=>f.horvat==='refused',
+  get intro(){return TX.t('main.m31r.intro')},
+  goal:{t:'go',to:'rivne'},rw:{xp:1500},get outro(){return TX.t('main.m31r.outro')+"«"+TX.t('main.m31r.outro.2')+"»"+TX.t('main.m31r.outro.3')+"«"+TX.t('main.m31r.outro.4')+"»"+"."}},
  // ---------- Дія 8: Рівне ----------
- {id:'m32',act:8,lvl:21,title:'Джаст',who:'Джаст',
-  intro:()=>FL().horvat==='joined'?'«Від Хорвата, так? Ну-ну. Чотири чесні бійки в Рівному, без фокусів. Тоді й поговоримо».':'«Некроз район через байкерів тримає. Поклади чотирьох на арені в Рівному, і люди тебе почнуть слухати».',
-  goal:{t:'win',n:4,at:'rivne'},rw:{xp:2000,gold:500},outro:'Джаст знімає окуляри: «Ладно, нормальний ти. Знайомся: Павло Анатолійович, він в Епіцентрі по техніці, для своїх просто Анатоліч. А це Палич з Рівнегазу: він у кожен підвал у Рівному газ проводив, тому всіх тут знає. Ще з тих часів, як Некроз був просто Сірьожею з Чайки й грав у нас на гітарі».'},
- {id:'m33',act:8,lvl:22,title:'Анатоліч',who:'Анатоліч',
-  intro:'«Мені треба влізти в сервер Некроза. Сяду в серверній в Епіцентрі, поки зміна не скінчилась. Я клацаю, ти прикриваєш. Відбий двадцять п’ять ударів на арені в Рівному, шоб мене ніхто не смикав».',
-  goal:{t:'blocks',n:25,at:'rivne'},rw:{xp:2200},outro:'Анатоліч відкидається на стільці: «Оба. Глянь сюди. Некроз ніякий не постачальник. Половина грошей з його «посівів» іде в Здолбунів. Хорвату. Вони десять років уже в долі. А сварку між ними Хорват вигадав, шоб ти поліз на Некроза так само, як на Боса». У логах переписка: «Х.: Надішлю тобі ще одного дурня. Не вбивай, він корисний».'},
- {id:'m34',act:8,lvl:22,title:'Льоха Мякіш',who:'Палич',
-  intro:'«Перед Некрозом завжди Льоха Мякіш стоїть. Колишній спортсмен, лисуватий, весь у наколках. Мякішем прозвали, бо м’яко стеле: усміхається, а потім ламає. Хто його недооцінив, тих потім із Басового Кута витягували. Він ухиляється й тягне бій, поки ти не видихнешся».',
+ {id:'m32',act:8,lvl:21,get title(){return TX.t('main.m32.title')},who:'Джаст',
+  intro:()=>FL().horvat==='joined'?TX.t('main.m32.intro'):TX.t('main.m32.intro.2'),
+  goal:{t:'win',n:4,at:'rivne'},rw:{xp:2000,gold:500},get outro(){return TX.t('main.m32.outro')+"«"+TX.t('main.m32.outro.2')+"»"+"."}},
+ {id:'m33',act:8,lvl:22,get title(){return TX.t('main.m33.title')},who:'Анатоліч',
+  get intro(){return TX.t('main.m33.intro')},
+  goal:{t:'blocks',n:25,at:'rivne'},rw:{xp:2200},get outro(){return TX.t('main.m33.outro')+"«"+TX.t('main.m33.outro.2')+"»"+TX.t('main.m33.outro.3')+"«"+TX.t('main.m33.outro.4')+"»"+"."}},
+ {id:'m34',act:8,lvl:22,get title(){return TX.t('main.m34.title')},who:'Палич',
+  get intro(){return TX.t('main.m34.intro')},
   goal:{t:'story'},foe:()=>{const b=FL().bulat==='trusted';return {name:'Льоха Мякіш',lvl:22,arch:'Мажор',hpMul:b?1.35:1.6,pts:9,ai:'smart',dodgeB:5,say:MYAK,ally:b?'Блат приїхав за тобою з Здолбунова: «Казав же, клич». Він тримає Мякішевих хлопців, і Льоха лишається сам.':''};},
-  rw:{xp:2500,gold:600},outro:'Мякіш сидить на асфальті й витирає ніс: «Однаково тебе Некроз засіє. Він уже знає, шо ти їдеш». Десь за Басовим Кутом заводиться Харлєй.'},
- {id:'m35',act:8,lvl:24,title:'Розсіяний Некроз',who:'Розсіяний Некроз',
-  intro:'Ревуть мотори. На площу викочується Харлєй, а на ньому бородань у шкірі й темних окулярах, хоч уже ніч надворі. «Сію, сію, посіваю! — горланить він. — Це тебе Хорват прислав? Ну давай, посіємо».',
+  rw:{xp:2500,gold:600},get outro(){return TX.t('main.m34.outro')+"«"+TX.t('main.m34.outro.2')+"»"+TX.t('main.m34.outro.3')}},
+ {id:'m35',act:8,lvl:24,get title(){return TX.t('main.m35.title')},who:'Розсіяний Некроз',
+  get intro(){return TX.t('main.m35.intro')},
   goal:{t:'story'},foe:()=>{const v=FL().knight==='spared',j=FL().horvat==='joined';return {name:'Розсіяний Некроз',lvl:23,arch:'Гопнік',hpMul:v?1.7:1.95,pts:11,ai:'smart',rage:1,dodgeB:j?5:2,critB:3,say:NECRO,
    ally:(v?'З темряви виходить Вампір: «Я обіцяв бути поруч». Він підрізає Некрозу колесо, і той б’ється вже злий і без розгону. ':'')+(j?'Хорват уже подзвонив Некрозу. Той чекав саме тебе й готовий до твоїх звичок.':'')};},
-  rw:{xp:3000,gold:1500,item:SETI.harleyArmor},outro:'Некроз лежить біля свого Харлєя й сміється крізь кров: «Я тільки сіяв. А поле — його. Хорват уже в Здолбунові. Чекає на тебе». Ти знімаєш з нього косуху. На підкладці вишито: «Х.»'},
- {id:'m36r',act:8,lvl:25,title:'Хорват',who:'Зюзік',if:f=>f.horvat==='refused',
-  intro:'Зюзік чекає в підвалі сам, без охорони. «Ти мені всю гру зламав. І Джаста свого привів, ага, я бачив. А знаєш, шо найсмішніше? Я знаю кожен твій удар. Я всі твої бої передивився». Чуйка тут бреше: він сам підкидає тобі фінти.',
+  rw:{xp:3000,gold:1500,item:SETI.harleyArmor},get outro(){return TX.t('main.m35.outro')+"«"+TX.t('main.m35.outro.2')+"»"+TX.t('main.m35.outro.3')+"«"+TX.t('main.m35.outro.4')+"»"}},
+ {id:'m36r',act:8,lvl:25,get title(){return TX.t('main.m36r.title')},who:'Зюзік',if:f=>f.horvat==='refused',
+  get intro(){return TX.t('main.m36r.intro')},
   goal:{t:'story'},foe:()=>({name:'Хорват',lvl:24,arch:'Айтішнік',hpMul:2.2,pts:14,ai:'smart',dodgeB:6,critB:6,liar:1,say:HORV,ally:FL().bulat==='trusted'?'Блат стоїть у дверях: «Я його тримаю, шоб не втік через вікно ще раз».':''}),
-  rw:{xp:4000,gold:2000,item:SETI.horvatArmor},outro:'Худі з крилами рветься на плечі. Зюзік сидить серед погаслих серверів: «Хорват — то не я. Хорват — то місце. Однаково хтось його займе». Ти забираєш худі з крилами. Хай більше ніхто його не носить.'},
- {id:'m36j',act:8,lvl:24,title:'Остання ставка',who:'Зюзік',if:f=>f.horvat==='joined',
-  intro:'Зюзік наливає два келихи. «Некроза нема. Все вийшло, як я й задумав. Тепер і Рівне, і Здолбунів — наші. А Джаст хай далі гребе під себе свої рукавиці». А в тебе в голові те, шо показав Анатоліч: «Не вбивай, він корисний». Ти для нього просто інструмент. Поки шо корисний.',
+  rw:{xp:4000,gold:2000,item:SETI.horvatArmor},get outro(){return TX.t('main.m36r.outro')+"«"+TX.t('main.m36r.outro.2')+"»"+TX.t('main.m36r.outro.3')}},
+ {id:'m36j',act:8,lvl:24,get title(){return TX.t('main.m36j.title')},who:'Зюзік',if:f=>f.horvat==='joined',
+  get intro(){return TX.t('main.m36j.intro')},
   goal:{t:'choice'},choices:[
-   {label:'Лишитися з Хорватом',flag:['horvat','stayed'],rw:{gold:4000,item:SETI.horvatArmor},hint:'Ти станеш тим, кого шукав.',text:'Ви цокаєтесь. Зюзік знімає своє худі з крилами й кидає тобі: «Тепер Хорват — це ми з тобою». Десь у Рівному Джаст вимикає світло на базі «Цельсію» й більше не бере твоїх дзвінків.'},
-   {label:'Здати Хорвата',flag:['horvat','betray'],rw:{},hint:'Він знає всі твої удари.',text:'Ти ставиш келих. «Ні». Зюзік усміхається: «Знав, шо так скажеш. Я ж усі твої бої бачив». Він знімає окуляри й закочує рукави.'}]},
- {id:'m37b',act:8,lvl:25,title:'Хорват',who:'Зюзік',if:f=>f.horvat==='betray',
-  intro:'«Ти мені всю гру зламав». Чуйка тут бреше: він сам підкидає тобі фінти.',
+   {get label(){return TX.t('main.m36j.choices.label')},flag:['horvat','stayed'],rw:{gold:4000,item:SETI.horvatArmor},get hint(){return TX.t('main.m36j.choices.hint')},get text(){return TX.t('main.m36j.choices.text')}},
+   {get label(){return TX.t('main.m36j.choices.label.2')},flag:['horvat','betray'],rw:{},get hint(){return TX.t('main.m36j.choices.hint.2')},get text(){return TX.t('main.m36j.choices.text.2')}}]},
+ {id:'m37b',act:8,lvl:25,get title(){return TX.t('main.m37b.title')},who:'Зюзік',if:f=>f.horvat==='betray',
+  get intro(){return TX.t('main.m37b.intro')},
   goal:{t:'story'},foe:()=>({name:'Хорват',lvl:24,arch:'Айтішнік',hpMul:2.2,pts:14,ai:'smart',dodgeB:6,critB:6,liar:1,say:HORV,ally:FL().bulat==='trusted'?'Блат стоїть у дверях: «Я його тримаю, шоб не втік».':''}),
-  rw:{xp:4000,gold:2000,item:SETI.horvatArmor},outro:'Зюзік сидить серед погаслих серверів: «Хорват — то не я. Хорват — то місце. Однаково хтось його займе». Ти забираєш худі з крилами. Хай більше ніхто його не носить.'},
+  rw:{xp:4000,gold:2000,item:SETI.horvatArmor},get outro(){return TX.t('main.m37b.outro')+"«"+TX.t('main.m37b.outro.2')+"»"+TX.t('main.m37b.outro.3')}},
 ];
 const MI=id=>MAIN.findIndex(q=>q.id===id);
 const afterGucal=()=>!!p&&p.q.main>MI('m23');
@@ -197,62 +197,62 @@ const qOk=q=>!q.if||q.if(p.q.flags);
 function skipMain(){while(MAIN[p.q.main]&&!qOk(MAIN[p.q.main]))p.q.main++;}
 function advanceMain(){p.q.main++;skipMain();}
 const tx=v=>typeof v==='function'?v():v;
-const FLAG_TXT={shulga:{helped:'Ліг під Едіка за гроші',reported:'Здав Едіка поліції'},mavra:{blood:'Випив самогону Назарчіка (ти йому винен)',gold:'Заплатив Назарчіку'},
-  knight:{spared:'Відпустив Вампіра',killed:'Добив Вампіра'},toha:{with:'Взяв Тоху з собою',home:'Відправив Тоху додому'},pez:{favor:'Назарчік повернув борг',paid:'Купив правду в Назарчіка',force:'Вибив правду з Кабана'},
-  bulat:{accused:'Звинуватив Блата',trusted:'Повірив Блату'},horvat:{joined:'Пішов під Хорвата',refused:'Відмовив Хорвату',stayed:'Лишився з Хорватом',betray:'Зрадив Хорвата'}};
+const FLAG_TXT={shulga:{get helped(){return TX.t('story.FLAG_TXT.shulga.helped')},get reported(){return TX.t('story.FLAG_TXT.shulga.reported')}},mavra:{get blood(){return TX.t('story.FLAG_TXT.mavra.blood')},get gold(){return TX.t('story.FLAG_TXT.mavra.gold')}},
+  knight:{get spared(){return TX.t('story.FLAG_TXT.knight.spared')},get killed(){return TX.t('story.FLAG_TXT.knight.killed')}},toha:{get with(){return TX.t('story.FLAG_TXT.toha.with')},get home(){return TX.t('story.FLAG_TXT.toha.home')}},pez:{get favor(){return TX.t('story.FLAG_TXT.pez.favor')},get paid(){return TX.t('story.FLAG_TXT.pez.paid')},get force(){return TX.t('story.FLAG_TXT.pez.force')}},
+  bulat:{get accused(){return TX.t('story.FLAG_TXT.bulat.accused')},get trusted(){return TX.t('story.FLAG_TXT.bulat.trusted')}},horvat:{get joined(){return TX.t('story.FLAG_TXT.horvat.joined')},get refused(){return TX.t('story.FLAG_TXT.horvat.refused')},get stayed(){return TX.t('story.FLAG_TXT.horvat.stayed')},get betray(){return TX.t('story.FLAG_TXT.horvat.betray')}}};
 
 const SIDE=[
- {id:'s1',lvl:2,title:'Боржник бармена',who:'Сєрий',loc:'center',d:'Двоє качків із залу набрали в мене в борг, а тепер роблять вигляд, шо мене не знають. Поясни обом, шо борги треба віддавати.',goal:{t:'win',n:2,arch:'Качок'},rw:{gold:50}},
- {id:'s2',get who(){return bulatOut()?'Старий боксер':'Блат';},lvl:1,title:'Перша кров',loc:'center',d:'Новенький, да? Ану покажи, як б’єш. Три точні удари, і дам тобі аптечку на дорогу.',goal:{t:'crits',n:3},rw:{potions:1,xp:30}},
- {id:'s3',lvl:4,title:'Ставка на темну конячку',get who(){return edikOut()?'Юра':'Едік';},loc:'bazar',get d(){return edikOut()&&!zhoraBeat()?'Брат через тебе сидить, а ти ще й про ставки питаєш? Ну добре, гроші не пахнуть. Хочу поставити на того, на кого ніхто не ставить. Виграй двічі у сильніших за себе, і виграш поділимо. А з тобою ще поговоримо.':edikOut()?'Фінгал від тебе ще не зійшов, але гроші не пахнуть. Хочу поставити на того, на кого ніхто не ставить. Ти б’єшся краще, ніж я думав, сам перевірив. Виграй двічі у сильніших за себе, і я виграш з тобою поділю.':'Хочу поставити на того, на кого ніхто не ставить. Виграй двічі у сильніших за себе, а я свій виграш з тобою поділю.';},goal:{t:'win',n:2,higher:1},rw:{gold:120,item:SETI.wolfHood}},
- {id:'s4',lvl:4,title:'Як людина',who:'Сєрий',loc:'center',d:'Ти шо, отак і ходиш? Вдягнись по-людськи, хоч п’ять речей на себе начепи, тоді й поговоримо.',goal:{t:'gear',n:5},rw:{xp:150}},
- {id:'s5',lvl:7,title:'Без аптечок',who:'Назарчік',loc:'posyolok',d:'Аптечки — то для слабаків. Виграй тричі й жодної не відкрий, тоді я тобі сам їх насиплю.',goal:{t:'win',n:3,nopot:1},rw:{potions:3}},
- {id:'s6',lvl:10,title:'Серія',who:'Дикій',loc:'negry',d:'У Нєграх поважають тих, хто не падає. Чотири перемоги підряд, і жодної поразки.',goal:{t:'streak',n:4},rw:{gold:200}},
- {id:'s7',get who(){return bulatOut()?'Старий боксер':'Блат';},lvl:10,title:'Вбивця качків',loc:'center',d:'Качки з ЦШК зовсім берега попутали. Поклади трьох, і шоб кожен був сильніший за тебе.',goal:{t:'win',n:3,arch:'Качок',higher:1,at:'tsshk'},rw:{gold:300,xp:200,item:SETI.guardHelm}},
- {id:'s8',lvl:11,title:'Швидка розправа',who:'Дикій',loc:'negry',d:'Довгі бої тут нікому не треба, люди спати хочуть. Три перемоги, кожна за п’ять раундів, не довше.',goal:{t:'win',n:3,fast:5},rw:{xp:450,item:SETI.moonRing}},
- {id:'s9',lvl:14,title:'Хто тут авторитет',who:'Дикій',loc:'negry',d:'Авторитети в Нєграх думають, шо вони тут королі. Поклади трьох, хочу глянути на їхні пики.',goal:{t:'win',n:3,boss:1},rw:{gold:500}},
- {id:'s10',get who(){return bulatOut()?'Старий боксер':'Блат';},lvl:15,title:'Без подряпини',loc:'center',d:'Хто вміє битись, той з бою виходить майже цілий. Виграй двічі так, шоб у тебе лишилось хоч три чверті здоров’я.',goal:{t:'win',n:2,flawless:.25},rw:{xp:800,potions:2}},
- {id:'s11',lvl:18,title:'Ціна слави',who:'Сєрий',loc:'center',d:'Слава в Здолбунові дорого коштує. Десять перемог, і я тобі віддам одну річ. Тримав для особливого випадку.',goal:{t:'win',n:10},rw:{gold:800,item:SETI.ashCrown}},
- {id:'s12',lvl:18,title:'Майстер криту',who:'Назарчік',loc:'posyolok',d:'Шістдесят точних ударів. Тоді повірю, шо ти не просто руками махаєш.',goal:{t:'crits',n:60},rw:{xp:1500,item:SETI.ashBoots}},
+ {id:'s1',lvl:2,get title(){return TX.t('side.s1.title')},who:'Сєрий',loc:'center',get d(){return TX.t('side.s1.d')},goal:{t:'win',n:2,arch:'Качок'},rw:{gold:50}},
+ {id:'s2',get who(){return bulatOut()?'Старий боксер':'Блат';},lvl:1,get title(){return TX.t('side.s2.title')},loc:'center',get d(){return TX.t('side.s2.d')},goal:{t:'crits',n:3},rw:{potions:1,xp:30}},
+ {id:'s3',lvl:4,get title(){return TX.t('side.s3.title')},get who(){return edikOut()?'Юра':'Едік';},loc:'bazar',get d(){return edikOut()&&!zhoraBeat()?TX.t('side.s3.d'):edikOut()?TX.t('side.s3.d.2'):TX.t('side.s3.d.3');},goal:{t:'win',n:2,higher:1},rw:{gold:120,item:SETI.wolfHood}},
+ {id:'s4',lvl:4,get title(){return TX.t('side.s4.title')},who:'Сєрий',loc:'center',get d(){return TX.t('side.s4.d')},goal:{t:'gear',n:5},rw:{xp:150}},
+ {id:'s5',lvl:7,get title(){return TX.t('side.s5.title')},who:'Назарчік',loc:'posyolok',get d(){return TX.t('side.s5.d')},goal:{t:'win',n:3,nopot:1},rw:{potions:3}},
+ {id:'s6',lvl:10,get title(){return TX.t('side.s6.title')},who:'Дикій',loc:'negry',get d(){return TX.t('side.s6.d')},goal:{t:'streak',n:4},rw:{gold:200}},
+ {id:'s7',get who(){return bulatOut()?'Старий боксер':'Блат';},lvl:10,get title(){return TX.t('side.s7.title')},loc:'center',get d(){return TX.t('side.s7.d')},goal:{t:'win',n:3,arch:'Качок',higher:1,at:'tsshk'},rw:{gold:300,xp:200,item:SETI.guardHelm}},
+ {id:'s8',lvl:11,get title(){return TX.t('side.s8.title')},who:'Дикій',loc:'negry',get d(){return TX.t('side.s8.d')},goal:{t:'win',n:3,fast:5},rw:{xp:450,item:SETI.moonRing}},
+ {id:'s9',lvl:14,get title(){return TX.t('side.s9.title')},who:'Дикій',loc:'negry',get d(){return TX.t('side.s9.d')},goal:{t:'win',n:3,boss:1},rw:{gold:500}},
+ {id:'s10',get who(){return bulatOut()?'Старий боксер':'Блат';},lvl:15,get title(){return TX.t('side.s10.title')},loc:'center',get d(){return TX.t('side.s10.d')},goal:{t:'win',n:2,flawless:.25},rw:{xp:800,potions:2}},
+ {id:'s11',lvl:18,get title(){return TX.t('side.s11.title')},who:'Сєрий',loc:'center',get d(){return TX.t('side.s11.d')},goal:{t:'win',n:10},rw:{gold:800,item:SETI.ashCrown}},
+ {id:'s12',lvl:18,get title(){return TX.t('side.s12.title')},who:'Назарчік',loc:'posyolok',get d(){return TX.t('side.s12.d')},goal:{t:'crits',n:60},rw:{xp:1500,item:SETI.ashBoots}},
  // районні завдання
- {id:'c1',lvl:2,title:'Ліки для бабці',who:'Ірина',loc:'center',d:'Ой, синочку, бабця з п’ятого під’їзду знов злягла. Вона п’є тільки той трав’яний збір, шо тьотя Алла на Посьолку з-під прилавка продає. Принесеш, га?',goal:{t:'fetch',k:'trava'},rw:{xp:60,potions:2}},
- {id:'c2',lvl:5,title:'Порядок на Базарі',who:'Сєрий',loc:'center',d:'На Базарі якісь борзі завелись, мої постачальники вже їздити бояться. Сходи поясни їм.',goal:{t:'win',n:3,at:'bazar'},rw:{xp:80,gold:120}},
- {id:'b1',lvl:1,title:'Посилка для Ваді',who:'Людка',loc:'bazar',d:'Слухай, закинь Ваді в гаражі на Посьолок пакуночок. Шо там — не твоє діло. Вернешся — заплачу.',goal:{t:'visit',to:'posyolok'},rw:{xp:40,gold:40}},
- {id:'b2',lvl:4,title:'Риба на чебуреки',who:'Тамара',loc:'bazar',d:'Фарш скінчився, а люди чебуреків хочуть, хоч плач. Дід Захар під Богдашевом карасів продає. Принеси, зроблю з рибою, ніхто й не помітить.',goal:{t:'fetch',k:'ryba'},rw:{xp:80,gold:90,potions:1}},
- {id:'p1',lvl:2,title:'Гаражні розборки',who:'Вадя',loc:'posyolok',d:'Гопота з Алєйки знов по гаражах лазить. Поклади трьох, хай знають, куди не можна.',goal:{t:'win',n:3,arch:'Гопнік',at:'posyolok'},rw:{xp:50,gold:70}},
- {id:'p2',lvl:6,title:'Карбюратор',who:'Вадя',loc:'posyolok',d:'Моя «Пежо 308» стоїть без карбюратора, вже місяць. Ромічь на переїзді в Здовбиці має. Привезеш?',goal:{t:'fetch',k:'zapchast'},rw:{xp:200,gold:120}},
- {id:'p3',lvl:10,title:'Син у Нєграх',who:'Алла',loc:'posyolok',d:'Мій малий у Нєграх живе, два тижні не дзвонить. Віднеси йому передачку: сємки, сігарєти, пиріжки. І хай мамі подзвонить, паразит!',goal:{t:'visit',to:'negry'},rw:{xp:300,potions:3}},
- {id:'g1',lvl:4,title:'Браконьєри',who:'Захар',loc:'bogdashiv',d:'Знов на Восьмьорці сітками рибу гребуть, іроди. Розжени ту шайку, синку.',goal:{t:'win',n:3,at:'bogdashiv'},rw:{xp:100,gold:120}},
- {id:'g2',lvl:5,title:'Блешня «Мепс»',who:'Захар',loc:'bogdashiv',d:'Мені б блешню нормальну. У спорттоварах на Центрі є, а я туди вже не доїду. Ноги не ті.',goal:{t:'fetch',k:'bleshnia'},rw:{xp:150,potions:2}},
- {id:'g3',lvl:8,title:'Тиша на трасі',who:'Захар',loc:'bogdashiv',d:'На трасі щоночі ганяють і б’ються, спати не дають. Покажи їм, шо тебе не проб’єш.',goal:{t:'blocks',n:15,at:'bogdashiv'},rw:{gold:180,xp:120}},
- {id:'t1',lvl:7,title:'Нічна зміна',who:'Миколайович',loc:'tsshk',d:'Хтось цемент зі складу тягне. Постій зі мною нічну зміну, а як прийдуть — поклади.',goal:{t:'win',n:4,higher:1,at:'tsshk'},rw:{xp:150,gold:200}},
- {id:'t2',lvl:8,title:'Цемент на Здовбицю',who:'Миколайович',loc:'tsshk',d:'Відвези накладну на склад у Здовбицю. Машина вже там стоїть, а папірця нема.',goal:{t:'visit',to:'zdovbytsia'},rw:{xp:200,gold:150}},
- {id:'t3',lvl:9,title:'Обід для бригади',who:'Миколайович',loc:'tsshk',d:'Їдальню на санобробку закрили, а бригада без обіду бастує. Привези чебуреків від Тамари з Базару, бо вони мене тут з’їдять.',goal:{t:'fetch',k:'chebureky'},rw:{xp:250,potions:2}},
- {id:'z1',lvl:6,title:'Хто палить переїзд',who:'Свєтка',loc:'zdovbytsia',d:'Якісь качки щовечора біля заправки стоять і клієнтів лякають. Розберись, а?',goal:{t:'win',n:3,arch:'Качок',at:'zdovbytsia'},rw:{xp:100,gold:150}},
- {id:'z2',lvl:7,title:'Каністра для гаражів',who:'Ромічь',loc:'zdovbytsia',d:'Закинь каністру Ваді на Посьолок. Тільки не кури дорогою, ага?',goal:{t:'visit',to:'posyolok'},rw:{xp:150,gold:160}},
- {id:'z3',lvl:11,title:'Борг з Нєгрів',who:'Ромічь',loc:'zdovbytsia',d:'Хлопці з Нєгрів набрали в мене запчастин і пропали. Поясни їм, шо так не робиться.',goal:{t:'win',n:3,at:'negry'},rw:{xp:300,gold:300}},
- {id:'n1',lvl:10,title:'Флешка для Зюзіка',who:'Зюзік',get loc(){return zyuzOut()&&!sideLive('n1')?'_':'negry';},d:'У Макса в ломбарді лежить флешка, на ній мій код. Викупи, будь другом. Сам я в Центр не ходок.',goal:{t:'fetch',k:'fleshka'},rw:{xp:350,gold:200,item:SETI.hackerHood}},
- {id:'n3',lvl:20,title:'Реванш',who:'Дикій',loc:'negry',d:'Боса нема, а авторитети в Нєграх лишились. Поклади п’ятьох, і віддам тобі одну штуку, шо в його офісі знайшов.',goal:{t:'win',n:5,boss:1,at:'negry'},rw:{xp:2000,gold:800,item:SETI.crownRing}},
- {id:'n2',lvl:12,title:'Під мостом',who:'Зюзік',get loc(){return zyuzOut()&&!sideLive('n2')?'_':'negry';},d:'Під мостом свої правила: або б’єш точно, або не б’єш взагалі. Покажи, шо вмієш.',goal:{t:'crits',n:15,at:'negry'},rw:{xp:200,gold:350,item:SETI.hackerRing}},
- {id:'c3',lvl:3,title:'Посилка без накладної',who:'Тарас',loc:'center',d:'Тут посилка для Ваді на Посьолок, а накладна кудись ділась. Віднеси, будь ласка, бо в мене черга аж до дверей. Повернешся — дам щось на пам’ять. У мене тут паперу хоч стіни обклеюй.',goal:{t:'visit',to:'posyolok'},rw:{xp:90,gold:30,item:NPCI.paper}},
- {id:'c4',lvl:20,title:'Терміново, до Рівного',who:'Тарас',loc:'center',d:'Посилка в Рівне, якомусь Джасту. Написано «терміново» і «не кантувати». Ну, кантувати її й без нас знайдеться кому, а ти просто довези, добре? Я заклею так, шо не відкриє ніхто.',goal:{t:'visit',to:'rivne'},rw:{xp:1500,gold:400,item:NPCI.np}},
- {id:'p4',lvl:8,title:'Барижки на Алєйці',who:'Вєталь',loc:'posyolok',d:'Слухай… тільки нікому. На Алєйці барижки продають ті самі таблетки, шо з «Бараків». Я на них сів, і злізти не можу, поки їх тут продають на кожному розі. Прожени їх, га? Мажорчики такі, в чистих кросах. А я тобі свої кроси віддам, на них я від усіх тікав.',goal:{t:'win',n:3,arch:'Мажор',at:'posyolok'},rw:{xp:250,gold:20,item:NPCI.romich}},
- {id:'p5',lvl:20,title:'Вєталь зав’язав',who:'Вєталь',loc:'posyolok',d:'Вєталь сидить на лавці біля гаражів, худий, але з ясними очима. «Таблеток більше нема, Бос впав. Тиждень чистий, уявляєш? Ляжу в центр у Центрі, хочу до кінця. Проведеш? Сам боюсь, шо зверну по дорозі».',goal:{t:'visit',to:'center'},rw:{xp:1200,potions:5}},
- {id:'d1',lvl:6,title:'Айтішнік з Посьолку',who:'Вада',loc:'posyolok',d:'Мене тут кожна собака знає. І всі думають, шо айтішник тільки по клаві б’є. Покажи їм, шо на Посьолку не тільки гопніки битись уміють: п’ять перемог тут, і жодної аптечки. Кастет віддам, мені він тільки клаву дряпає.',goal:{t:'win',n:5,nopot:1,at:'posyolok'},rw:{xp:300,gold:120,item:NPCI.debKnux}},
- {id:'d2',lvl:14,title:'Посьолок за своїх',who:'Вада',loc:'posyolok',d:'У Центрі думають, шо на Посьолку самі нарики й один айтішник. Поклади трьох сильніших за себе тут, на Посьолку, і я віддам тобі своє худі. Хай знають, шо Посьолок своїх не здає.',goal:{t:'win',n:3,boss:1,higher:1,at:'posyolok'},rw:{xp:1200,gold:400,item:NPCI.debJacket}},
- {id:'a2',lvl:21,title:'Бас під себе',who:'Джаст',get loc(){return rivneCold()&&!sideLive('a2')?'_':'rivne';},get d(){return p&&p.q&&p.q.a2step?`Ну шо ти так дивишся? Так, я переплутав. Мені «Ібанез» треба, не «Варвік». Кажуть, ${edikOut()?'Юра':'Едік'} на Базарі якийсь «Ібанез» «знайшов». Привези — і пояс твій. Тепер точно чесно.`:'Зюзік усім у Здолбунові розказує, шо я все під себе гребу. А я просто своє не віддаю. Ну то й погребу: хтось заклав у ломбард Макса в Центрі бас «Варвік». П’ятиструнка, як у справжніх. Привези — пояс свій віддам. Чесно. Ну, майже.';},get goal(){return{t:'fetch',k:p&&p.q&&p.q.a2step?'bassiba':'basswar'};},rw:{xp:1500,gold:300,item:NPCI.sashaBelt}},
- {id:'z4',lvl:9,title:'Качалка на переїзді',who:'Ромічь',loc:'zdovbytsia',d:'Хлопці в гаражі на переїзді качалку зробили, тепер ходять, як королі. Покажи їм, шо залізо — не головне: відбий двадцять ударів на нашій арені.',goal:{t:'blocks',n:20,at:'zdovbytsia'},rw:{xp:300,gold:150,item:SETI.kachBoots}},
- {id:'r1',lvl:20,title:'Прослуховування у Джаста',who:'Джаст',get loc(){return rivneCold()&&!sideLive('r1')?'_':'rivne';},d:'Байкери Некроза до нас на базу ходять, як на роботу. Хто тричі вистоїть проти сильнішого, тому мої старі студійні навушники. Барабанщику вони однаково не треба, він з дому не вилазить.',goal:{t:'win',n:3,higher:1,at:'rivne'},rw:{xp:1500,gold:400,item:SETI.rivneHelm}},
- {id:'r2',lvl:21,title:'Відкотити назад',who:'Анатоліч',get loc(){return rivneCold()&&!sideLive('r2')?'_':'rivne';},d:'Некрозові хлопці мені пів району поламали, а в Епіцентрі вже питають, куди склад роутерів дівся. Двадцять п’ять критів на арені в Рівному, і я все відкочу, як було. А тобі дам шось на пам’ять.',goal:{t:'crits',n:25,at:'rivne'},rw:{xp:1800,item:SETI.rivneRing}},
- {id:'r3',lvl:21,title:'Посилка з Рівнегазу',who:'Палич',get loc(){return rivneCold()&&!sideLive('r3')?'_':'rivne';},d:'Відвези Миколайовичу на ЦШК пакунок з Рівнегазу, він нам редуктори обіцяв. Вернешся — будуть тобі чоботи. Робочі, з залізним носком.',goal:{t:'visit',to:'tsshk'},rw:{xp:1200,gold:300,item:SETI.rivneBoots}},
- {id:'r4',lvl:22,title:'Проти Харлєїв',who:'Джаст',get loc(){return rivneCold()&&!sideLive('r4')?'_':'rivne';},d:'Байкери Некроза пруться до нас на базу, як до себе додому, і апаратуру ламають. П’ять перемог у Рівному, кожна не довше семи раундів.',goal:{t:'win',n:5,fast:7,at:'rivne'},rw:{xp:2500,gold:600,item:SETI.rivneBelt}},
+ {id:'c1',lvl:2,get title(){return TX.t('side.c1.title')},who:'Ірина',loc:'center',get d(){return TX.t('side.c1.d')},goal:{t:'fetch',k:'trava'},rw:{xp:60,potions:2}},
+ {id:'c2',lvl:5,get title(){return TX.t('side.c2.title')},who:'Сєрий',loc:'center',get d(){return TX.t('side.c2.d')},goal:{t:'win',n:3,at:'bazar'},rw:{xp:80,gold:120}},
+ {id:'b1',lvl:1,get title(){return TX.t('side.b1.title')},who:'Людка',loc:'bazar',get d(){return TX.t('side.b1.d')},goal:{t:'visit',to:'posyolok'},rw:{xp:40,gold:40}},
+ {id:'b2',lvl:4,get title(){return TX.t('side.b2.title')},who:'Тамара',loc:'bazar',get d(){return TX.t('side.b2.d')},goal:{t:'fetch',k:'ryba'},rw:{xp:80,gold:90,potions:1}},
+ {id:'p1',lvl:2,get title(){return TX.t('side.p1.title')},who:'Вадя',loc:'posyolok',get d(){return TX.t('side.p1.d')},goal:{t:'win',n:3,arch:'Гопнік',at:'posyolok'},rw:{xp:50,gold:70}},
+ {id:'p2',lvl:6,get title(){return TX.t('side.p2.title')},who:'Вадя',loc:'posyolok',get d(){return TX.t('side.p2.d')},goal:{t:'fetch',k:'zapchast'},rw:{xp:200,gold:120}},
+ {id:'p3',lvl:10,get title(){return TX.t('side.p3.title')},who:'Алла',loc:'posyolok',get d(){return TX.t('side.p3.d')},goal:{t:'visit',to:'negry'},rw:{xp:300,potions:3}},
+ {id:'g1',lvl:4,get title(){return TX.t('side.g1.title')},who:'Захар',loc:'bogdashiv',get d(){return TX.t('side.g1.d')},goal:{t:'win',n:3,at:'bogdashiv'},rw:{xp:100,gold:120}},
+ {id:'g2',lvl:5,get title(){return TX.t('side.g2.title')},who:'Захар',loc:'bogdashiv',get d(){return TX.t('side.g2.d')},goal:{t:'fetch',k:'bleshnia'},rw:{xp:150,potions:2}},
+ {id:'g3',lvl:8,get title(){return TX.t('side.g3.title')},who:'Захар',loc:'bogdashiv',get d(){return TX.t('side.g3.d')},goal:{t:'blocks',n:15,at:'bogdashiv'},rw:{gold:180,xp:120}},
+ {id:'t1',lvl:7,get title(){return TX.t('side.t1.title')},who:'Миколайович',loc:'tsshk',get d(){return TX.t('side.t1.d')},goal:{t:'win',n:4,higher:1,at:'tsshk'},rw:{xp:150,gold:200}},
+ {id:'t2',lvl:8,get title(){return TX.t('side.t2.title')},who:'Миколайович',loc:'tsshk',get d(){return TX.t('side.t2.d')},goal:{t:'visit',to:'zdovbytsia'},rw:{xp:200,gold:150}},
+ {id:'t3',lvl:9,get title(){return TX.t('side.t3.title')},who:'Миколайович',loc:'tsshk',get d(){return TX.t('side.t3.d')},goal:{t:'fetch',k:'chebureky'},rw:{xp:250,potions:2}},
+ {id:'z1',lvl:6,get title(){return TX.t('side.z1.title')},who:'Свєтка',loc:'zdovbytsia',get d(){return TX.t('side.z1.d')},goal:{t:'win',n:3,arch:'Качок',at:'zdovbytsia'},rw:{xp:100,gold:150}},
+ {id:'z2',lvl:7,get title(){return TX.t('side.z2.title')},who:'Ромічь',loc:'zdovbytsia',get d(){return TX.t('side.z2.d')},goal:{t:'visit',to:'posyolok'},rw:{xp:150,gold:160}},
+ {id:'z3',lvl:11,get title(){return TX.t('side.z3.title')},who:'Ромічь',loc:'zdovbytsia',get d(){return TX.t('side.z3.d')},goal:{t:'win',n:3,at:'negry'},rw:{xp:300,gold:300}},
+ {id:'n1',lvl:10,get title(){return TX.t('side.n1.title')},who:'Зюзік',get loc(){return zyuzOut()&&!sideLive('n1')?'_':'negry';},get d(){return TX.t('side.n1.d')},goal:{t:'fetch',k:'fleshka'},rw:{xp:350,gold:200,item:SETI.hackerHood}},
+ {id:'n3',lvl:20,get title(){return TX.t('side.n3.title')},who:'Дикій',loc:'negry',get d(){return TX.t('side.n3.d')},goal:{t:'win',n:5,boss:1,at:'negry'},rw:{xp:2000,gold:800,item:SETI.crownRing}},
+ {id:'n2',lvl:12,get title(){return TX.t('side.n2.title')},who:'Зюзік',get loc(){return zyuzOut()&&!sideLive('n2')?'_':'negry';},get d(){return TX.t('side.n2.d')},goal:{t:'crits',n:15,at:'negry'},rw:{xp:200,gold:350,item:SETI.hackerRing}},
+ {id:'c3',lvl:3,get title(){return TX.t('side.c3.title')},who:'Тарас',loc:'center',get d(){return TX.t('side.c3.d')},goal:{t:'visit',to:'posyolok'},rw:{xp:90,gold:30,item:NPCI.paper}},
+ {id:'c4',lvl:20,get title(){return TX.t('side.c4.title')},who:'Тарас',loc:'center',get d(){return TX.t('side.c4.d')},goal:{t:'visit',to:'rivne'},rw:{xp:1500,gold:400,item:NPCI.np}},
+ {id:'p4',lvl:8,get title(){return TX.t('side.p4.title')},who:'Вєталь',loc:'posyolok',get d(){return TX.t('side.p4.d')},goal:{t:'win',n:3,arch:'Мажор',at:'posyolok'},rw:{xp:250,gold:20,item:NPCI.romich}},
+ {id:'p5',lvl:20,get title(){return TX.t('side.p5.title')},who:'Вєталь',loc:'posyolok',get d(){return TX.t('side.p5.d')},goal:{t:'visit',to:'center'},rw:{xp:1200,potions:5}},
+ {id:'d1',lvl:6,get title(){return TX.t('side.d1.title')},who:'Вада',loc:'posyolok',get d(){return TX.t('side.d1.d')},goal:{t:'win',n:5,nopot:1,at:'posyolok'},rw:{xp:300,gold:120,item:NPCI.debKnux}},
+ {id:'d2',lvl:14,get title(){return TX.t('side.d2.title')},who:'Вада',loc:'posyolok',get d(){return TX.t('side.d2.d')},goal:{t:'win',n:3,boss:1,higher:1,at:'posyolok'},rw:{xp:1200,gold:400,item:NPCI.debJacket}},
+ {id:'a2',lvl:21,get title(){return TX.t('side.a2.title')},who:'Джаст',get loc(){return rivneCold()&&!sideLive('a2')?'_':'rivne';},get d(){return p&&p.q&&p.q.a2step?`${TX.t('side.a2.d')} ${edikOut()?TX.t('side.a2.d.3'):'Едік'} ${TX.t('side.a2.d.2')}`:TX.t('side.a2.d.4');},get goal(){return{t:'fetch',k:p&&p.q&&p.q.a2step?'bassiba':'basswar'};},rw:{xp:1500,gold:300,item:NPCI.sashaBelt}},
+ {id:'z4',lvl:9,get title(){return TX.t('side.z4.title')},who:'Ромічь',loc:'zdovbytsia',get d(){return TX.t('side.z4.d')},goal:{t:'blocks',n:20,at:'zdovbytsia'},rw:{xp:300,gold:150,item:SETI.kachBoots}},
+ {id:'r1',lvl:20,get title(){return TX.t('side.r1.title')},who:'Джаст',get loc(){return rivneCold()&&!sideLive('r1')?'_':'rivne';},get d(){return TX.t('side.r1.d')},goal:{t:'win',n:3,higher:1,at:'rivne'},rw:{xp:1500,gold:400,item:SETI.rivneHelm}},
+ {id:'r2',lvl:21,get title(){return TX.t('side.r2.title')},who:'Анатоліч',get loc(){return rivneCold()&&!sideLive('r2')?'_':'rivne';},get d(){return TX.t('side.r2.d')},goal:{t:'crits',n:25,at:'rivne'},rw:{xp:1800,item:SETI.rivneRing}},
+ {id:'r3',lvl:21,get title(){return TX.t('side.r3.title')},who:'Палич',get loc(){return rivneCold()&&!sideLive('r3')?'_':'rivne';},get d(){return TX.t('side.r3.d')},goal:{t:'visit',to:'tsshk'},rw:{xp:1200,gold:300,item:SETI.rivneBoots}},
+ {id:'r4',lvl:22,get title(){return TX.t('side.r4.title')},who:'Джаст',get loc(){return rivneCold()&&!sideLive('r4')?'_':'rivne';},get d(){return TX.t('side.r4.d')},goal:{t:'win',n:5,fast:7,at:'rivne'},rw:{xp:2500,gold:600,item:SETI.rivneBelt}},
 ];
 
-const NAMES=['Толік','Вітьок','Славік','Юрчик','Колян','Саньок','Женьок','Владік','Стьопа','Льоха','Ярік','Бодя','Назар','Ростік','Тарасік','Валєра','Ігорьок','Васьок','Сірожа','Вовчик','Мишко','Андрюха','Петро','Степан','Олежка','Богдан','Максим','Остап','Віталік','Руслан','Гена','Жорик','Федя','Льоня','Артем','Едік','Тьома','Сеня','Гриша','Ромчик','Денис','Павлик','Шурік','Кирило','Юрко','Михась','Тимур','Валік','Стасік','Діма','Яша','Ігор','Арсен','Зеник','Орест'];
-const FNAMES=['Даша','Віка','Настя','Оля','Юля','Кристіна','Аліна','Іра','Танюха','Ксюха','Яна','Катя','Марічка','Соломія','Наталка','Люда','Оксана','Галя','Леся','Інна','Діана','Карина','Марина','Ліза','Віра','Зоряна','Уляна','Христя','Тома','Ніка','Мілана','Злата'];
-const FNICKS=['Руда','Борза','Тиха','Мєлка','Кобра','Барбі','Цвях','Принцеса','Лиса','Зуб','Біла','Оса','Пантера','Кнопка','Гроза','Шпилька','Блондя','Чорна','Мала','Відьма','Ластівка','Колючка','Перчинка','Бусинка','Сойка','Вишня'];
-const NICKS=['Лисий','Шрам','Борзий','Тихий','Рудий','Мєлкий','Бетон','Шуруп','Кабанчик','Кульгавий','Батон','Цвях','Зуб','Сивий','Гвіздок','Мамонт','Бульба','Сало','Кірпіч','Шланг','Бобер','Ведмідь','Кріт','Гайка','Дизель','Карась','Шпала','Дрищ','Комар','Пузо','Клєщ','Вуглик','Пельмень','Танк','Шайба','Хмиз','Лом','Сірник','Сокира','Холодильник','Бублик','Клин','Кнур','Шнурок','Жук','Сухий','Гвинт','Чобіт','Мопед','Пиріжок','Кулак','Фара','Рогатка','Грім','Вентиль','Кастрюля'];
-const SURN=['Ковальчук','Мельничук','Савчук','Ткачук','Поліщук','Кравчук','Ничипорук','Остапчук','Гнатюк','Дмитрук','Сидорук','Павлюк','Левчук','Мартинюк','Демчук','Романюк','Данилюк','Климчук','Бондарчук','Шевчук','Костюк','Литвинчук','Марчук','Федорчук','Гаврилюк','Семенюк','Пархомчук','Яковчук','Онищук','Філюк','Юхимчук','Сахнюк','Вознюк','Тарасюк','Кондратюк','Лук’янчук','Олексюк','Зінчук','Головатюк','Матвійчук','Нестерук','Пилипчук','Гордійчук','Степанюк','Лащук','Мисюк','Борисюк','Козлюк','Приходько','Шевченко','Бойко','Кушнір','Олійник','Мельник','Гончарук','Хомич','Прокопчук','Захарчук','Кучер','Римарчук'];
+const NAMES=TX.list([()=>TX.t('story.NAMES'),()=>TX.t('story.NAMES.2'),()=>TX.t('story.NAMES.3'),()=>TX.t('story.NAMES.4'),()=>TX.t('story.NAMES.5'),()=>TX.t('story.NAMES.6'),()=>TX.t('story.NAMES.7'),()=>TX.t('story.NAMES.8'),()=>TX.t('story.NAMES.9'),()=>TX.t('story.NAMES.10'),()=>TX.t('story.NAMES.11'),()=>TX.t('story.NAMES.12'),()=>TX.t('story.NAMES.13'),()=>TX.t('story.NAMES.14'),()=>TX.t('story.NAMES.15'),()=>TX.t('story.NAMES.16'),()=>TX.t('story.NAMES.17'),()=>TX.t('story.NAMES.18'),()=>TX.t('story.NAMES.19'),()=>TX.t('story.NAMES.20'),()=>TX.t('story.NAMES.21'),()=>TX.t('story.NAMES.22'),()=>TX.t('story.NAMES.23'),()=>TX.t('story.NAMES.24'),()=>TX.t('story.NAMES.25'),()=>TX.t('story.NAMES.26'),()=>TX.t('story.NAMES.27'),()=>TX.t('story.NAMES.28'),()=>TX.t('story.NAMES.29'),()=>TX.t('story.NAMES.30'),()=>TX.t('story.NAMES.31'),()=>TX.t('story.NAMES.32'),()=>TX.t('story.NAMES.33'),()=>TX.t('story.NAMES.34'),()=>TX.t('story.NAMES.35'),'Едік',()=>TX.t('story.NAMES.36'),()=>TX.t('story.NAMES.37'),()=>TX.t('story.NAMES.38'),()=>TX.t('story.NAMES.39'),()=>TX.t('story.NAMES.40'),()=>TX.t('story.NAMES.41'),()=>TX.t('story.NAMES.42'),()=>TX.t('story.NAMES.43'),()=>TX.t('story.NAMES.44'),()=>TX.t('story.NAMES.45'),()=>TX.t('story.NAMES.46'),()=>TX.t('story.NAMES.47'),()=>TX.t('story.NAMES.48'),()=>TX.t('story.NAMES.49'),()=>TX.t('story.NAMES.50'),()=>TX.t('story.NAMES.51'),()=>TX.t('story.NAMES.52'),()=>TX.t('story.NAMES.53'),()=>TX.t('story.NAMES.54')],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54]);
+const FNAMES=TX.list([()=>TX.t('story.FNAMES'),()=>TX.t('story.FNAMES.2'),()=>TX.t('story.FNAMES.3'),()=>TX.t('story.FNAMES.4'),()=>TX.t('story.FNAMES.5'),()=>TX.t('story.FNAMES.6'),()=>TX.t('story.FNAMES.7'),()=>TX.t('story.FNAMES.8'),()=>TX.t('story.FNAMES.9'),()=>TX.t('story.FNAMES.10'),()=>TX.t('story.FNAMES.11'),()=>TX.t('story.FNAMES.12'),()=>TX.t('story.FNAMES.13'),()=>TX.t('story.FNAMES.14'),()=>TX.t('story.FNAMES.15'),()=>TX.t('story.FNAMES.16'),()=>TX.t('story.FNAMES.17'),()=>TX.t('story.FNAMES.18'),()=>TX.t('story.FNAMES.19'),()=>TX.t('story.FNAMES.20'),()=>TX.t('story.FNAMES.21'),()=>TX.t('story.FNAMES.22'),()=>TX.t('story.FNAMES.23'),()=>TX.t('story.FNAMES.24'),()=>TX.t('story.FNAMES.25'),()=>TX.t('story.FNAMES.26'),()=>TX.t('story.FNAMES.27'),()=>TX.t('story.FNAMES.28'),()=>TX.t('story.FNAMES.29'),()=>TX.t('story.FNAMES.30'),()=>TX.t('story.FNAMES.31'),()=>TX.t('story.FNAMES.32')],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]);
+const FNICKS=TX.list([()=>TX.t('story.FNICKS'),()=>TX.t('story.FNICKS.2'),()=>TX.t('story.FNICKS.3'),()=>TX.t('story.FNICKS.4'),()=>TX.t('story.FNICKS.5'),()=>TX.t('story.FNICKS.6'),()=>TX.t('story.FNICKS.7'),()=>TX.t('story.FNICKS.8'),()=>TX.t('story.FNICKS.9'),()=>TX.t('story.FNICKS.10'),()=>TX.t('story.FNICKS.11'),()=>TX.t('story.FNICKS.12'),()=>TX.t('story.FNICKS.13'),()=>TX.t('story.FNICKS.14'),()=>TX.t('story.FNICKS.15'),()=>TX.t('story.FNICKS.16'),()=>TX.t('story.FNICKS.17'),()=>TX.t('story.FNICKS.18'),()=>TX.t('story.FNICKS.19'),()=>TX.t('story.FNICKS.20'),()=>TX.t('story.FNICKS.21'),()=>TX.t('story.FNICKS.22'),()=>TX.t('story.FNICKS.23'),()=>TX.t('story.FNICKS.24'),()=>TX.t('story.FNICKS.25'),()=>TX.t('story.FNICKS.26')],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]);
+const NICKS=TX.list([()=>TX.t('story.NICKS'),()=>TX.t('story.NICKS.2'),()=>TX.t('story.NICKS.3'),()=>TX.t('story.NICKS.4'),()=>TX.t('story.NICKS.5'),()=>TX.t('story.NICKS.6'),()=>TX.t('story.NICKS.7'),()=>TX.t('story.NICKS.8'),()=>TX.t('story.NICKS.9'),()=>TX.t('story.NICKS.10'),()=>TX.t('story.NICKS.11'),()=>TX.t('story.NICKS.12'),()=>TX.t('story.NICKS.13'),()=>TX.t('story.NICKS.14'),()=>TX.t('story.NICKS.15'),()=>TX.t('story.NICKS.16'),()=>TX.t('story.NICKS.17'),()=>TX.t('story.NICKS.18'),()=>TX.t('story.NICKS.19'),()=>TX.t('story.NICKS.20'),()=>TX.t('story.NICKS.21'),()=>TX.t('story.NICKS.22'),()=>TX.t('story.NICKS.23'),()=>TX.t('story.NICKS.24'),()=>TX.t('story.NICKS.25'),()=>TX.t('story.NICKS.26'),()=>TX.t('story.NICKS.27'),()=>TX.t('story.NICKS.28'),()=>TX.t('story.NICKS.29'),()=>TX.t('story.NICKS.30'),()=>TX.t('story.NICKS.31'),()=>TX.t('story.NICKS.32'),()=>TX.t('story.NICKS.33'),()=>TX.t('story.NICKS.34'),()=>TX.t('story.NICKS.35'),()=>TX.t('story.NICKS.36'),()=>TX.t('story.NICKS.37'),()=>TX.t('story.NICKS.38'),()=>TX.t('story.NICKS.39'),()=>TX.t('story.NICKS.40'),()=>TX.t('story.NICKS.41'),()=>TX.t('story.NICKS.42'),()=>TX.t('story.NICKS.43'),()=>TX.t('story.NICKS.44'),()=>TX.t('story.NICKS.45'),()=>TX.t('story.NICKS.46'),()=>TX.t('story.NICKS.47'),()=>TX.t('story.NICKS.48'),()=>TX.t('story.NICKS.49'),()=>TX.t('story.NICKS.50'),()=>TX.t('story.NICKS.51'),()=>TX.t('story.NICKS.52'),()=>TX.t('story.NICKS.53'),()=>TX.t('story.NICKS.54'),()=>TX.t('story.NICKS.55'),()=>TX.t('story.NICKS.56')],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55]);
+const SURN=TX.list([()=>TX.t('story.SURN'),()=>TX.t('story.SURN.2'),()=>TX.t('story.SURN.3'),()=>TX.t('story.SURN.4'),()=>TX.t('story.SURN.5'),()=>TX.t('story.SURN.6'),()=>TX.t('story.SURN.7'),()=>TX.t('story.SURN.8'),()=>TX.t('story.SURN.9'),()=>TX.t('story.SURN.10'),()=>TX.t('story.SURN.11'),()=>TX.t('story.SURN.12'),()=>TX.t('story.SURN.13'),()=>TX.t('story.SURN.14'),()=>TX.t('story.SURN.15'),()=>TX.t('story.SURN.16'),()=>TX.t('story.SURN.17'),()=>TX.t('story.SURN.18'),()=>TX.t('story.SURN.19'),()=>TX.t('story.SURN.20'),()=>TX.t('story.SURN.21'),()=>TX.t('story.SURN.22'),()=>TX.t('story.SURN.23'),()=>TX.t('story.SURN.24'),()=>TX.t('story.SURN.25'),()=>TX.t('story.SURN.26'),()=>TX.t('story.SURN.27'),()=>TX.t('story.SURN.28'),()=>TX.t('story.SURN.29'),()=>TX.t('story.SURN.30'),()=>TX.t('story.SURN.31'),()=>TX.t('story.SURN.32'),()=>TX.t('story.SURN.33'),()=>TX.t('story.SURN.34'),()=>TX.t('story.SURN.35'),()=>TX.t('story.SURN.36'),()=>TX.t('story.SURN.37'),()=>TX.t('story.SURN.38'),()=>TX.t('story.SURN.39'),()=>TX.t('story.SURN.40'),()=>TX.t('story.SURN.41'),()=>TX.t('story.SURN.42'),()=>TX.t('story.SURN.43'),()=>TX.t('story.SURN.44'),()=>TX.t('story.SURN.45'),()=>TX.t('story.SURN.46'),()=>TX.t('story.SURN.47'),()=>TX.t('story.SURN.48'),()=>TX.t('story.SURN.49'),()=>TX.t('story.SURN.50'),()=>TX.t('story.SURN.51'),()=>TX.t('story.SURN.52'),()=>TX.t('story.SURN.53'),()=>TX.t('story.SURN.54'),()=>TX.t('story.SURN.55'),()=>TX.t('story.SURN.56'),()=>TX.t('story.SURN.57'),()=>TX.t('story.SURN.58'),()=>TX.t('story.SURN.59'),()=>TX.t('story.SURN.60')],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59]);
 const RECENT_N=[];
 const FIXED_N=['Юра Карась'];
 function freshName(fem){if(!fem&&Math.random()<.06){const f=pick(FIXED_N);if(!RECENT_N.includes(f)){RECENT_N.push(f);if(RECENT_N.length>40)RECENT_N.shift();return f;}}
@@ -270,87 +270,87 @@ const ARCH={
   'Качок':{str:1.6,agi:1,int:1,end:3},
 };
 const PERK={
-  'Гопнік':{n:'Шо ти сказав?',d:'У першому раунді б’є на 20% сильніше. Коли в нього менше третини HP, частіше цілить у голову.'},
-  'Качок':{n:'Масса',d:'Оглушення на нього не діє, а кровотеча триває лише 1 раунд замість 3.'},
-  'Мажор':{n:'Батя вирішить',d:'Коли HP падає нижче 30%, один раз за бій п’є енергетик і відновлює 12% здоров’я.'},
-  'Айтішнік':{n:'Дебаг',d:'Запам’ятовує, куди ти блокуєш, і з кожним раундом точніше б’є туди, де в тебе дірка. Міняй блоки!'},
+  'Гопнік':{get n(){return TX.t('story.PERK.Гопнік.n')},get d(){return TX.t('story.PERK.Гопнік.d')}},
+  'Качок':{get n(){return TX.t('story.PERK.Качок.n')},get d(){return TX.t('story.PERK.Качок.d')}},
+  'Мажор':{get n(){return TX.t('story.PERK.Мажор.n')},get d(){return TX.t('story.PERK.Мажор.d')}},
+  'Айтішнік':{get n(){return TX.t('story.PERK.Айтішнік.n')},get d(){return TX.t('story.PERK.Айтішнік.d')}},
 };
 const PERK_P={
-  'Гопнік':{n:'Шо ти сказав?',d:'Твій перший удар у бою на 15% сильніший. Коли в тебе менше третини HP, б’єш на 10% сильніше.'},
-  'Качок':{n:'Масса',d:'Оглушення на тебе не діє, а кровотеча триває лише 1 раунд замість 3.'},
-  'Мажор':{n:'Батя вирішить',d:'Коли HP падає нижче 30%, один раз за бій сам п’єш енергетик і відновлюєш 10% здоров’я. Аптечку не витрачає.'},
-  'Айтішнік':{n:'Дебаг',d:'Чуйка спрацьовує на 15% частіше і майже ніколи не бреше, навіть з босами.'},
+  'Гопнік':{get n(){return TX.t('story.PERK_P.Гопнік.n')},get d(){return TX.t('story.PERK_P.Гопнік.d')}},
+  'Качок':{get n(){return TX.t('story.PERK_P.Качок.n')},get d(){return TX.t('story.PERK_P.Качок.d')}},
+  'Мажор':{get n(){return TX.t('story.PERK_P.Мажор.n')},get d(){return TX.t('story.PERK_P.Мажор.d')}},
+  'Айтішнік':{get n(){return TX.t('story.PERK_P.Айтішнік.n')},get d(){return TX.t('story.PERK_P.Айтішнік.d')}},
 };
-const CLS_SAY={'Гопнік':'На районі поважають важкий кулак.','Качок':'Залізо тягають не для краси, а щоб стояти до останнього.',
-  'Мажор':'Батя казав: хто швидший, той і правий. І б’є той, кого не впіймали.','Айтішнік':'Спершу думаєш, потім б’єш. Зате б’єш туди, куди треба.'};
+const CLS_SAY={get 'Гопнік'(){return TX.t('story.CLS_SAY.Гопнік')},get 'Качок'(){return TX.t('story.CLS_SAY.Качок')},
+  get 'Мажор'(){return TX.t('story.CLS_SAY.Мажор')},get 'Айтішнік'(){return TX.t('story.CLS_SAY.Айтішнік')}};
 const CLS_F={'Гопнік':'Пацанка','Мажор':'Мажорка','Айтішнік':'Айтішниця','Качок':'Фітоняшка'};
 const clsN=(c,fem)=>fem&&CLS_F[c]||c;
 const clsPick=(sel,act,fem)=>`<div class="clsgrid">${Object.keys(PERK_P).map(k=>`<button class="clsb ${sel===k?'on':''}" data-act="${act}" data-k="${k}"><span class="clsh">${sprBox({spr:fem&&FEM_SPR[k]||ARCH_SPR[k],filter:'none'},56)}<span><b>${clsN(k,fem)}</b><small>«${PERK_P[k].n}»</small></span></span><span class="clsd">${PERK_P[k].d}</span><span class="clsd muted"><i>${CLS_SAY[k]}</i></span></button>`).join('')}</div>`;
 function viewClassModal(){return `<div class="modal" role="dialog" aria-label="Вибір класу"><div class="panel" style="max-width:640px;width:100%;display:flex;flex-direction:column;gap:12px;max-height:100%;overflow:auto">
-  <div class="lbl">Нове в Здолбунові</div><h2>Хто ти по життю?</h2>
-  <p class="muted" style="margin:0">Тепер у бійців є класи з власним перком. Обери свій — це раз і назавжди, прогрес не скидається.</p>
+  <div class="lbl">${TX.t('story.viewClassModal')}</div><h2>${TX.t('story.viewClassModal.2')}</h2>
+  <p class="muted" style="margin:0">${TX.t('story.viewClassModal.3')}</p>
   ${clsPick(null,'pcls',p.fem)}</div></div>`;}
 const clsOf=e=>e.cls||(PERK[e.arch]?e.arch:null);
-const BOSSES=['Звір','Танк','Бульдозер','Бугай','Кувалда','Молот','Трактор','Скеля','Бик','Ковадло','Камаз','Екскаватор','Шафа'];
-const VERBS=['б’є','влучає','хльоскає','гамселить','рубає','лупить'];
+const BOSSES=TX.list([()=>TX.t('story.BOSSES'),()=>TX.t('story.BOSSES.2'),()=>TX.t('story.BOSSES.3'),()=>TX.t('story.BOSSES.4'),()=>TX.t('story.BOSSES.5'),()=>TX.t('story.BOSSES.6'),()=>TX.t('story.BOSSES.7'),()=>TX.t('story.BOSSES.8'),()=>TX.t('story.BOSSES.9'),()=>TX.t('story.BOSSES.10'),()=>TX.t('story.BOSSES.11'),()=>TX.t('story.BOSSES.12'),()=>TX.t('story.BOSSES.13')],[0,1,2,3,4,5,6,7,8,9,10,11,12]);
+const VERBS=TX.list([()=>TX.t('story.VERBS'),()=>TX.t('story.VERBS.2'),()=>TX.t('story.VERBS.3'),()=>TX.t('story.VERBS.4'),()=>TX.t('story.VERBS.5'),()=>TX.t('story.VERBS.6')],[0,1,2,3,4,5]);
 
 const SCENES={
-  1:[{who:'Бармен Сєрий',t:'Чужих у Здолбунові не люблять. Але підвалам пофіг, чий ти. Їм аби кров, а кров у всіх однакова.'},
-     {who:'Тоха',t:'Повідомлення в старому телефоні брата: «Якшо ти це читаєш, значить, я трохи затримався. Не шукай мене по підвалах. Хоча ти ж однаково полізеш».'},
-     {who:'Сергій Блат',t:'Ще один герой прийшов? Ну-ну. Подивимось, на скільки тебе вистачить.'}],
-  2:[{who:'Едік з Базару',t:'Під Базаром можна купити все. І правду теж. Правда в нас взагалі ходовий товар.'},
-     {who:'Сергій Блат',t:'Суддів тут нема. Тримай блок повище, а гаманець поближче.'}],
-  3:[{who:'Назарчік з гаражів',t:'Тут на гаражах усі бувають, рано чи пізно. І брат твій був, я чув, як він кашляв за стінкою.'},
-     {who:'Назарчік з гаражів',t:'Сідай до бочки, грійся. Тільки нічо не чіпай і не питай, шо в каністрах.'}],
-  4:[{who:'Дикій',t:'«Брама» раз на рік буває. Пройдеш сітку — і до Боса вже рукою подати.'},
-     {who:'Вампір',t:'Побачимось у фіналі. Тільки не злийся раніше, ага?'}],
-  5:[{who:'Сергій Блат',t:'Офіс у Боса блищить, як новий «мерс». А зсередини гнилий, як старий.'},
-     {who:'Бос',t:'Мій Безликий ще жодного бою не програв. Цікаво, чи впізнає він тебе, перш ніж покласти.'}],
-  6:[{who:'Тоха',t:'Я мало шо пам’ятаю. Твій голос. Гаром пахло. І він сміявся.'},
-     {who:'Тоха',t:'Тепер разом. До кінця, чуєш?'}],
-  7:[{who:'Бос',t:'Я тільки двері тримав. А ключі весь час були в нього.'},
-     {who:'Бармен Сєрий',t:'Хорват? Та ну. Це як домовик: усі про нього балакають, а ніхто не бачив.'}],
-  8:[{who:'Джаст',t:'Рівне — то тобі не Здолбунів, тут свої порядки. І свій Некроз, який колись у нас на гітарі грав.'},
-     {who:'Анатоліч',t:'Прокидайся, самураю. Рівне саме себе не полагодить.'},
-     {who:'Розсіяний Некроз',t:'Сію, сію, посіваю! Чуєш мотор? То по тебе.'}],
+  1:[{who:'Бармен Сєрий',get t(){return TX.t('scene.1.t')}},
+     {who:'Тоха',get t(){return TX.t('scene.1.t.2')}},
+     {who:'Сергій Блат',get t(){return TX.t('scene.1.t.3')}}],
+  2:[{who:'Едік з Базару',get t(){return TX.t('scene.2.t')}},
+     {who:'Сергій Блат',get t(){return TX.t('scene.2.t.2')}}],
+  3:[{who:'Назарчік з гаражів',get t(){return TX.t('scene.3.t')}},
+     {who:'Назарчік з гаражів',get t(){return TX.t('scene.3.t.2')}}],
+  4:[{who:'Дикій',get t(){return TX.t('scene.4.t')}},
+     {who:'Вампір',get t(){return TX.t('scene.4.t.2')}}],
+  5:[{who:'Сергій Блат',get t(){return TX.t('scene.5.t')}},
+     {who:'Бос',get t(){return TX.t('scene.5.t.2')}}],
+  6:[{who:'Тоха',get t(){return TX.t('scene.6.t')}},
+     {who:'Тоха',get t(){return TX.t('scene.6.t.2')}}],
+  7:[{who:'Бос',get t(){return TX.t('scene.7.t')}},
+     {who:'Бармен Сєрий',get t(){return TX.t('scene.7.t.2')}}],
+  8:[{who:'Джаст',get t(){return TX.t('scene.8.t')}},
+     {who:'Анатоліч',get t(){return TX.t('scene.8.t.2')}},
+     {who:'Розсіяний Некроз',get t(){return TX.t('scene.8.t.3')}}],
   get 9(){return comicEpilogue(bulatOut());},
 };
-function comicEpilogue(absent){return [{who:'Бармен Сєрий',t:'Ну шо, герой, наливати? Сьогодні за рахунок закладу.'},
-     absent?{who:'Старий боксер',t:'Блата нема, а підвали не сплять. Новенькі вже про тебе розпитують.'}:{who:'Сергій Блат',t:'Підвали не сплять. Новенькі вже про тебе розпитують.'}];}
+function comicEpilogue(absent){return [{who:'Бармен Сєрий',t:TX.t('story.comicEpilogue.t')},
+     absent?{who:'Старий боксер',t:TX.t('story.comicEpilogue.t.2')}:{who:'Сергій Блат',t:TX.t('story.comicEpilogue.t.3')}];}
 function sceneAct(){const m=curMain();return m?m.act:9;}
 const scFr=sc=>sc.frames||SCENES[sc.act];
 const CUTS={
-  m7:()=>[{bg:'bazar',t:'Десять років тому. Базар, ларьок з усякою дрібнотою. Двоє малих перераховують копійки на два однакові брелоки.'},
-    {who:'Тоха',t:'Один тобі, один мені. Як я загублюсь — шукай по брелоку.'},
-    {who:'Ти',emo:'serious',shot:'close',t:'Він не загубився. Його сховали. І хтось дуже хоче, шоб я його знайшов.'}],
-  m20:()=>[{bg:'tsshk',in:1,sfx:'ДЗЕНЬ!',t:'Маска дзенькає об бетон. У залі так тихо, шо чути, як з труби під стелею капає.'},
-    {who:'Тоха',t:'…Малий? Ти шо тут робиш? Ти ж мав бути вдома.'},
-    {who:'Ти',t:'Я і є вдома. Пішли звідси, брате.'}],
-  m23:()=>[{bg:'baraky',in:1,sfx:'КЛАЦ',t:'Сейф відчинений. Усередині тільки пилюка і чистий квадрат, де годину тому стояла коробка.'},
-    {who:'Бос',t:'Ха… ха-ха. Ти шо, думав, я тут головний? Я двері тримав, малий. А ключі весь час були в нього.'},
-    {who:'Ти',t:'В кого — в нього?'},
-    {who:'Бос',sfx:'!!!',t:'В Хорвата.'}],
-  m28:()=>[{bg:'rail',sfx:'ЗЗЗЗ…',t:'Нєгри, третя ночі. З підвалу Зюзіка б’є синє світло. Сервери гудуть, як вулик.'},
-    {bg:'rail',in:1,t:'На моніторі твоє фото. Під ним рядок: «Інвестиція. Статус: майже окупилась».'},
-    {who:'Зюзік',t:'Та заходь, шо ти в дверях стоїш. Чай будеш? Ні? Ну, як хочеш.'}],
-  m29:(flags=FL())=>flags.horvat==='joined'?[{bg:'rail',in:1,who:'Зюзік',t:'Ну от і все. Тепер ти по-справжньому свій. Не той, шо по підвалах б’ється, а той, шо вирішує.'},
-      {t:'Він простягає руку. Біле крило на рукаві худі ворушиться, і ти розумієш: ти давно вже в нього під крилом.'}]
-    :[{bg:'rail',in:1,sfx:'КЛІК',t:'Зюзік клацає мишкою. Десь за стіною повільно відчиняються двері складу.'},
-      {who:'Зюзік',t:'Шкода. Хороша була інвестиція.'}],
-  m35:()=>[{bg:'lake',sfx:'ВРРУМ…',t:'Харлєй лежить на боці, заднє колесо ще крутиться. Над Басовим Кутом сіріє.'},
-    {who:'Розсіяний Некроз',t:'Сію, сію… тьфу. Забув, шо далі.'},
-    {who:'Джаст',t:'Далі «посіваю». Тільки вже не ти.'}]};
-function endingCut(f=p.q.flags){const boss=f.horvat==='stayed',a=[{bg:'pereizd',t:'Здолбунів. Ранок. Над переїздом туман, як і сто років тому.'}];
-  if(boss)a.push({who:'Зюзік',t:'Бачиш? Ніхто навіть не помітив, шо в міста новий хазяїн. Так і треба.'},{t:'Ти натягуєш каптур. Худі з крилами сидить, ніби його шили на тебе.'});
-  else a.push({who:'Бармен Сєрий',t:'Кажуть, підвал у Нєграх тепер пустий. І кажуть, шо то ти постарався. Наливаю? За рахунок закладу. Сьогодні все за рахунок закладу.'});
-  a.push(f.toha==='with'?{who:'Тоха',t:'Сьогодні малих двадцять прийшло. Двадцять, прикинь? Я їм кажу: спершу блок, а все інше потім.'}
-    :{who:'Тоха',t:'Мама пиріжків напекла на всю вулицю. Каже, шо ти тепер нікуди не поїдеш. Я їй не кажу, шо ти все одно поїдеш.'});
-  if(f.bulat==='trusted')a.push({who:'Сергій Блат',t:'Зал знов відкрив. Мій малий сьогодні вперше блок тримав. Правий бік відкривав, дурень. Як Тоха колись.'});
-  else if(f.bulat==='accused')a.push({t:'Зал Блата досі зачинений. Ти щодня ходиш повз і щодня думаєш, шо треба б постукати.'});
-  if(f.knight==='spared')a.push({who:'Вампір',t:'Без балаклави холодно, чесно. Зате малі бачать, шо я всміхаюсь.'});
-  if(!boss)a.push({who:'Джаст',t:'Шо там Зюзік про мене плів? Хай плете. У Рівному на базі для тебе завжди є місце, хоч біля пульта, хоч біля барабанів.'});
-  else a.push({t:'У Рівному Джаст вимикає світло на базі раніше, ніж зазвичай. Твій номер у нього більше не зберігається.'});
-  a.push({t:'А підвали не сплять. Десь уже домовляються про новий бій. І десь якийсь малий шукає свого брата.'},{end:1});return a;}
+  m7:()=>[{bg:'bazar',t:TX.t('cut.m7.t')},
+    {who:'Тоха',t:TX.t('cut.m7.t.2')},
+    {who:'Ти',emo:'serious',shot:'close',t:TX.t('cut.m7.t.3')}],
+  m20:()=>[{bg:'tsshk',in:1,sfx:TX.t('cut.m20.sfx'),t:TX.t('cut.m20.t')},
+    {who:'Тоха',t:TX.t('cut.m20.t.2')},
+    {who:'Ти',t:TX.t('cut.m20.t.3')}],
+  m23:()=>[{bg:'baraky',in:1,sfx:TX.t('cut.m23.sfx'),t:TX.t('cut.m23.t')},
+    {who:'Бос',t:TX.t('cut.m23.t.2')},
+    {who:'Ти',t:TX.t('cut.m23.t.3')},
+    {who:'Бос',sfx:'!!!',t:TX.t('cut.m23.t.4')}],
+  m28:()=>[{bg:'rail',sfx:TX.t('cut.m28.sfx'),t:TX.t('cut.m28.t')},
+    {bg:'rail',in:1,t:TX.t('cut.m28.t.2')},
+    {who:'Зюзік',t:TX.t('cut.m28.t.3')}],
+  m29:(flags=FL())=>flags.horvat==='joined'?[{bg:'rail',in:1,who:'Зюзік',t:TX.t('cut.m29.t')},
+      {t:TX.t('cut.m29.t.2')}]
+    :[{bg:'rail',in:1,sfx:TX.t('cut.m29.sfx'),t:TX.t('cut.m29.t.3')},
+      {who:'Зюзік',t:TX.t('cut.m29.t.4')}],
+  m35:()=>[{bg:'lake',sfx:TX.t('cut.m35.sfx'),t:TX.t('cut.m35.t')},
+    {who:'Розсіяний Некроз',t:TX.t('cut.m35.t.2')},
+    {who:'Джаст',t:TX.t('cut.m35.t.3')}]};
+function endingCut(f=p.q.flags){const boss=f.horvat==='stayed',a=[{bg:'pereizd',t:TX.t('story.endingCut.t')}];
+  if(boss)a.push({who:'Зюзік',t:TX.t('story.endingCut.t.2')},{t:TX.t('story.endingCut.t.3')});
+  else a.push({who:'Бармен Сєрий',t:TX.t('story.endingCut.t.4')});
+  a.push(f.toha==='with'?{who:'Тоха',t:TX.t('story.endingCut.t.5')}
+    :{who:'Тоха',t:TX.t('story.endingCut.t.6')});
+  if(f.bulat==='trusted')a.push({who:'Сергій Блат',t:TX.t('story.endingCut.t.7')});
+  else if(f.bulat==='accused')a.push({t:TX.t('story.endingCut.t.8')});
+  if(f.knight==='spared')a.push({who:'Вампір',t:TX.t('story.endingCut.t.9')});
+  if(!boss)a.push({who:'Джаст',t:TX.t('story.endingCut.t.10')});
+  else a.push({t:TX.t('story.endingCut.t.11')});
+  a.push({t:TX.t('story.endingCut.t.12')},{end:1});return a;}
 // Пряма мова: розбити текст на оповідь ['n',…] і репліки ['s',…]; null, якщо реплік нема
 function dlgSeg(s){const seg=[];let i=0,last=0;
   while(i<s.length){const a=s.indexOf('«',i);if(a<0)break;let d=0,j=a;for(;j<s.length;j++){if(s[j]==='«')d++;else if(s[j]==='»'&&--d===0)break;}if(j>=s.length)break;
@@ -362,14 +362,14 @@ const OUTRO_WHO={m6a:'Боржник',m30r:'Тип на Харлєї'};
 // Фінал сюжетного завдання як комікс: оповідь у підписах, репліки з портретом того, хто говорить
 function outroFrames(q){const t=tx(q.outro);if(!t||t.indexOf('«')<0)return [];const seg=dlgSeg(t);if(!seg)return [];
   const NM=Object.keys(PTN),stem=n=>n.replace(/(ий|ій)$/,'').replace(/[аояьйеу]$/,'');
-  const findIn=(x,first)=>{let best=null,bi=first?1e9:-1,bl=0;for(const n of NM){const st=stem(n);if(st.length<3)continue;const i=first?x.indexOf(st):x.lastIndexOf(st);if(i>=0&&((first?i<bi:i>bi)||(i===bi&&st.length>bl))){bi=i;best=n;bl=st.length;}}return best;};
+  const findIn=(x,first)=>{x=TX.canonical(x);let best=null,bi=first?1e9:-1,bl=0;for(const n of NM){const st=stem(n);if(st.length<3)continue;const i=first?x.indexOf(st):x.lastIndexOf(st);if(i>=0&&((first?i<bi:i>bi)||(i===bi&&st.length>bl))){bi=i;best=n;bl=st.length;}}return best;};
   let foe=null;try{if(q.goal.t==='story')foe=qFoe(q).name;}catch(e){}
   let last=null;const fr=[];
   seg.forEach(([k,x],i)=>{let s=x.trim();if(!s)return;
     if(k==='n'){fr.push({t:s.replace(/:$/,'.')});return;}
     const prev=i&&seg[i-1][0]==='n'?seg[i-1][1].trim():'',ls=prev.split(/(?<=[.!?…])\s+/).pop()||'';
     if(/блокнот|повідомлен|переписк|логах|записк|напис/.test(ls)){fr.push({t:'«'+s+'»'});return;}
-    const me=/(?:^|[.!?…—]\s*)Я ([А-ЯІЇЄҐ][а-яіїєґ’]+)/.exec(s),self=me&&NM.find(n=>n===me[1]);
+    const me=/(?:^|[.!?…—]\s*)Я ([А-ЯІЇЄҐ][а-яіїєґ’]+)/.exec(TX.canonical(s)),self=me&&NM.find(n=>n===me[1]);
     let who=self||findIn(ls,1)||(/(^|\s)Ти\s/.test(ls)?'Ти':null)||OUTRO_WHO[q.id]||findIn(prev,0)||last||foe||q.who;who=NM.find(n=>who.includes(n))||who;
     last=who;fr.push({who,t:s});});
   if(!fr.some(f=>f.who))return [];
@@ -378,10 +378,10 @@ function cutAfter(q,fight){const of=fight?outroFrames(q):[];if(of.length&&p.q.ms
   if(fr.length)state.scene={cut:q.id,i:0,frames:fr,act:fin?9:q.act,ending:fin};}
 function creditsView(){const a=Object.keys(FLAG_TXT).filter(k=>p.q.flags[k]&&FLAG_TXT[k][p.q.flags[k]]).map(k=>FLAG_TXT[k][p.q.flags[k]]);
   return `<div class="scene cine credits${state.scene&&state.scene.sh?' still':''}" role="dialog" aria-label="Кінець"><div class="scbg">${actImg(9)}</div><div class="crin">
-    <div class="lbl">Битва за Здолбунів</div><h1>Кінець</h1><p class="say">${esc(p.name)}, рівень ${p.lvl}. Перемог: ${p.wins}, поразок: ${p.losses}.${(p.eggs||[]).length?` Великодок: ${p.eggs.length} з ${EGGS}.`:''}</p>
-    ${a.length?`<div class="crroll"><div class="lbl">Твій шлях</div>${a.map(t=>`<p>${t}</p>`).join('')}</div>`:''}
-    <p class="muted">Інша кінцівка чекає на тих, хто вирішить інакше.</p>
-    <button class="btn main" data-act="scskip">До міста</button></div></div>`;}
+    <div class="lbl">${TX.t('story.creditsView')}</div><h1>${TX.t('story.creditsView.2')}</h1><p class="say">${esc(p.name)}${TX.t('story.creditsView.3')} ${p.lvl}${TX.t('story.creditsView.4')} ${p.wins}${TX.t('story.creditsView.5')} ${p.losses}.${(p.eggs||[]).length?TX.t('story.creditsView.8', [p.eggs.length,EGGS]):''}</p>
+    ${a.length?`<div class="crroll"><div class="lbl">${TX.t('story.creditsView.9')}</div>${a.map(t=>`<p>${t}</p>`).join('')}</div>`:''}
+    <p class="muted">${TX.t('story.creditsView.6')}</p>
+    <button class="btn main" data-act="scskip">${TX.t('story.creditsView.7')}</button></div></div>`;}
 function viewScene(){const sc=state.scene;return scFr(sc)[sc.i].end?creditsView():comicFrame(sc);}
 function comicPlan(sc,f=scFr(sc)[sc.i]){
   const frames=scFr(sc);
@@ -502,7 +502,7 @@ function comicDirect(sc,frames,n){
 const comicLocations=["baraky","bazar","bosoffice","garages","kater","kia_c4","kia_celsius","kia_gazotron","kia_kia","kia_kiadead","kia_nafta","kia_sto","kia_zdgar","lake","market","pereizd","rail","tsshk","zd_haty"];
 // Ділимо репліку на плани без дублювання сюжетного тексту.
 function comicBeats(id,frames){
-  const starts=id==='m1'?['І в кості','Хоча…']:id==='m27h'?['Лице не пам’ятаю']:['Тоха так само'];
+  const starts=({m1:[3,4],m2:[2],m27h:[3]}[id]||[]).map(i=>TX.t('main.'+id+'.outro.'+i).trim());
   return frames.flatMap(f=>{
     if(!f.who)return [f];
     const cuts=starts.map(s=>f.t.indexOf(s)).filter(n=>n>0);
@@ -571,7 +571,7 @@ function comicStep(root,sc,from){
   }
   scene.querySelector('.cf-controls small').textContent=(sc.i+1)+' / '+frames.length;
   const next=scene.querySelector('button[data-act="scnext"]');
-  if(next)next.textContent=sc.i===frames.length-1&&!sc.frames?'До справи':'Далі →';
+  if(next)next.textContent=sc.i===frames.length-1&&!sc.frames?TX.t('story.comicStep'):TX.t('story.comicStep.2');
   fitComic(scene);
   return true;
 }
@@ -583,7 +583,7 @@ function comicFrame(sc,preview=false){
   const place=f.location;
   const art=place==='gazotron-am'?place:f.art&&!f.bg?f.art:preview&&comicLocations.includes(place)?place:({pidval:'gym',malva:'malva'})[place];
   const bg={in:f.in,src:art?'assets/bg/comic/'+art+'.webp':place?bgPath(place):BANNER[sc.act]||BANNER[1]};
-  const title=sc.lbl || (sc.cut?MAIN.find(q=>q.id===sc.cut)?.title:null) || ACTS[sc.act] || 'Епілог';
+  const title=sc.lbl || (sc.cut?MAIN.find(q=>q.id===sc.cut)?.title:null) || ACTS[sc.act] || TX.t('story.comicFrame');
   const actor=subject&&!f.plate?`<div class="cf-actor" role="img" aria-label="${esc(subject)}">${comicPortrait(subject,emo,sc.appearance)}</div>`:'';
   const key=preview?'data-demo':'data-act';
   const layout=f.message?' cf-phone':f.plate?' cf-plate':series?' cf-dialogue':!first.who&&subject?' cf-action':'';
@@ -634,19 +634,19 @@ function comicReel(){
       for(const alt of ['m29','m24'].includes(cut)?[false,true]:[false]){
         const base=cut==='m24'?{...q,outro:q.outro({shulga:alt?'helped':'reported'})}:q;
         const frames=outroFrames(base).concat(CUTS[cut]?.({horvat:alt?'joined':'refused'})||[]);
-        if(frames.length)list.push({act,cut,frames,lbl:q.title+(cut==='m29'?(alt?' · згода':' · відмова'):cut==='m24'?(alt?' · допомога':' · патруль'):'')});
+        if(frames.length)list.push({act,cut,frames,lbl:q.title+(cut==='m29'?(alt?TX.t('story.comicReel.lbl'):TX.t('story.comicReel.lbl.2')):cut==='m24'?(alt?TX.t('story.comicReel.lbl.3'):TX.t('story.comicReel.lbl.4')):'')});
       }
     }
   }
   for(let i=0;i<16;i++){
     const flags={horvat:i&1?'stayed':'refused',toha:i&2?'with':'home',bulat:i&4?'trusted':'accused',knight:i&8?'spared':'other'};
-    list.push({act:9,ending:true,lbl:'Фінал '+(i+1)+' · '+[i&1?'хазяїн':'бар',i&2?'зал':'дім',i&4?'довіра':'звинувачення',i&8?'пощада':'бій'].join(', '),frames:endingCut(flags).filter(f=>!f.end)});
+    list.push({act:9,ending:true,lbl:TX.t('story.comicReel.lbl.5')+(i+1)+' · '+[i&1?TX.t('story.comicReel.lbl.6'):TX.t('story.comicReel.lbl.7'),i&2?TX.t('story.comicReel.lbl.8'):TX.t('story.comicReel.lbl.9'),i&4?TX.t('story.comicReel.lbl.10'):TX.t('story.comicReel.lbl.11'),i&8?TX.t('story.comicReel.lbl.12'):TX.t('story.comicReel.lbl.13')].join(', '),frames:endingCut(flags).filter(f=>!f.end)});
   }
-  for(const absent of [false,true])list.push({act:9,lbl:'Епілог · '+(absent?'боксер':'Блат'),frames:comicEpilogue(absent)});
-  const names={call:'1. Дзвінок',party:'2. Вечірка на базі',stolen:'3. Тачку вкрали',tolikW:'4а. Дід Толік (віскі)',tolikF:'4б. Дід Толік (силою)',sto:'5. Олексій зі СТО',nafta:'6. Ключник на «Нафті»',police:'7а. Поліція',deal:'7б. Відпустити Ключника',garage:'8. Гаражі в Здовбиці',citroen:'9. Новий «Сітроен»'};
+  for(const absent of [false,true])list.push({act:9,lbl:TX.t('story.comicReel.lbl.14')+(absent?TX.t('story.comicReel.lbl.15'):'Блат'),frames:comicEpilogue(absent)});
+  const names={call:TX.t('story.comicReel.call'),party:TX.t('story.comicReel.party'),stolen:TX.t('story.comicReel.stolen'),tolikW:TX.t('story.comicReel.tolikW'),tolikF:TX.t('story.comicReel.tolikF'),sto:TX.t('story.comicReel.sto'),nafta:TX.t('story.comicReel.nafta'),police:TX.t('story.comicReel.police'),deal:TX.t('story.comicReel.deal'),garage:TX.t('story.comicReel.garage'),citroen:TX.t('story.comicReel.citroen')};
   for(const [id,get] of Object.entries(KIA_CUT)){
     for(const choice of id==='citroen'?['police','deal']:[''])
-      list.push({act:9,cut:'kia',kiaId:id,lbl:names[id]+(choice?(choice==='police'?' · поліція':' · угода'):''),frames:get(choice)});
+      list.push({act:9,cut:'kia',kiaId:id,lbl:names[id]+(choice?(choice==='police'?TX.t('story.comicReel.lbl.16'):TX.t('story.comicReel.lbl.17')):''),frames:get(choice)});
   }
   return list;
 }
@@ -655,25 +655,25 @@ if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(lo
     const host=document.createElement('div'),params=new URLSearchParams(location.search),mode=params.get('cinema');
     const original=i=>`<span class="cf-before" style="background-image:url(mockups/codex/portraits-before.webp);background-size:500% 200%;background-position:${i%5*25}% ${Math.floor(i/5)*100}%"></span>`;
     function pairs(){
-      return ['Кабан','Кабан · сум','Герой · запитання','Герой · серйозність','Герой · усмішка','Герой · гнів','Кабан · аватар','Герой · звичайний','Герой · мала версія','Герой · аватар'].map((name,i)=>{
+      return [TX.t('story.pairs'),TX.t('story.pairs.2'),TX.t('story.pairs.3'),TX.t('story.pairs.4'),TX.t('story.pairs.5'),TX.t('story.pairs.6'),TX.t('story.pairs.7'),TX.t('story.pairs.8'),TX.t('story.pairs.9'),TX.t('story.pairs.10')].map((name,i)=>{
         const emo=[null,'kaban:sad','hero0:question','hero0:serious','hero0:smile','hero0:angry'][i];
         const file=({0:'pt2h.webp?v=5',6:'pt2.jpg?v=3',7:'pth.webp?v=3',8:'ptrc.webp?v=7',9:'ptr.jpg?v=1'})[i];
         const pos=i===7?'400% 200%;background-position:0 0':'800% 600%;background-position:'+(i<7?'71.428571% 20%':'0 60%');
         const after=emo?comicExpression(emo):`<span style="background-image:url(assets/${file});background-size:${pos}"></span>`;
-        return `<figure class="cf-pair">${original(i)}${after}<figcaption>${name} · До / Після</figcaption></figure>`;
+        return `<figure class="cf-pair">${original(i)}${after}<figcaption>${name} ${TX.t('story.pairs.11')}</figcaption></figure>`;
       }).join('');
     }
     document.body.append(host);
     if(mode==='faces'||mode==='places'){
       host.className='cf-review';
-      const names={question:'запитання',smile:'усмішка',smirk:'усмішка з іронією',serious:'серйозність',shout:'крик',angry:'гнів',shock:'подив',sad:'сум',cash:'з грошима'};
+      const names={question:TX.t('story.names.question'),smile:TX.t('story.names.smile'),smirk:TX.t('story.names.smirk'),serious:TX.t('story.names.serious'),shout:TX.t('story.names.shout'),angry:TX.t('story.names.angry'),shock:TX.t('story.names.shock'),sad:TX.t('story.names.sad'),cash:TX.t('story.names.cash')};
       const order=[...new Set(comicExpressions.slice(35).concat(comicExpressions).map(s=>s.split(':')[0]))];
       const gallery=mode==='faces'?order.flatMap(key=>comicExpressions.filter(s=>s.startsWith(key+':'))):comicLocations;
       host.innerHTML='<nav><a href="?cinema=1">Сцени</a> · <a href="?cinema=faces">Міміка</a> · <a href="?cinema=places">Локації</a> · <a href="?cinema=faces&compare=1">До / Після</a></nav>'+(mode==='faces'&&params.has('compare')?pairs():'')+gallery.map(item=>{
         const [key,emo]=item.split(':');
         const look=+key.slice(4);
-        const name=key.startsWith('hero')?(look<4?'Герой ':'Героїня ')+(look%4+1):
-          ({boxer:'Старий боксер',gop:'Боржник'})[key]||Object.keys({...PTN,...FIX_PT}).find(k=>(FIX_PT[k]??PTN[k])===key);
+        const name=key.startsWith('hero')?(look<4?TX.t('story.name'):TX.t('story.name.2'))+(look%4+1):
+          ({boxer:TX.t('story.name.boxer'),gop:TX.t('story.name.gop')})[key]||Object.keys({...PTN,...FIX_PT}).find(k=>(FIX_PT[k]??PTN[k])===key);
         return emo?`<figure>${comicExpression(item)}<figcaption>${name} · ${names[emo]}</figcaption></figure>`:
           `<figure><img loading="lazy" src="assets/bg/comic/${key}.webp" alt=""><figcaption>${key}</figcaption></figure>`;
       }).join('');
@@ -691,7 +691,7 @@ if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(lo
       bar.querySelector('select').onchange=e=>{n=+e.target.value;i=0;draw();};
       if(sc.frames[i].who==='Ти'){
         const select=document.createElement('select');
-        select.setAttribute('aria-label','Зовнішність');
+        select.setAttribute('aria-label',TX.t('story.draw'));
         for(let j=0;j<8;j++)select.add(new Option((j<4?'Х':'Д')+(j%4+1),j,false,j===appearance));
         select.onchange=()=>{appearance=+select.value;draw();};
         bar.insertBefore(select,bar.querySelector('small'));
@@ -700,14 +700,14 @@ if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(lo
       if(oldCell!=null){
         const actor=host.querySelector('.cf-actor'),now=actor.firstElementChild;
         const compare=document.createElement('button');
-        compare.textContent='До';
+        compare.textContent=TX.t('story.draw.2');
         compare.className='cf-compare';
         compare.onclick=()=>{
           if(actor.firstElementChild===now){
             actor.innerHTML=original(oldCell);
             actor.firstElementChild.classList.add(oldCell===3?'cf-turn':'cf-forward');
-            compare.textContent='Після';
-          }else{actor.replaceChildren(now);compare.textContent='До';}
+            compare.textContent=TX.t('story.draw.3');
+          }else{actor.replaceChildren(now);compare.textContent=TX.t('story.draw.4');}
         };
         bar.insertBefore(compare,bar.querySelector('small'));
       }

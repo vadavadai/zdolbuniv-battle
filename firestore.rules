@@ -18,5 +18,27 @@ service cloud.firestore {
         && request.resource.data.d.size() < 900000
         && request.resource.data.t is number;
     }
+    function textOwner() {
+      return request.auth != null && request.auth.uid == '8ETCyTy6UfShgVoBLq3onXEF7jM2';
+    }
+    match /texts/{section} {
+      allow get: if section in ['story', 'quests', 'items', 'other', 'words'];
+      allow create, update: if textOwner()
+        && section in ['story', 'quests', 'items', 'other', 'words']
+        && request.resource.data.keys().hasOnly(['rev', 'data'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000
+        && request.resource.data.rev is int
+        && ((resource == null && request.resource.data.rev == 1)
+          || (resource != null && request.resource.data.rev == resource.data.rev + 1));
+    }
+    match /textHistory/{textId}/versions/{version} {
+      allow read: if textOwner();
+      allow create: if textOwner()
+        && request.resource.data.keys().hasOnly(['rev', 'old', 'time'])
+        && request.resource.data.rev is int
+        && request.resource.data.time is int
+        && request.resource.data.old is string;
+    }
   }
 }

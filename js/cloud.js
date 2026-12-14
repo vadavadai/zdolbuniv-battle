@@ -1,14 +1,3 @@
-// ---------- Хмарні сейви: вхід через Google (Firebase Auth) + Firestore, і код збереження ----------
-// firebaseConfig із консолі Firebase (Project settings → Your apps → Web). Не секрет: доступ обмежують правила firestore.rules.
-const FB_CFG={
-  apiKey:"AIzaSyD6YVqPjHjBIbgV1JNJk2cRe3uYkT94JU8",
-  authDomain:"battle-for-zdolbuniv.firebaseapp.com",
-  projectId:"battle-for-zdolbuniv",
-  storageBucket:"battle-for-zdolbuniv.firebasestorage.app",
-  messagingSenderId:"258558271993",
-  appId:"1:258558271993:web:43c093bbfe61a1faae5d28"
-};
-const FB_V='10.14.1';
 const Cloud={st:'off',user:null,db:null,auth:null,t:null,hold:false,pend:null,view:null,code:'',err:''};
 
 // --- Пакування сейву в короткий рядок: gzip + base64 ---
@@ -43,7 +32,7 @@ async function heroPush(){
   clearTimeout(Hero.t);Hero.t=null;if(!Cloud.db||!p||!p.hcode||!Hero.ready)return;
   const t=Date.now();p.syncT=t;baseSave();
   try{await heroRef(p.hcode).set({d:await zbPack(localStorage.getItem(KEY)||''),t,n:p.name,l:p.lvl||1});}
-  catch(e){Cloud.err='Не вдалося зберегти героя в хмару';cloudRe();}
+  catch(e){Cloud.err=TX.t('cloud.heroPush');cloudRe();}
 }
 function heroQ(){if(!Hero.ready||!p||!p.hcode)return;clearTimeout(Hero.t);Hero.t=setTimeout(heroPush,5000);}
 async function heroPull(){
@@ -51,7 +40,7 @@ async function heroPull(){
   try{const s=await heroRef(p.hcode).get(),c=s.exists?s.data():null;
     if(c&&c.d&&c.t>(p.syncT||0)){await heroAdopt(c);return;}
     Hero.ready=true;heroPush();
-  }catch(e){Cloud.err='Хмара не відповідає';cloudRe();}
+  }catch(e){Cloud.err=TX.t('cloud.heroPull');cloudRe();}
 }
 async function heroAdopt(c){const o=JSON.parse(await zbUnpack(c.d));o.syncT=c.t;cloudBye();try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}location.reload();}
 // Що ввів гравець: код героя (8 знаків) або старий довгий код ZB1:…
@@ -73,7 +62,7 @@ async function cloudInit(){
     const b=`https://www.gstatic.com/firebasejs/${FB_V}/`;
     await cloudJs(b+'firebase-app-compat.js');
     await Promise.all([cloudJs(b+'firebase-auth-compat.js'),cloudJs(b+'firebase-firestore-compat.js')]);
-    firebase.initializeApp(FB_CFG);Cloud.auth=firebase.auth();Cloud.db=firebase.firestore();heroPull();
+    firebase.initializeApp(FB_CFG);Cloud.auth=firebase.auth();Cloud.db=firebase.firestore();void TextStore.refresh(Cloud.db);heroPull();
     Cloud.auth.getRedirectResult().catch(()=>{});
     Cloud.auth.onAuthStateChanged(u=>{Cloud.user=u;Cloud.st=u?'in':'out';if(u){Cloud.hold=true;cloudPull();}else{Cloud.hold=false;cloudRe();}});
   }catch(e){Cloud.st='off';Cloud.db=null;cloudRe();}
@@ -88,7 +77,7 @@ async function cloudPull(){
     const m=cloudMeta(p),same=c.n===m.n&&Math.abs((c.t||0)-m.t)<3000;
     if(pref||same||(m.t>(c.t||0)&&c.n===m.n&&(m.l||0)>=(c.l||0))){Cloud.hold=false;await cloudPush();cloudRe();return;}
     cloudAsk(c,m);
-  }catch(e){Cloud.hold=false;Cloud.err='Хмара не відповідає';cloudRe();}
+  }catch(e){Cloud.hold=false;Cloud.err=TX.t('cloud.cloudPull');cloudRe();}
 }
 // Перед перезавантаженням: стара копія в пам'яті вже нічого не пише (таймер автозбереження затер би щойно взятий сейв)
 function cloudBye(){save=function(){};clearTimeout(Cloud.t);clearTimeout(Hero.t);Cloud.t=Hero.t=null;Hero.ready=false;}
@@ -98,23 +87,23 @@ async function cloudPush(){
   if(Cloud.st!=='in'||Cloud.hold||!p)return;clearTimeout(Cloud.t);Cloud.t=null;
   try{const s=localStorage.getItem(KEY);if(!s)return;
     await cloudRef().set({d:await zbPack(s),n:p.name,l:p.lvl||1,t:p.lastTick||Date.now(),at:firebase.firestore.FieldValue.serverTimestamp()});
-    Cloud.err='';}catch(e){Cloud.err='Не вдалося зберегти в хмару';}
+    Cloud.err='';}catch(e){Cloud.err=TX.t('cloud.cloudPush');}
 }
 function cloudQ(){if(Cloud.st!=='in'||Cloud.hold)return;clearTimeout(Cloud.t);Cloud.t=setTimeout(cloudPush,5000);}
 function cloudWipe(){clearTimeout(Cloud.t);Cloud.t=null;if(Cloud.st==='in')cloudRef().delete().catch(()=>{});}
 async function cloudIn(){
   const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
   try{await Cloud.auth.signInWithPopup(pr);}
-  catch(e){const c=e&&e.code||'';if(/popup-blocked|operation-not-supported/.test(c))Cloud.auth.signInWithRedirect(pr);else if(!/popup-closed|cancelled-popup/.test(c))toast('Не вдалося увійти');}
+  catch(e){const c=e&&e.code||'';if(/popup-blocked|operation-not-supported/.test(c))Cloud.auth.signInWithRedirect(pr);else if(!/popup-closed|cancelled-popup/.test(c))toast(TX.t('cloud.cloudIn'));}
 }
 
 // --- Вибір, коли в хмарі інший сейв ---
 const cloudWhen=t=>t?new Date(t).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
 function cloudAsk(c,m){
   Cloud.pend=c;const w=document.createElement('div');w.className='cloudm';w.id='cloudm';
-  w.innerHTML=`<div class="panel" style="display:flex;flex-direction:column;gap:12px"><h2>Два різні сейви</h2>
-    <dl class="kv"><dt>У хмарі</dt><dd>${esc(c.n||'?')}, рів. ${c.l||1} · ${cloudWhen(c.t)}</dd><dt>Тут</dt><dd>${esc(m.n||'?')}, рів. ${m.l||1} · ${cloudWhen(m.t)}</dd></dl>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn main" data-cl="take">Взяти з хмари</button><button class="btn" data-cl="keep">Лишити цей</button></div></div>`;
+  w.innerHTML=`<div class="panel" style="display:flex;flex-direction:column;gap:12px"><h2>${TX.t('cloud.cloudAsk')}</h2>
+    <dl class="kv"><dt>${TX.t('cloud.cloudAsk.2')}</dt><dd>${esc(c.n||'?')}${TX.t('cloud.cloudAsk.3')} ${c.l||1} · ${cloudWhen(c.t)}</dd><dt>${TX.t('cloud.cloudAsk.4')}</dt><dd>${esc(m.n||'?')}${TX.t('cloud.cloudAsk.5')} ${m.l||1} · ${cloudWhen(m.t)}</dd></dl>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn main" data-cl="take">${TX.t('cloud.cloudAsk.6')}</button><button class="btn" data-cl="keep">${TX.t('cloud.cloudAsk.7')}</button></div></div>`;
   document.body.appendChild(w);
 }
 
@@ -122,12 +111,12 @@ function cloudAsk(c,m){
 // На першому екрані — без рамки, скромним рядком праворуч від заголовка.
 function cloudLine(){
   const C=Cloud,b=[];let h='<div class="lbl">Вже маєш героя?</div>';
-  if(C.st==='in'){h+=`<div class="muted">${esc(C.user.email||C.user.displayName||'')}</div>`;b.push(`<button class="btn sm" data-cl="out">Вийти</button>`);}
-  if(C.st==='out')b.push(`<button class="btn sm" data-cl="in">Увійти через Google</button>`);
-  b.push(`<button class="btn sm" data-cl="imp">Ввести код героя</button>`);
+  if(C.st==='in'){h+=`<div class="muted">${esc(C.user.email||C.user.displayName||'')}</div>`;b.push(`<button class="btn sm" data-cl="out">${TX.t('cloud.cloudLine')}</button>`);}
+  if(C.st==='out')b.push(`<button class="btn sm" data-cl="in">${TX.t('cloud.cloudLine.2')}</button>`);
+  b.push(`<button class="btn sm" data-cl="imp">${TX.t('cloud.cloudLine.3')}</button>`);
   h+=`<div class="row">${b.join('')}</div>`;
   if(C.err)h+=`<div class="muted">${esc(C.err)}</div>`;
-  if(C.view==='imp')h+=`<div class="row"><input class="fld" id="cloudin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2-QXP4"><button class="btn sm" data-cl="load">Завантажити</button></div>`;
+  if(C.view==='imp')h+=`<div class="row"><input class="fld" id="cloudin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2-QXP4"><button class="btn sm" data-cl="load">${TX.t('cloud.cloudLine.4')}</button></div>`;
   return`<div id="cloudp" class="cloudline">${h}</div>`;
 }
 function cloudPanel(){
@@ -136,19 +125,19 @@ function cloudPanel(){
   const who=C.st==='in'?esc(C.user.email||C.user.displayName||''):'';
   if(C.st==='in')h+=`<p class="muted" style="margin:0">${p?`Ти увійшов як ${who}. Прогрес зберігається сам.`:`Ти увійшов як ${who}. Новий герой збережеться в акаунті.`}</p>`;
   else if(C.st==='out')h+=`<p class="muted" style="margin:0">${p?'Увійди, щоб герой не загубився і був з тобою на будь-якому пристрої.':'Увійди й продовжуй з того місця, де зупинився.'}</p>`;
-  else if(C.st==='load')h+=`<p class="muted" style="margin:0">Підключаюсь…</p>`;
+  else if(C.st==='load')h+=`<p class="muted" style="margin:0">${TX.t('cloud.cloudPanel')}</p>`;
   if(C.err)h+=`<p class="muted" style="margin:0">${esc(C.err)}</p>`;
   const b=[];
-  if(C.st==='out')b.push(`<button class="btn main" data-cl="in">Увійти через Google</button>`);
-  if(C.st==='in')b.push(`<button class="btn sm" data-cl="out">Вийти</button>`);
-  if(p&&!p.hcode&&C.db)b.push(`<button class="btn sm" data-cl="hmake">Код героя</button>`);
-  if(p&&!C.db&&C.st!=='load')b.push(`<button class="btn sm" data-cl="exp">Код збереження</button>`);
+  if(C.st==='out')b.push(`<button class="btn main" data-cl="in">${TX.t('cloud.cloudPanel.2')}</button>`);
+  if(C.st==='in')b.push(`<button class="btn sm" data-cl="out">${TX.t('cloud.cloudPanel.3')}</button>`);
+  if(p&&!p.hcode&&C.db)b.push(`<button class="btn sm" data-cl="hmake">${TX.t('cloud.cloudPanel.4')}</button>`);
+  if(p&&!C.db&&C.st!=='load')b.push(`<button class="btn sm" data-cl="exp">${TX.t('cloud.cloudPanel.5')}</button>`);
   b.push(`<button class="btn sm" data-cl="imp">${p?'Ввести код':'Є код героя'}</button>`);
-  if(p&&p.hcode)h+=`<div class="lbl">Код героя</div><div class="row" style="gap:12px;flex-wrap:wrap;align-items:center"><div class="cloudk">${codeFmt(p.hcode)}</div><button class="btn sm" data-cl="hcopy">Скопіювати</button></div>`;
+  if(p&&p.hcode)h+=`<div class="lbl">${TX.t('cloud.cloudPanel.6')}</div><div class="row" style="gap:12px;flex-wrap:wrap;align-items:center"><div class="cloudk">${codeFmt(p.hcode)}</div><button class="btn sm" data-cl="hcopy">${TX.t('cloud.cloudPanel.7')}</button></div>`;
   h+=`<div class="row" style="gap:8px;flex-wrap:wrap">${b.join('')}</div>`;
-  if(C.view==='wait'||C.view==='hwait')h+=`<p class="muted" style="margin:0">Готую код…</p>`;
-  if(C.view==='exp')h+=`<textarea class="fld cloudc" readonly>${esc(C.code)}</textarea>`+`<div class="row" style="gap:8px"><button class="btn sm" data-cl="copy">Скопіювати</button></div>`;
-  if(C.view==='imp')h+=`<input class="fld" id="cloudin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Напр. K7M2-QXP4"><div class="row" style="gap:8px"><button class="btn sm${p?' danger':''}" data-cl="load">${p?'Завантажити замість цього героя':'Завантажити'}</button></div>`;
+  if(C.view==='wait'||C.view==='hwait')h+=`<p class="muted" style="margin:0">${TX.t('cloud.cloudPanel.8')}</p>`;
+  if(C.view==='exp')h+=`<textarea class="fld cloudc" readonly>${esc(C.code)}</textarea>`+`<div class="row" style="gap:8px"><button class="btn sm" data-cl="copy">${TX.t('cloud.cloudPanel.9')}</button></div>`;
+  if(C.view==='imp')h+=`<input class="fld" id="cloudin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Напр. K7M2-QXP4"><div class="row" style="gap:8px"><button class="btn sm${p?' danger':''}" data-cl="load">${p?TX.t('cloud.cloudPanel.10'):TX.t('cloud.cloudPanel.11')}</button></div>`;
   return`<div class="panel" id="cloudp" style="display:flex;flex-direction:column;gap:10px"><h2>${p?'Акаунт':'Вже маєш героя?'}</h2>${h}</div>`;
 }
 function cloudRe(){const e=document.getElementById('cloudp');if(e)e.outerHTML=cloudPanel();}
@@ -159,13 +148,13 @@ document.addEventListener('click',async ev=>{
     case'in':if(Cloud.auth)cloudIn();break;
     case'out':await cloudPush();Cloud.auth.signOut();break;
     case'exp':{if(Cloud.view==='exp'||Cloud.view==='wait'){Cloud.view=null;cloudRe();break;}save();Cloud.view='wait';cloudRe();
-      try{Cloud.code=await zbPack(localStorage.getItem(KEY)||'');Cloud.view='exp';}catch(e){Cloud.view=null;toast('Браузер не вміє стискати сейв');}cloudRe();break;}
-    case'hmake':{if(!Cloud.db||!p)break;Cloud.view='hwait';cloudRe();try{await heroMake();}catch(e){toast('Не вдалося створити код');}Cloud.view=null;cloudRe();break;}
-    case'hcopy':{if(!p||!p.hcode)break;try{await navigator.clipboard.writeText(codeFmt(p.hcode));toast('Скопійовано');}catch(e){toast(codeFmt(p.hcode));}break;}
+      try{Cloud.code=await zbPack(localStorage.getItem(KEY)||'');Cloud.view='exp';}catch(e){Cloud.view=null;toast(TX.t('cloud.cloud'));}cloudRe();break;}
+    case'hmake':{if(!Cloud.db||!p)break;Cloud.view='hwait';cloudRe();try{await heroMake();}catch(e){toast(TX.t('cloud.cloud.2'));}Cloud.view=null;cloudRe();break;}
+    case'hcopy':{if(!p||!p.hcode)break;try{await navigator.clipboard.writeText(codeFmt(p.hcode));toast(TX.t('cloud.cloud.3'));}catch(e){toast(codeFmt(p.hcode));}break;}
     case'imp':Cloud.view=Cloud.view==='imp'?null:'imp';cloudRe();break;
-    case'copy':{const t=document.querySelector('#cloudp .cloudc');if(!t&&!navigator.clipboard)break;try{await navigator.clipboard.writeText(Cloud.code);toast('Скопійовано');}catch(e){if(t){t.select();document.execCommand('copy');toast('Скопійовано');}}break;}
-    case'load':{const t=document.getElementById('cloudin');try{const s=await codeRead(t&&t.value);localStorage.setItem(KEY,s);localStorage.setItem('zb_cloud_local','1');location.reload();}catch(e){toast('Код не підходить');}break;}
-    case'take':if(Cloud.pend)await cloudAdopt(Cloud.pend.d).catch(()=>toast('Сейв у хмарі пошкоджений'));break;
+    case'copy':{const t=document.querySelector('#cloudp .cloudc');if(!t&&!navigator.clipboard)break;try{await navigator.clipboard.writeText(Cloud.code);toast(TX.t('cloud.cloud.4'));}catch(e){if(t){t.select();document.execCommand('copy');toast(TX.t('cloud.cloud.5'));}}break;}
+    case'load':{const t=document.getElementById('cloudin');try{const s=await codeRead(t&&t.value);localStorage.setItem(KEY,s);localStorage.setItem('zb_cloud_local','1');location.reload();}catch(e){toast(TX.t('cloud.cloud.6'));}break;}
+    case'take':if(Cloud.pend)await cloudAdopt(Cloud.pend.d).catch(()=>toast(TX.t('cloud.cloud.7')));break;
     case'keep':{const m=document.getElementById('cloudm');if(m)m.remove();Cloud.hold=false;Cloud.pend=null;await cloudPush();cloudRe();break;}
   }
 });
