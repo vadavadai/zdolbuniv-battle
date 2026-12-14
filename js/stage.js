@@ -156,7 +156,7 @@ const Stage={cv:null,c:null,t:0,last:0,q:[],parts:[],texts:[],stains:[],embers:[
     if(ev.type==='end'){const L=ev.win?'e':'p';this.pose[L].dead=true;if(this.pose[L].anim!=='death')setAnim(this.pose[L],'death',true);cmx(ev.win?'win':'lose',SW/2,95,ev.win?TX.t('stage.Stage.quick'):TX.t('stage.Stage.quick.2'),50,{life:1.8});}
     else if(ev.type==='potion')ftxt(sx(ev.who||'p'),GROUND-190,'+'+ev.d,'#6bbf7a',28,{cf:1});
     else if(ev.type==='bleed')ftxt(sx(ev.who),GROUND-170,'−'+ev.d,'#ff6b5b',22,{cf:1});
-    else if(ev.r){const df=ev.who==='p'?'e':'p',r=ev.r;{const yy=GROUND-(ev.who==='p'?200:170);if(r.t==='hit')ftxt(sx(df),yy,'−'+r.d,'#ff7a6b',24,{cf:1});else cmx(r.t==='block'?'blok':r.t==='dodge'?'uhyl':r.t==='crit'?'krit':'prob',sx(df),yy,r.t==='block'?TX.t('stage.Stage.quick.3'):r.t==='dodge'?TX.t('stage.Stage.quick.4'):(r.t==='crit'?TX.t('stage.Stage.quick.5'):TX.t('stage.Stage.quick.6'))+r.d,28);}if(r.d>0)this.pose[df].flash=.6;}},
+    else if(ev.r){const df=ev.who==='p'?'e':'p',r=ev.r;if(r.t==='pierce')aceCard(df);{const yy=GROUND-(ev.who==='p'?200:170);if(r.t==='hit')ftxt(sx(df),yy,'−'+r.d,'#ff7a6b',24,{cf:1});else cmx(r.t==='block'?'blok':r.t==='dodge'?'uhyl':r.t==='crit'?'krit':'prob',sx(df),yy,r.t==='block'?TX.t('stage.Stage.quick.3'):r.t==='dodge'?TX.t('stage.Stage.quick.4'):(r.t==='crit'?TX.t('stage.Stage.quick.5'):TX.t('stage.Stage.quick.6'))+r.d,28);}if(r.d>0)this.pose[df].flash=.6;}},
   settle(){for(const k of ['p','e']){const q=this.pose[k];q.ax=0;q.face=1;if(!q.dead)setAnim(q,'idle');}this.slow=0;this.zT=0;},
   skip(){if(!this.q.length)return;const q=this.q.splice(0);q.forEach(ev=>{if(!ev.hit||ev.type==='end')this.quick(ev);});this.settle();const d=this.onDone;this.onDone=null;if(d)d();},
   play(evs,done){if(spd()===3){this.texts=this.texts.filter(t=>!t.id);this.settle();evs.forEach(ev=>this.quick(ev));this.onDone=null;ensureLoop();setTimeout(done,0);return;}
@@ -193,7 +193,7 @@ function impact(side,zone,r){
   const hurt=()=>setAnim(ps,'hit',true);
   if(r.t==='hit'){ps.kx-=24;ps.flash=1;hurt();burst(hx,y,14,'#b3261c',back*170,200,600,1);S.shake=Math.max(S.shake,5);hitStop(.05);ftxt(x,y-50,'−'+r.d,'#ff6b5b',30,{pop:1,cf:1});}
   else if(r.t==='crit'){ps.kx-=55;ps.flash=1;hurt();burst(hx,y,24,'#b3261c',back*240,280,600,1);burst(hx,y,18,'#ffd25a',back*150,400,500,0,1);S.shake=14;hitStop(.13);cmx('krit',x,y-60,TX.t('stage.impact')+r.d,38,{pop:1});zoomTo(x,y,.2,.55);S.excite=1.2;}
-  else if(r.t==='pierce'){ps.shield=1;ps.kx-=34;ps.flash=1;hurt();burst(hx,y,12,'#8fd0ff',back*150,380,500,0,1);burst(hx,y,14,'#b3261c',back*180,240,600,1);S.shake=9;hitStop(.09);cmx('prob',x,y-60,TX.t('stage.impact.2')+r.d,32,{pop:1});zoomTo(x,y,.1,.4);S.excite=.8;}
+  else if(r.t==='pierce'){ps.shield=1;ps.kx-=34;ps.flash=1;hurt();burst(hx,y,12,'#8fd0ff',back*150,380,500,0,1);burst(hx,y,14,'#b3261c',back*180,240,600,1);S.shake=9;hitStop(.09);cmx('prob',x,y-60,TX.t('stage.impact.2')+r.d,32,{pop:1});aceCard(side);zoomTo(x,y,.1,.4);S.excite=.8;}
   else if(r.t==='block'){ps.shield=1;ps.kx-=12;burst(hx+d*10,y,16,'#cfeaff',back*120,380,300);cmx('blok',x,y-55,TX.t('stage.impact.3'),30,{pop:1});}
   else if(r.t==='dodge'){ps.kx-=62;ps.ky-=26;cmx('uhyl',x,y-55,TX.t('stage.impact.4'),30,{pop:1});dust(x,d,8);}
 }
@@ -392,3 +392,17 @@ function showVS(e){const old=document.getElementById('vsov');if(old)old.remove()
 function figFace(f,who){return who==='fp'?heroPt('fpt'):faceOf(f,'fpt',132);}
 function portrait(who){if(who==='Ти')return heroPt('qpt');if(FIX_PT[who]!=null)return fixPt(FIX_PT[who],'qpt');{const q=ptKey(who);if(q)return ptImg(q,'qpt');}const k=Object.keys(NPC_LOOK).find(x=>who.includes(x));return sprBox(k?NPC_LOOK[k]:{spr:'gop',filter:'none'},72);}
 
+
+// Пробиття: з боку того, кого пробили, знизу вилазить піксельний туз піковий.
+const ACE_PIX=(()=>{const W=20,H=28,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
+  R(1,0,W-2,H,'#111');R(0,1,W,H-2,'#111');R(1,1,W-2,H-2,'#f4ecd8');R(W-2,2,1,H-4,'#cdbf9e');R(2,H-2,W-4,1,'#cdbf9e');
+  const bm=(rows,ox,oy,col)=>rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='#')R(ox+x,oy+y,1,1,col);}));
+  const A=['.#.','#.#','###','#.#','#.#'],sp=['.#.','###','.#.'];
+  const big=['....#....','...###...','..#####..','.#######.','#########','#########','.###.###.','....#....','...###...'];
+  bm(A,2,2,'#111');bm(sp,2,8,'#111');bm(big,5,9,'#111');R(7,11,1,2,'#555');
+  g.save();g.translate(W,H);g.rotate(Math.PI);bm(A,2,2,'#111');bm(sp,2,8,'#111');g.restore();
+  return c.toDataURL();})();
+function aceCard(side){if(REDUCED)return;const host=document.getElementById('stageHost');if(!host)return;
+  let el=host.querySelector('.acec');if(!el){el=document.createElement('div');el.className='acec';el.setAttribute('aria-hidden','true');el.style.backgroundImage=`url(${ACE_PIX})`;host.appendChild(el);}
+  el.classList.toggle('l',side==='p');el.classList.remove('go');void el.offsetWidth;el.classList.add('go');}

@@ -745,3 +745,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-
 .cloudm .panel{max-width:420px;width:100%}
 .cloudc{width:100%;min-height:84px;resize:vertical;font:12px/1.35 'JetBrains Mono',monospace;word-break:break-all}
 .cloudk{font:700 34px/1.1 'JetBrains Mono',monospace;letter-spacing:.12em;user-select:all}
+
+/* Пробиття: піксельний туз піковий у секції бою */
+.stagewrap{position:relative;overflow:hidden}
+.acec{position:absolute;right:6%;bottom:0;z-index:3;width:80px;height:112px;background:center/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.5));transform:translateY(110%);--r:-8deg}
+.acec.l{right:auto;left:6%;--r:8deg}
+.acec.go{animation:acecm 1.4s steps(8,end) both}
+@keyframes acecm{0%{transform:translateY(110%) rotate(0)}20%{transform:translateY(-6px) rotate(var(--r))}75%{transform:translateY(-6px) rotate(var(--r))}100%{transform:translateY(110%) rotate(0)}}
