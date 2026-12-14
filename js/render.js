@@ -4,7 +4,18 @@ function syncWorld(){if(!p)return;const h=p.q.flags.horvat,N=DIST.negry;
 const EGGS=7;const RENAME_COST=()=>50*p.lvl;
 function egg(k,t,txt,rw){if(!p||(p.eggs=p.eggs||[]).includes(k))return false;p.eggs.push(k);(p.eggT=p.eggT||{})[k]=[t,txt];if(rw)giveRw(rw);state.egg={t,txt,rw:rw?rwText(rw):'',n:p.eggs.length};save();return true;}
 const EGG_T={map:'Привіт зі Здолбунова',dice:'Зміїні очі',klima:'Учень Сєрьоги',loser:'Чарка для хоробрості',name:'Знайоме ім’я',cowboy:'Ковбой Равновєсія',coliad:'Засіяно'};
-function viewEggs(){const got=p.eggs||[],T=p.eggT||{},li=got.map(k=>{const e=T[k];return `<li><b>${esc(e?e[0]:EGG_T[k]||k)}</b>${e?`<p class="say">${e[1]}</p>`:''}</li>`;}).join('')+'<li class="egg-x">???</li>'.repeat(Math.max(0,EGGS-got.length));
+const EGG_D={
+  map:'Сім разів тицьнув у назву міста',
+  dice:'Викинув дві одиниці в кості в барі',
+  klima:'Десять разів поспіль цілив у голову',
+  loser:'П’ять поразок поспіль',
+  name:'В імені героя є знайоме ім’я',
+  cowboy:'Вдягнув Кожанку Равновєсія з Ковбойськими сапогами',
+  coliad:'Переміг Колядника'
+};
+function viewEggs(){
+  const got=p.eggs||[],T=p.eggT||{};
+  const li=got.map(k=>`<li><b>${esc(T[k]?.[0]||EGG_T[k]||k)}</b>${EGG_D[k]?`<small class="muted">${esc(EGG_D[k])}</small>`:''}</li>`).join('')+'<li class="egg-x">???</li>'.repeat(Math.max(0,EGGS-got.length));
   return `<div class="modal" role="dialog" aria-label="Великодки"><div class="panel egg pop" style="max-width:520px;width:100%;max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:10px">
   <div class="lbl">🥚 Великодки ${got.length} з ${EGGS}</div><ol class="egg-l">${li}</ol><button class="btn main" data-act="eggsx" style="align-self:flex-start">Закрити</button></div></div>`;}
 function viewEgg(){const E=state.egg;return `<div class="modal" role="dialog" aria-label="Великодка"><div class="panel egg pop" style="max-width:480px;width:100%;display:flex;flex-direction:column;gap:10px">

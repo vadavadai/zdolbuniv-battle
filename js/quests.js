@@ -200,7 +200,7 @@ function endingText(){const f=p.q.flags,boss=f.horvat==='stayed';return [
   f.mavra==='blood'?'А на гаражах Назарчік усміхається: свій борг ти віддав, але дружба лишилась.':'Назарчік отримав свої гроші й більше не з’являється. Ви квити.',
   f.horvat?(boss?'Джаст, Анатоліч і Палич у Рівному більше не беруть слухавку, коли дзвониш ти.':'У Рівному тебе тепер чекають завжди: у Джаста для тебе місце на базі «Цельсію», а Палич обіцяв дати покататися на Харлєї Некроза.'):'',
   'Але підвали кличуть. Вони завжди кличуть.'].filter(Boolean);}
-const COLIAD=()=>{const d=new Date(),m=d.getMonth(),day=d.getDate();return (m===11&&day>=25)||(m===0&&day<=14);};
+const COLIAD=()=>{const d=new Date(),m=d.getMonth(),day=d.getDate();return (m===11&&day>=25)||(m===0&&day<=1);};
 // обличчя суперника: щоб у четвірці не було двох однакових портретів чи спрайтів
 const faceKey=e=>{const ch=champOf(e);if(ch!=null)return 'c'+ch;const r2=rpt2Of(e);if(r2!=null)return 'b'+r2;const r=rptOf(e);return r!=null?'a'+r:'s'+look(e,'e').spr;};
 function rollOpps(){const l=p.lvl,D=dist(),used=new Set(),uniq=f=>{let e=f();for(let i=0;i<20&&used.has(faceKey(e));i++)e=f();used.add(faceKey(e));return e;},

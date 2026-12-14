@@ -89,7 +89,7 @@ document.addEventListener('click',ev=>{
     case'cons':{const c=CONS[k],pr=c.pr(p.lvl),fx=c.now?[]:(c.fx||[k]);p.buffs=p.buffs||{};if(p.gold<pr||(c.now?!(p.tired>0):fx.every(x=>p.buffs[x])))return;p.gold-=pr;fx.forEach(x=>p.buffs[x]=1);if(c.tired)addTired(-c.tired);toast(c.now?`${c.n}: втома відступає`:`${c.n}: подіє в наступному бою`);save();render();break;}
     case'buyrare':{const R=p.rare&&ITEMS[p.rare.id];if(!R||p.rare.sold)return;const pr=Math.round(R.price*1.5);if(p.gold<pr)return;p.gold-=pr;p.bag.push(R.id);p.rare.sold=true;toast(`Куплено: ${R.name}`);save();render();break;}
     case'scnext':{const sc=state.scene;if(!sc)break;const frs=scFr(sc);
-      if(sc.i<frs.length-1){sc.i++;render();}else{if(!sc.frames)p.seenAct=sc.act;state.scene=null;save();render();}break;}
+      if(sc.i<frs.length-1){const from=sc.i++;if(!comicStep($('app'),sc,from))render();}else{if(!sc.frames)p.seenAct=sc.act;state.scene=null;save();render();}break;}
     case'scskip':if(state.scene){const sc=state.scene;if(!sc.frames)p.seenAct=sc.act;
       else if(sc.ending&&!scFr(sc)[sc.i].end){sc.i=scFr(sc).length-1;render();break;}state.scene=null;save();render();}break;
     case'replayend':state.scene={cut:'end',i:0,frames:endingCut(),act:9,ending:1};render();break;
@@ -162,7 +162,7 @@ render();
 // ---------- Тихий прогрів картинок: поки гравець на першому екрані, тягнемо те, що знадобиться у вкладках ----------
 const WARM=[];
 function warmImgs(){
-  const s=new Set(['assets/ic3c.webp?v=2','assets/pt2h.webp?v=3','assets/ptrc.webp?v=5','assets/ptr2.jpg?v=1','assets/ptr3.jpg?v=1']);
+  const s=new Set(['assets/ic3c.webp?v=2','assets/pt2h.webp?v=5','assets/ptrc.webp?v=7','assets/ptr2.jpg?v=1','assets/ptr3.jpg?v=1']);
   try{if(p)s.add(`assets/lpc/${RES(heroLook().spr)}.webp`);}catch(e){}
   document.querySelectorAll('[style*="--bg"]').forEach(e=>{const m=/url\(([^)]+)\)/.exec(e.getAttribute('style'));if(m)s.add(m[1].replace(/['"]/g,''));});
   try{if(p){const m=MAIN[p.q.main];s.add(BANNER[m?m.act:9]);s.add(bgPath(DIST[p.loc].bg));}}catch(e){}

@@ -308,9 +308,9 @@ html[data-th],[data-th] body,[data-th] #scr{background:var(--tex),var(--bg)}
 .cpanel.cur{box-shadow:0 0 0 3px var(--acc,#e0508a),6px 6px 0 3px #111;z-index:2}
 @media (prefers-reduced-motion:reduce){.cpanel .cbg,.cpanel .npt.cpt,.cpanel .bubble,.cpanel::before,.cap{animation:none!important}}
 /* катсцени: портрети без фону (вирізані атласи) */
-.cpanel .npt.cpt{background-image:url(assets/pt2h.webp?v=3);background-color:transparent!important;border:0!important;box-shadow:none!important;
+.cpanel .npt.cpt{background-image:url(assets/pt2h.webp?v=5);background-color:transparent!important;border:0!important;box-shadow:none!important;
   filter:drop-shadow(7px 7px 0 rgba(0,0,0,.75));bottom:0!important;width:min(86cqw,70cqh,380px)}
-.cpanel .npt.cpt.rp{background-image:url(assets/ptrc.webp?v=5)}.cpanel .npt.cpt.rp2{background-image:url(assets/ptr2c.webp?v=2)}.cpanel .npt.cpt.rp3{background-image:url(assets/ptr3c.webp?v=2)}
+.cpanel .npt.cpt.rp{background-image:url(assets/ptrc.webp?v=7)}.cpanel .npt.cpt.rp2{background-image:url(assets/ptr2c.webp?v=2)}.cpanel .npt.cpt.rp3{background-image:url(assets/ptr3c.webp?v=2)}
 /* кадр у приміщенні: місце розмите й темне, по краях віньєтка */
 .cpanel.inn .cbg{filter:blur(3px) brightness(.38) saturate(.7) contrast(1.1)!important}
 .cpanel.inn .tone{background-image:radial-gradient(ellipse at 50% 45%,transparent 30%,rgba(0,0,0,.75) 100%),radial-gradient(rgba(0,0,0,.38) 1.2px,transparent 1.7px);background-size:100% 100%,6px 6px}
@@ -478,7 +478,7 @@ html{-webkit-tap-highlight-color:transparent}
 
 /* катсцени: спрайт стоїть, без анімації */
 .cspr .spr{animation:none!important}
-.cpanel .npt.cpt.ph{background-image:url(assets/pth.webp?v=1);background-size:400% 200%}
+.cpanel .npt.cpt.ph{background-image:url(assets/pth.webp?v=3);background-size:400% 200%}
 
 
 /* Повноекранна катсцена */
@@ -493,10 +493,10 @@ html{-webkit-tap-highlight-color:transparent}
 .cf-wide .cf-actor{--size:min(52cqw,88cqh,680px)}
 .cf-close .cf-actor{--size:min(75cqw,124cqh,920px);bottom:-21%}
 .cf-hit .cf-actor{animation:cf-impact .38s ease-out both}
-.cf .cf-actor .npt.cpt,.cf-emotion{display:block;position:absolute;inset:0;transform:none;width:100%;height:100%;border:none!important;box-shadow:none!important;background-color:transparent;background-image:url(assets/pt2h.webp?v=3)}
-.cf .cf-actor .npt.cpt.ph{background-image:url(assets/pth.webp?v=1);background-size:400% 200%}
-.cf .cf-actor .npt.cpt.rp{background-image:url(assets/ptrc.webp?v=5)}
-.cf .cf-actor .cf-emotion{background-image:url(assets/pt2e.webp?v=1)}
+.cf .cf-actor .npt.cpt,.cf-emotion{display:block;position:absolute;inset:0;transform:none;width:100%;height:100%;border:none!important;box-shadow:none!important;background-color:transparent;background-image:url(assets/pt2h.webp?v=5)}
+.cf .cf-actor .npt.cpt.ph{background-image:url(assets/pth.webp?v=3);background-size:400% 200%}
+.cf .cf-actor .npt.cpt.rp{background-image:url(assets/ptrc.webp?v=7)}
+.cf .cf-actor .cf-emotion{background-image:url(assets/pt2e.webp?v=4)}
 .cf-l .cf-actor .npt.fl,.cf-r .cf-actor .npt.fr,.cf-l .cf-actor .cf-turn,.cf-r .cf-actor .cf-forward{transform:scaleX(-1)}
 .cf-say,.cf-caption{position:absolute;top:15%;left:48%;width:46%;box-sizing:border-box;isolation:isolate;padding:.85em 1em;font:900 clamp(18px,min(2.65cqw,5cqh),40px)/1.18 system-ui,sans-serif;text-align:center;text-wrap:balance;overflow-wrap:anywhere;color:#18131c;transform:rotate(-1.6deg);animation:cf-pop .27s .1s both}
 .cf-r .cf-say{left:6%;transform:rotate(1.6deg)}
@@ -564,7 +564,7 @@ html{-webkit-tap-highlight-color:transparent}
  .cf-message{top:5%;translate:none;width:90%;font-size:min(4.65cqw,3.15cqh)}
  .cf-phone .cf-actor{--size:min(114cqw,59cqh)}
  .cf-plate .cf-panel{background:#19252d}
- .cf-plate .cf-bg{top:32%;height:68%;object-position:22% center;transform-origin:center top;animation:none}
+ .cf-plate .cf-bg{top:32%;height:68%;object-position:22% center;transform-origin:center top}
  .cf-plate.cf-r .cf-bg{object-position:78% center}
  .cf-plate.cf-close .cf-bg{object-position:35% center}
  .cf.cf-plate .cf-say,.cf.cf-plate .cf-caption{left:5%;width:90%;top:15%;bottom:auto;translate:0 -50%;font-size:min(5.2cqw,3.8cqh)}
@@ -577,7 +577,7 @@ html{-webkit-tap-highlight-color:transparent}
  .cf-detail{display:block;position:absolute;bottom:-1%;left:-2%;width:52cqw;height:36cqw;background-size:285% auto;transform:rotate(4deg);outline:4px solid #16111b}
 }
 
-.cf .cf-actor .cf-emotion,.cf-review .cf-emotion{background-image:url(assets/pt2e.webp?v=1);background-size:600% 600%;background-repeat:no-repeat}
+.cf .cf-actor .cf-emotion,.cf-review .cf-emotion{background-image:url(assets/pt2e.webp?v=4);background-repeat:no-repeat}
 .cf-controls select{min-width:0;padding:6px 2px;color:#ffda83;background:#17151a;border:0;font:bold 14px system-ui}
 .cf-controls select:first-child{flex:1}
 .cf-controls select+select{width:48px;flex:none}
@@ -593,3 +593,37 @@ html{-webkit-tap-highlight-color:transparent}
 
 /* у катсцені кнопка режиму бога вгорі, щоб не закривала «Далі» */
 body:has(.scene.cf) #godb{top:10px;bottom:auto}
+
+/* Продовження репліки в одному плані */
+@keyframes cf-away{to{opacity:0;scale:.93;translate:0 -5px}}
+@keyframes cf-face-flash{from{opacity:.72;filter:brightness(1.2)}to{opacity:1;filter:brightness(1)}}
+@media(prefers-reduced-motion:no-preference){
+ .cf .cf-leaving{pointer-events:none;animation:cf-away .12s ease-in both}
+ .cf .cf-next-line{animation:cf-pop .21s .11s both}
+ .cf .cf-flash{animation:cf-face-flash .17s ease-out both}
+ .cf .cf-alt{margin-top:3cqh;transform:rotate(1.5deg)}
+ .cf-r .cf-alt{transform:rotate(-1.5deg)}
+ .cf .cf-caption.cf-alt{margin-top:0;margin-bottom:3cqh}
+}
+.cf-review .cf-pair{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;max-width:850px;background:#302935;color:#fff8e6}
+.cf-pair span,.cf-before{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat}
+.cf-pair figcaption{grid-column:1/-1}
+.cf-pair span:first-child{border-right:1px solid #19161d}
+.cf .cf-actor .cf-before{position:absolute;inset:0}
+.cf-review .cf-pair .cf-emotion{position:relative}
+.cf-review .cf-pair span{background-color:transparent}
+
+.cf-review .cf-pair{width:100%;justify-self:center}
+.cf-review nav{font-size:16px}
+.cf-controls .cf-compare{color:#ffd078}
+@media(max-width:500px){.cf-controls .cf-compare{font-size:11px;padding-inline:3px}}
+
+.cf.cf-dialogue .cf-say{top:14%}
+@media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:1/1){
+ .cf.cf-dialogue .cf-say{top:clamp(4%,calc(100cqh - 151cqw),10%)}
+ .cf.cf-dialogue .cf-say.cf-long{font-size:min(4.35cqw,3.1cqh)}
+ .cf.cf-dialogue .cf-say.cf-short{font-size:min(5.7cqw,4.2cqh)}
+}
+@media(prefers-reduced-motion:no-preference) and (max-width:760px),(prefers-reduced-motion:no-preference) and (max-aspect-ratio:1/1){
+ .cf .cf-alt{margin-top:1.3cqh}
+}
