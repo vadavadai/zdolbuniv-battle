@@ -161,7 +161,7 @@ const Stage={cv:null,c:null,t:0,last:0,q:[],parts:[],texts:[],stains:[],embers:[
   skip(){if(!this.q.length)return;const q=this.q.splice(0);q.forEach(ev=>{if(!ev.hit||ev.type==='end')this.quick(ev);});this.settle();const d=this.onDone;this.onDone=null;if(d)d();},
   play(evs,done){if(spd()===3){this.texts=this.texts.filter(t=>!t.id);this.settle();evs.forEach(ev=>this.quick(ev));this.onDone=null;ensureLoop();setTimeout(done,0);return;}
     const m=(REDUCED?.4:1)*(spd()===2?.4:1);evs.forEach(e=>{e.start=null;e.dur=(e.type==='end'?1.3:e.type==='rage'?.7:e.type==='potion'?.8:e.type==='bleed'?.5:e.quick?.8:1.15)*m});this.texts=this.texts.filter(t=>!t.id);this.q.push(...evs);this.onDone=done;ensureLoop();},
-  attach(host){if(!host)return;if(!this.cv)this.init();host.appendChild(this.cv);ensureLoop();},
+  attach(host){if(!host)return;if(!this.cv)this.init();host.appendChild(this.cv);aceKeep(host);ensureLoop();},
 };
 function sx(side){const ps=Stage.pose[side],d=side==='p'?1:-1;return BX[side]+d*(ps.ax+ps.kx);}
 function burst(x,y,n,col,vx0,spread,grav,stain,ember){for(let i=0;i<n;i++)Stage.parts.push({x,y,vx:vx0+(Math.random()-.5)*spread,vy:-80-Math.random()*220,life:.6+Math.random()*.6,c:col,s:2+Math.random()*3,g:grav,stain,ember});}
@@ -403,6 +403,9 @@ const ACE_PIX=(()=>{const W=20,H=28,c=document.createElement('canvas');c.width=W
   bm(A,2,2,'#111');bm(sp,2,8,'#111');bm(big,5,9,'#111');R(7,11,1,2,'#555');
   g.save();g.translate(W,H);g.rotate(Math.PI);bm(A,2,2,'#111');bm(sp,2,8,'#111');g.restore();
   return c.toDataURL();})();
-function aceCard(side){if(REDUCED)return;const host=document.getElementById('stageHost');if(!host)return;
-  let el=host.querySelector('.acec');if(!el){el=document.createElement('div');el.className='acec';el.setAttribute('aria-hidden','true');el.style.backgroundImage=`url(${ACE_PIX})`;host.appendChild(el);}
-  el.classList.toggle('l',side==='p');el.classList.remove('go');void el.offsetWidth;el.classList.add('go');}
+let ACE_T=0,ACE_EL=null;const ACE_MS=1900;
+function aceRun(host,side,since){let el=ACE_EL;if(!el){el=ACE_EL=document.createElement('div');el.className='acec';el.setAttribute('aria-hidden','true');el.style.backgroundImage=`url(${ACE_PIX})`;}
+  if(el.parentNode!==host)host.appendChild(el);if(side)el.classList.toggle('l',side==='p');el.classList.remove('go');el.style.animationDelay=-since+'ms';void el.offsetWidth;el.classList.add('go');}
+function aceCard(side){if(REDUCED)return;const host=document.getElementById('stageHost');if(!host)return;ACE_T=performance.now();aceRun(host,side,0);}
+// Бій перемальовує секцію: туз переїжджає в нову й продовжує з того ж місця.
+function aceKeep(host){const t=performance.now()-ACE_T;if(ACE_EL&&ACE_T&&t<ACE_MS)aceRun(host,null,t);}

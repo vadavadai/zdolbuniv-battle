@@ -750,5 +750,5 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-
 .stagewrap{position:relative;overflow:hidden}
 .acec{position:absolute;right:6%;bottom:0;z-index:3;height:30%;width:auto;aspect-ratio:5/7;background:center/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.5));transform:translateY(110%);--r:-8deg}
 .acec.l{right:auto;left:6%;--r:8deg}
-.acec.go{animation:acecm 1.4s steps(8,end) both}
-@keyframes acecm{0%{transform:translateY(110%) rotate(0)}20%{transform:translateY(-6px) rotate(var(--r))}75%{transform:translateY(-6px) rotate(var(--r))}100%{transform:translateY(110%) rotate(0)}}
+.acec.go{animation:acecm 1.9s steps(10,end) both}
+@keyframes acecm{0%{transform:translateY(110%) rotate(0)}12%{transform:translateY(-6px) rotate(var(--r))}90%{transform:translateY(-6px) rotate(var(--r))}100%{transform:translateY(110%) rotate(0)}}
