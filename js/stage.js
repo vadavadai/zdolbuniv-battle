@@ -85,9 +85,10 @@ const ITEM_LAY={'Бейс':'h_beis','Пусєр':'a_puser','Ремінь з Ба
   'Кепка Сєрьоги з дірочкою':'h_serioga','Худі Вади з Посьолку':'a_vada','Кросівки Вєталя, тікали від усіх':'f_romich','Ланцюг «Карбон»':'w_carbon'};
 const LAY_ORD=['boots','belt','armor','ring','charm','helmet','weapon'];
 function itemLay(it){if(!it)return null;const nm=(it.base||it.original||it.name).replace(/ \+\d+$/,'');if(ITEM_LAY[nm])return ITEM_LAY[nm];if(it.slot==='armor'){const x=ARMOR_LAY.find(x=>x[0].test(it.original||it.name));return x?x[1]:null;}return null;}
-function heroLook(k){const a=p&&p.equip.armor&&ITEMS[p.equip.armor];let v='',f='none';
+const gearHid=s=>!!(p&&p.hide&&p.hide[s]);
+function heroLook(k){const a=p&&!gearHid('armor')&&p.equip.armor&&ITEMS[p.equip.armor];let v='',f='none';
   if(a){if((a.original||a.name).includes('Чорн'))f='brightness(.6) contrast(1.2)';else v=a.lvl>=20?'4':a.lvl>=15?'3':a.lvl>=10?'2':a.lvl>=5?'1':'';}
-  const lk=k=>!k||!p?null:p.fem?(LAYM[k+'_f']?k+'_f':null):LAYM[k]?k:null,lay=p?LAY_ORD.map(s=>lk(itemLay(p.equip[s]&&ITEMS[p.equip[s]]))).filter(Boolean):[];
+  const lk=k=>!k||!p?null:p.fem?(LAYM[k+'_f']?k+'_f':null):LAYM[k]?k:null,lay=p?LAY_ORD.filter(s=>!gearHid(s)).map(s=>lk(itemLay(p.equip[s]&&ITEMS[p.equip[s]]))).filter(Boolean):[];
   if(lay.length&&(!a||lk(itemLay(a)))){v='';f='none';}
   return{spr:'herox'+(p&&p.fem?'f':'')+v,filter:f,k:k||1,...(lay.length?{lay}:{}),...gearOv(p)};}
 function look(f,side){

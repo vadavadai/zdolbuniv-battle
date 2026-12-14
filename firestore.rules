@@ -1,10 +1,16 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Старі документи без rev починають з нуля.
+    function nextSaveVersion() {
+      return request.resource.data.rev is int
+        && request.resource.data.rev == (resource == null ? 1 : resource.data.get('rev', 0) + 1);
+    }
     // Вхід через Google: кожен гравець бачить і змінює лише свій сейв saves/<uid>.
     match /saves/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
+        && nextSaveVersion()
         && request.resource.data.d is string
         && request.resource.data.d.size() < 900000;
     }
@@ -13,7 +19,8 @@ service cloud.firestore {
     match /heroes/{id} {
       allow get: if id.matches('^[A-Z2-9]{8}$');
       allow create, update: if id.matches('^[A-Z2-9]{8}$')
-        && request.resource.data.keys().hasOnly(['d', 't', 'n', 'l'])
+        && request.resource.data.keys().hasOnly(['d', 't', 'n', 'l', 'rev'])
+        && nextSaveVersion()
         && request.resource.data.d is string
         && request.resource.data.d.size() < 900000
         && request.resource.data.t is number;

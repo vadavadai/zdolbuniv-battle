@@ -6,7 +6,7 @@
   const Q=new URLSearchParams(location.search),LOCAL=/^(localhost|127\.)/.test(location.hostname);
   const H_MAIL='4685bcfd8d22bc39e47a8fa5c9ed4fa54a40df95de1c1d9ac6dcd2ca1b35d5a4',H_CODE='8da14e7ea28ecf512984e118857d22292cb0b42936b4a6b2c80c4c96f6c52f82';
   const sha=async t=>{try{return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');}catch(e){return '';}};
-  try{if(LOCAL&&Q.has('god'))localStorage.setItem('zb_god',Q.get('god')==='0'?'0':'1');}catch(e){}
+  try{if(GameTab.active()&&LOCAL&&Q.has('god'))localStorage.setItem('zb_god',Q.get('god')==='0'?'0':'1');}catch(e){}
   let on=false,acct=false;try{on=localStorage.getItem('zb_god')==='1';}catch(e){}
   const css=document.createElement('style');css.textContent=`
 #godb.off{opacity:.25;width:30px;height:30px;font-size:14px}#godb{position:fixed;right:10px;bottom:10px;z-index:9999;width:42px;height:42px;border-radius:50%;border:2px solid #f0cf3a;background:#1c1c1e;color:#f0cf3a;font:700 20px monospace;cursor:pointer}
@@ -29,7 +29,7 @@
   const P=document.createElement('div');P.id='godp';
   document.body.append(b,P);
   const sync=()=>{b.style.display=on||acct?'':'none';b.classList.toggle('off',!on);b.title=on?'Режим бога':'Увімкнути режим бога';if(!on)P.classList.remove('on');};
-  const setOn=v=>{on=v;try{localStorage.setItem('zb_god',v?'1':'0');}catch(e){}sync();if(typeof toast==='function')toast(v?'Режим бога увімкнено':'Режим бога вимкнено');};
+  const setOn=v=>{if(!GameTab.active())return;on=v;try{localStorage.setItem('zb_god',v?'1':'0');}catch(e){}sync();if(typeof toast==='function')toast(v?'Режим бога увімкнено':'Режим бога вимкнено');};
   b.onclick=()=>{if(!on){setOn(true);return;}P.classList.toggle('on');fill();};
   sync();
   // код на клавіатурі: беремо фізичні клавіші, тож працює і в українській розкладці

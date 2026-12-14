@@ -429,7 +429,40 @@ function comicExpression(id){
   return `<span class="cf-emotion ${turn?'cf-turn':'cf-forward'}" style="${comicFaceStyle(cell)}"></span>`;
 }
 const comicStandins={'Боржник':'gop','Тип на Харлєї':'nekroz','Старий боксер':28};
+// Перелік готових файлів запобігає запитам до відсутніх портретів.
+const comicHD=new Set(["nazarchik:neutral","nazarchik:smirk","nazarchik:serious","toha:neutral","toha:shock","toha:smile","toha:serious","toha:angry","toha:sad"]);
+const comicBefore=location.hostname.match(/^(localhost|127\.0\.0\.1)$/)&&new URLSearchParams(location.search).get('before')==='1';
+function comicSource(id){return 'assets/cf/'+id.replace(':','_')+'.webp?v=1'}
+function comicId(who,emo,appearance){
+  const look=appearance??((p?.fem?4:0)+(p?.pt||0));
+  const key=who==='Ти'?'hero'+look:who==='Старий боксер'?'boxer':(FIX_PT[who]??comicStandins[who]??ptKey(who));
+  const id=key+':'+emo;
+  return comicFaces.has(id)?id:key+':neutral';
+}
+function comicHDImage(id,fallback,review=false){
+  if(!comicHD.has(id))return fallback;
+  const turn=/\b(cf-turn|fl)\b/.test(fallback)?'cf-turn':'cf-forward';
+  const src=comicBefore?'mockups/cf-before/'+id.replace(':','_')+'.png':comicSource(id);
+  return `<img class="cf-hd ${turn}" ${review?'loading="lazy"':'fetchpriority="high"'} src="${src}" alt=""><template class="cf-reserve">${fallback}</template>`;
+}
+document.addEventListener('error',e=>{
+  const img=e.target,reserve=img.nextElementSibling;
+  if(img.classList?.contains('cf-hd')&&reserve?.matches('template.cf-reserve')){
+    img.replaceWith(reserve.content.cloneNode(true));
+  }
+},true);
 function comicPortrait(who,emo,appearance){
+  return comicHDImage(comicId(who,emo,appearance),comicAtlasPortrait(who,emo,appearance));
+}
+function comicPreload(sc){
+  const i=sc.i+1,frames=scFr(sc);
+  if(comicBefore||!frames[i]||frames[i].end)return '';
+  const {f,emo}=comicSetup({...sc,i}),who=f.who||f.focus;
+  if(!who||f.plate)return '';
+  const id=comicId(who,emo,sc.appearance);
+  return comicHD.has(id)?`<img class="cf-preload" hidden fetchpriority="low" src="${comicSource(id)}" alt="">`:'';
+}
+function comicAtlasPortrait(who,emo,appearance){
   const hero=who==='Ти', fixed=FIX_PT[who]??comicStandins[who];
   const look=appearance??((p?.fem?4:0)+(p?.pt||0));
   const key=hero?'hero'+look:(fixed??ptKey(who));
@@ -546,6 +579,8 @@ function comicStep(root,sc,from){
   if(!scene||Math.abs(sc.i-from)!==1||!frames[from]||!frames[sc.i]||frames[sc.i].end)return false;
   const prev=comicDirect(sc,frames,from),{f,emo,alt}=comicSetup(sc);
   if(!comicContinues(prev,f))return false;
+  scene.querySelector('.cf-preload')?.remove();
+  scene.insertAdjacentHTML('beforeend',comicPreload(sc));
   const panel=scene.querySelector('.cf-panel'),actor=panel.querySelector('.cf-actor');
   const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   panel.querySelectorAll('.cf-leaving').forEach(el=>el.remove());
@@ -594,7 +629,7 @@ function comicFrame(sc,preview=false){
       ${f.sfx?`<strong class="cf-fx">${esc(f.sfx)}</strong>`:''}
       ${comicLine(f,alt)}
     </div>
-    <div class="cf-controls"><span>${esc(title)}</span><small>${sc.i+1} / ${frames.length}</small>
+    ${comicPreload(sc)}<div class="cf-controls"><span>${esc(title)}</span><small>${sc.i+1} / ${frames.length}</small>
       ${preview?'<button data-demo="prev" aria-label="Назад">←</button>':''}
       <button ${key}="scskip">${preview?'Вийти':'Пропустити'}</button>
       <button ${key}="scnext">${last&&!sc.frames&&!preview?'До справи':'Далі →'}</button>
@@ -657,7 +692,7 @@ if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(lo
     function pairs(){
       return [TX.t('story.pairs'),TX.t('story.pairs.2'),TX.t('story.pairs.3'),TX.t('story.pairs.4'),TX.t('story.pairs.5'),TX.t('story.pairs.6'),TX.t('story.pairs.7'),TX.t('story.pairs.8'),TX.t('story.pairs.9'),TX.t('story.pairs.10')].map((name,i)=>{
         const emo=[null,'kaban:sad','hero0:question','hero0:serious','hero0:smile','hero0:angry'][i];
-        const file=({0:'pt2h.webp?v=5',6:'pt2.jpg?v=3',7:'pth.webp?v=3',8:'ptrc.webp?v=7',9:'ptr.jpg?v=1'})[i];
+        const file=({0:'pt2h.webp?v=6',6:'pt2.jpg?v=4',7:'pth.webp?v=3',8:'ptrc.webp?v=7',9:'ptr.jpg?v=1'})[i];
         const pos=i===7?'400% 200%;background-position:0 0':'800% 600%;background-position:'+(i<7?'71.428571% 20%':'0 60%');
         const after=emo?comicExpression(emo):`<span style="background-image:url(assets/${file});background-size:${pos}"></span>`;
         return `<figure class="cf-pair">${original(i)}${after}<figcaption>${name} ${TX.t('story.pairs.11')}</figcaption></figure>`;
@@ -666,21 +701,24 @@ if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(lo
     document.body.append(host);
     if(mode==='faces'||mode==='places'){
       host.className='cf-review';
-      const names={question:TX.t('story.names.question'),smile:TX.t('story.names.smile'),smirk:TX.t('story.names.smirk'),serious:TX.t('story.names.serious'),shout:TX.t('story.names.shout'),angry:TX.t('story.names.angry'),shock:TX.t('story.names.shock'),sad:TX.t('story.names.sad'),cash:TX.t('story.names.cash')};
-      const order=[...new Set(comicExpressions.slice(35).concat(comicExpressions).map(s=>s.split(':')[0]))];
-      const gallery=mode==='faces'?order.flatMap(key=>comicExpressions.filter(s=>s.startsWith(key+':'))):comicLocations;
-      host.innerHTML='<nav><a href="?cinema=1">Сцени</a> · <a href="?cinema=faces">Міміка</a> · <a href="?cinema=places">Локації</a> · <a href="?cinema=faces&compare=1">До / Після</a></nav>'+(mode==='faces'&&params.has('compare')?pairs():'')+gallery.map(item=>{
+      const names={neutral:'Базовий',question:TX.t('story.names.question'),smile:TX.t('story.names.smile'),smirk:TX.t('story.names.smirk'),serious:TX.t('story.names.serious'),shout:TX.t('story.names.shout'),angry:TX.t('story.names.angry'),shock:TX.t('story.names.shock'),sad:TX.t('story.names.sad'),cash:TX.t('story.names.cash')};
+      
+      const gallery=mode==='faces'?[...comicHD,...(params.has('hd')?[]:comicExpressions.filter(id=>!comicHD.has(id)))]:comicLocations;
+      host.innerHTML='<nav><a href="?cinema=1">Сцени</a> · <a href="?cinema=faces">Міміка</a> · <a href="?cinema=places">Локації</a> · <a href="?cinema=faces&compare=1">До / Після</a> · <a href="?cinema=faces&hd=1">Назарчік і Тоха · HD</a> · <a href="?cinema=faces&hd=1&before=1">Оригінали</a></nav>'+(mode==='faces'&&params.has('compare')?pairs():'')+gallery.map(item=>{
         const [key,emo]=item.split(':');
         const look=+key.slice(4);
         const name=key.startsWith('hero')?(look<4?TX.t('story.name'):TX.t('story.name.2'))+(look%4+1):
           ({boxer:TX.t('story.name.boxer'),gop:TX.t('story.name.gop')})[key]||Object.keys({...PTN,...FIX_PT}).find(k=>(FIX_PT[k]??PTN[k])===key);
-        return emo?`<figure>${comicExpression(item)}<figcaption>${name} · ${names[emo]}</figcaption></figure>`:
+        return emo?`<figure>${comicHDImage(item,emo==='neutral'?ptImg(key,'cpt'):comicExpression(item),true)}<figcaption>${name} · ${names[emo]}</figcaption></figure>`:
           `<figure><img loading="lazy" src="assets/bg/comic/${key}.webp" alt=""><figcaption>${key}</figcaption></figure>`;
       }).join('');
       return;
     }
     const list=comicReel();
-    let n=Math.max(0,list.findIndex(sc=>sc.cut===params.get('cut')||sc.kiaId===params.get('cut'))),i=0,appearance=0;
+    const requested=params.get('cut');
+    let n=Math.max(0,list.findIndex(sc=>requested
+      ? sc.cut===requested||sc.kiaId===requested
+      : sc.act===Number(params.get('act'))&&!sc.cut)),i=0,appearance=0;
     i=Math.max(0,Math.min(list[n].frames.length-1,(Number(params.get('frame'))|0)-1));
     function draw(prev){
       const sc=list[n];

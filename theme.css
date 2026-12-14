@@ -308,7 +308,7 @@ html[data-th],[data-th] body,[data-th] #scr{background:var(--tex),var(--bg)}
 .cpanel.cur{box-shadow:0 0 0 3px var(--acc,#e0508a),6px 6px 0 3px #111;z-index:2}
 @media (prefers-reduced-motion:reduce){.cpanel .cbg,.cpanel .npt.cpt,.cpanel .bubble,.cpanel::before,.cap{animation:none!important}}
 /* катсцени: портрети без фону (вирізані атласи) */
-.cpanel .npt.cpt{background-image:url(assets/pt2h.webp?v=5);background-color:transparent!important;border:0!important;box-shadow:none!important;
+.cpanel .npt.cpt{background-image:url(assets/pt2h.webp?v=6);background-color:transparent!important;border:0!important;box-shadow:none!important;
   filter:drop-shadow(7px 7px 0 rgba(0,0,0,.75));bottom:0!important;width:min(86cqw,70cqh,380px)}
 .cpanel .npt.cpt.rp{background-image:url(assets/ptrc.webp?v=7)}.cpanel .npt.cpt.rp2{background-image:url(assets/ptr2c.webp?v=2)}.cpanel .npt.cpt.rp3{background-image:url(assets/ptr3c.webp?v=2)}
 /* кадр у приміщенні: місце розмите й темне, по краях віньєтка */
@@ -493,10 +493,10 @@ html{-webkit-tap-highlight-color:transparent}
 .cf-wide .cf-actor{--size:min(52cqw,88cqh,680px)}
 .cf-close .cf-actor{--size:min(75cqw,124cqh,920px);bottom:-21%}
 .cf-hit .cf-actor{animation:cf-impact .38s ease-out both}
-.cf .cf-actor .npt.cpt,.cf-emotion{display:block;position:absolute;inset:0;transform:none;width:100%;height:100%;border:none!important;box-shadow:none!important;background-color:transparent;background-image:url(assets/pt2h.webp?v=5)}
+.cf .cf-actor .npt.cpt,.cf-emotion{display:block;position:absolute;inset:0;transform:none;width:100%;height:100%;border:none!important;box-shadow:none!important;background-color:transparent;background-image:url(assets/pt2h.webp?v=6)}
 .cf .cf-actor .npt.cpt.ph{background-image:url(assets/pth.webp?v=3);background-size:400% 200%}
 .cf .cf-actor .npt.cpt.rp{background-image:url(assets/ptrc.webp?v=7)}
-.cf .cf-actor .cf-emotion{background-image:url(assets/pt2e.webp?v=4)}
+.cf .cf-actor .cf-emotion{background-image:url(assets/pt2e.webp?v=5)}
 .cf-l .cf-actor .npt.fl,.cf-r .cf-actor .npt.fr,.cf-l .cf-actor .cf-turn,.cf-r .cf-actor .cf-forward{transform:scaleX(-1)}
 .cf-say,.cf-caption{position:absolute;top:15%;left:48%;width:46%;box-sizing:border-box;isolation:isolate;padding:.85em 1em;font:900 clamp(18px,min(2.65cqw,5cqh),40px)/1.18 system-ui,sans-serif;text-align:center;text-wrap:balance;overflow-wrap:anywhere;color:#18131c;transform:rotate(-1.6deg);animation:cf-pop .27s .1s both}
 .cf-r .cf-say{left:6%;transform:rotate(1.6deg)}
@@ -577,7 +577,7 @@ html{-webkit-tap-highlight-color:transparent}
  .cf-detail{display:block;position:absolute;bottom:-1%;left:-2%;width:52cqw;height:36cqw;background-size:285% auto;transform:rotate(4deg);outline:4px solid #16111b}
 }
 
-.cf .cf-actor .cf-emotion,.cf-review .cf-emotion{background-image:url(assets/pt2e.webp?v=4);background-repeat:no-repeat}
+.cf .cf-actor .cf-emotion,.cf-review .cf-emotion{background-image:url(assets/pt2e.webp?v=5);background-repeat:no-repeat}
 .cf-controls select{min-width:0;padding:6px 2px;color:#ffda83;background:#17151a;border:0;font:bold 14px system-ui}
 .cf-controls select:first-child{flex:1}
 .cf-controls select+select{width:48px;flex:none}
@@ -627,3 +627,16 @@ body:has(.scene.cf) #godb{top:10px;bottom:auto}
 @media(prefers-reduced-motion:no-preference) and (max-width:760px),(prefers-reduced-motion:no-preference) and (max-aspect-ratio:1/1){
  .cf .cf-alt{margin-top:1.3cqh}
 }
+
+.cf-actor>.cf-hd{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cf .cf-preload{display:none}
+.cf-review figure .cf-hd,.cf-review figure .npt.cpt{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.cf-review figure .npt.cpt{background-image:url(assets/pt2h.webp?v=6);border:0;border-radius:0}
+/* око: показати/сховати річ на персонажі */
+.etile{position:relative}
+.eyeb{position:absolute;top:-9px;left:-9px;width:22px;height:22px;padding:2px;display:grid;place-items:center;border:2px solid #111;border-radius:50%;background:#fff;color:#111;cursor:pointer;z-index:2;line-height:0;box-shadow:1px 1px 0 #111}
+.eyeb svg{width:13px;height:13px}
+.eyeb::before{content:'';position:absolute;inset:-8px -14px -14px -8px} /* більша зона під палець */
+@media (pointer:coarse){.eyeb{width:24px;height:24px;top:-10px;left:-10px}.eyeb svg{width:14px;height:14px}}
+.eyeb.off{background:#3a3631;color:#bbb}
+.etile:has(.eyeb.off) .ic{opacity:.55}

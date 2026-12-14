@@ -89,7 +89,7 @@ const TextStore=(()=>{
    if(groups.some(k=>!docs[k].rev))return false;
    const values=merge(docs);
    apply(values);
-   try{localStorage.setItem(cacheKey,JSON.stringify(values))}catch{}
+   try{if(typeof GameTab!=="undefined"&&!GameTab.active())return false;localStorage.setItem(cacheKey,JSON.stringify(values))}catch{}
    return true;
   }catch{return false}
  }

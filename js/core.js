@@ -149,7 +149,7 @@ const spd=()=>(typeof p!=='undefined'&&p&&p.speed)||1;
 let p=null,state={screen:'create',tab:'story',fight:null,opps:[],confirmReset:false};
 let draft={name:'',base:{str:3,agi:3,int:3,end:3},free:6};
 
-function save(){if(!p)return;p.lastTick=Date.now();if(p.gen){const keep=new Set([...p.bag,...Object.values(p.equip),...((p.junk&&p.junk.ids)||[]),p.rare&&p.rare.id,state.tev&&state.tev.id,state.travel&&state.travel.ev&&state.travel.ev.id].filter(Boolean));p.gen=p.gen.filter(g=>keep.has(g.id));}try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}}
+function save(){if(!p||!GameTab.active())return false;p.lastTick=Date.now();if(p.gen){const keep=new Set([...p.bag,...Object.values(p.equip),...((p.junk&&p.junk.ids)||[]),p.rare&&p.rare.id,state.tev&&state.tev.id,state.travel&&state.travel.ev&&state.travel.ev.id].filter(Boolean));p.gen=p.gen.filter(g=>keep.has(g.id));}try{localStorage.setItem(KEY,JSON.stringify(p));return true}catch(e){return false}}
 function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return null}
 
 function maxHp(){return derive(p).maxHp}
