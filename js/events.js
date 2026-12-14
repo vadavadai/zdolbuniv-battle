@@ -121,7 +121,7 @@ function placeTip(row){const t=row&&row.querySelector('.tipbox');if(!t)return;t.
     if(b.bottom>innerHeight-8&&rr.top-b.height-6>8)t.classList.add('up');
     const b2=t.getBoundingClientRect(),vw=document.documentElement.clientWidth;if(b2.right>vw-8)t.style.left=Math.round(vw-8-b2.right)+'px';
     if(b2.left<8)t.style.left=Math.round(8-b2.left+parseFloat(t.style.left||0))+'px';});}
-document.addEventListener('mouseover',ev=>{if(matchMedia('(hover:none)').matches)return;const r=ev.target.closest&&ev.target.closest('.irow');if(r&&!r.contains(ev.relatedTarget))placeTip(r);});
+document.addEventListener('mouseover',ev=>{if(matchMedia('(hover:none)').matches)return;const r=ev.target.closest&&ev.target.closest('.irow');if(r&&!ev.target.closest('.eyeb')&&(!r.contains(ev.relatedTarget)||ev.relatedTarget?.closest?.('.eyeb')))placeTip(r);});
 document.addEventListener('click',ev=>{if(!matchMedia('(hover:none)').matches)return;const r=ev.target.closest&&ev.target.closest('.irow');const was=r&&r.classList.contains('tipon');document.querySelectorAll('.irow.tipon').forEach(x=>x.classList.remove('tipon'));if(!r||was||r.matches('.etile,.btile')||!r.querySelector('.tipbox')||ev.target.closest('button,[data-act]:not(.irow)'))return;r.classList.add('tipon');placeTip(r);});
 document.addEventListener('focusin',ev=>{const w=ev.target.closest&&ev.target.closest('.icw');if(w)placeTip(w.closest('.irow'));});
 document.addEventListener('keydown',ev=>{
