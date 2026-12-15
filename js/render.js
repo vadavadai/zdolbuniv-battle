@@ -290,10 +290,12 @@ function chestOverlay(){const F=state.fight;if(!F||!F.over||!F.over.loot||!F.che
 function chestOpenFx(it){const r=it.rar||0,n=[10,18,28][r],cols=['var(--rc)','#fff','var(--rc)'];
   return `<div class="cstage open r${r}"><div class="cflash"></div><div class="rays"></div>${Array.from({length:n},(_,i)=>`<i class="pt" style="--a:${Math.round(i*360/n+Math.random()*12)}deg;--d:${70+Math.round(Math.random()*70)}px;--t:${(.55+Math.random()*.5).toFixed(2)}s;background:${cols[i%3]}"></i>`).join('')}
     <div class="chest open">${CHEST}</div><div class="lootrise">${icon(it)}</div><div class="rarban r${r}">${['Звичайна','Рідкісна!','ЛЕГЕНДАРНА!!!'][r]}</div></div>`;}
-function closePops(){document.querySelectorAll('.epop').forEach(e=>e.remove());document.querySelectorAll('.etile.on,.btile.on').forEach(e=>e.classList.remove('on'));}
+function closePops(){document.querySelectorAll('.epop').forEach(e=>e.remove());document.querySelectorAll('.etile.on,.btile.on,.pslot.on').forEach(e=>e.classList.remove('on'));}
 function placePop(){const e=document.querySelector('.epop');if(!e)return;e.style.setProperty('--px','0px');const r=e.getBoundingClientRect(),W=document.documentElement.clientWidth;
   let dx=0;if(!e.classList.contains('bpop')){const o=r.bottom-(window.innerHeight-8);if(o>0)SCR().scrollBy({top:o+70,behavior:REDUCED?'auto':'smooth'});return;}if(r.left<8)dx=8-r.left;else if(r.right>W-8)dx=W-8-r.right;e.style.setProperty('--px',dx+'px');
-  const nav=document.querySelector('.hub'),nb=nav&&getComputedStyle(nav).position==='fixed'?nav.offsetHeight:0,over=r.bottom-(window.innerHeight-nb-8);if(over>0)SCR().scrollBy({top:over,behavior:REDUCED?'auto':'smooth'});}
+  const nav=document.querySelector('.hub'),nb=nav&&getComputedStyle(nav).position==='fixed'?nav.offsetHeight:0,over=r.bottom-(window.innerHeight-nb-8);
+  if(over>0&&e.parentElement.matches(".pslot")&&e.parentElement.getBoundingClientRect().top>=r.height+14){e.classList.add("above");return;}
+  if(over>0)SCR().scrollBy({top:over,behavior:REDUCED?'auto':'smooth'});}
 const respecBase=()=>({str:3,agi:3,int:3+(p.q.flags.mavra==='blood'?2:0),end:3});
 const respecRefund=()=>{const B=respecBase();return Object.keys(B).reduce((a,k)=>a+Math.max(0,p.base[k]-B[k]),0);};
 const respecCost=()=>{const n=p.respec||0;return n?Math.round(150*p.lvl*n):0;};
