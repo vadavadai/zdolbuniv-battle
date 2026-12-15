@@ -159,19 +159,21 @@ function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}
 
 function maxHp(){return derive(p).maxHp}
 // lastTick позначає запис збереження. Між записами час рахуємо від попереднього оновлення.
+const HP_RECOVERY_MS=10*60_000, FATIGUE_POINT_MS=30*60_000/100;
 let recoveryAt;
 function recoverUntil(now){
   const from=recoveryAt??p.lastTick;
   recoveryAt=now;
   if(!Number.isFinite(from)||from<=0||now<=from)return;
-  // Рахуємо в мілісекундах, щоб після 90 окремих секунд не лишалося 63,999… з 64 HP.
   const elapsed=now-from;
-  if(p.tired)p.tired=Math.max(0,Math.round(p.tired*60000)-elapsed)/60000;
+  if(p.tired)p.tired=Math.max(0,Math.round(p.tired*FATIGUE_POINT_MS)-elapsed)/FATIGUE_POINT_MS;
   if(!p.inst){
     const m=maxHp();
     if(p.hp<m){
-      const hp=p.hp+m*elapsed/90000;
-      p.hp=Math.min(m,Math.abs(hp-Math.round(hp))<1e-9?Math.round(hp):hp);
+      const hp=p.hp+m*elapsed/HP_RECOVERY_MS;
+      // Похибка дробових кроків не має затримувати доступ на арену при 30% HP.
+      const target=Math.abs(hp-m*.3)<1e-9?m*.3:Math.round(hp);
+      p.hp=Math.min(m,Math.abs(hp-target)<1e-9?target:hp);
     }
     return m;
   }
