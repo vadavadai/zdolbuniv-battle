@@ -227,7 +227,7 @@ const SIDE=[
   goal:{t:'blocks',n:8,at:'tsshk'},rw:{xp:320,gold:200}},
  {id:'lastTrain',lvl:12,who:'Ромічь',loc:'zdovbytsia',
   get title(){return TX.t('side.lastTrain.title')},get d(){return TX.t('side.lastTrain.d')},
-  goal:{t:'win',n:1,fast:5,higher:1,at:'zdovbytsia'},rw:{xp:380,gold:270}},
+  goal:{t:'win',n:1,fast:7,higher:1,at:'zdovbytsia'},rw:{xp:380,gold:270}},
  {id:'s3',lvl:4,get title(){return TX.t('side.s3.title')},get who(){return edikOut()?'Юра':'Едік';},loc:'bazar',get d(){return edikOut()&&!zhoraBeat()?TX.t('side.s3.d'):edikOut()?TX.t('side.s3.d.2'):TX.t('side.s3.d.3');},goal:{t:'win',n:2,higher:1},rw:{gold:120,item:SETI.wolfHood}},
  {id:'s4',lvl:4,get title(){return TX.t('side.s4.title')},who:'Сєрий',loc:'center',get d(){return TX.t('side.s4.d')},goal:{t:'gear',n:5},rw:{xp:150}},
  {id:'s5',lvl:7,get title(){return TX.t('side.s5.title')},who:'Назарчік',loc:'posyolok',get d(){return TX.t('side.s5.d')},goal:{t:'win',n:3,nopot:1},rw:{potions:3}},
