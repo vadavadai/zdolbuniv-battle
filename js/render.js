@@ -126,7 +126,7 @@ function doneLine(m){const h=[...m.id].reduce((a,c)=>a+c.charCodeAt(0),0);
   return {t:L[h%L.length]};}
 function storyWait(m){
   if(m.who.startsWith('Едік'))return TX.t(knownEdik()?'render.edikAgain':'render.edikFirst');
-  if(['m11z','m047','mDouble','mBasement'].includes(m.id))return TX.t('main.'+m.id+'.wait');
+  if(m.who==='Тоха'||['m11z','m047','mDouble','mBasement'].includes(m.id))return TX.t('main.'+m.id+'.wait');
   return LOCK_SAY[[...m.id].reduce((a,c)=>a+c.charCodeAt(0),0)%LOCK_SAY.length];
 }
 const LOCK_SAY=TX.list([()=>TX.t('render.LOCK_SAY'),()=>TX.t('render.LOCK_SAY.2'),()=>TX.t('render.LOCK_SAY.3'),()=>TX.t('render.LOCK_SAY.4')],[0,1,2,3]);

@@ -172,6 +172,32 @@ function stanceFrame(L,im,t,weight){
   if(weight===1)frames[phase]=c.canvas;
   return c.canvas;
 }
+// Кеш належить лише поточному босу. 60 фаз при 24 кадрах/с = 2,5 с.
+// Рамка 208×256 зі зміщенням (104,109) така сама, як у стійки героя.
+function bossStanceFrame(ps,im,t){
+  if(!ps.breath){
+    const c=stanceContext(384,384);
+    c.drawImage(im,0,0,384,384,0,0,384,384);
+    ps.breath={src:new Uint32Array(c.getImageData(0,0,384,384).data.buffer),frames:[],data:c.createImageData(208,256)};
+  }
+  const {src,frames,data}=ps.breath,phase=Math.round(t*24)%60;
+  if(frames[phase])return frames[phase];
+  const a=phase*Math.PI*2/60,shift=4.3*Math.sin(a),bend=6-5.5*Math.cos(a),lift=3.7*Math.sin(a+.9);
+  const reach=2*Math.cos(a),out=new Uint32Array(data.data.buffer);
+  let z=0;
+  for(let y=109;y<365;y++){
+    const upper=clamp((338-y)/100,0,1),arm=clamp((y-167)/20,0,1)*clamp((249-y)/26,0,1);
+    for(let x=104;x<312;x++){
+      const hand=arm*clamp((x-234)/17,0,1);
+      const sx=x-shift*upper-hand*reach;
+      const sy=y-bend*upper+hand*lift-arm*clamp((221-x)/16,0,1)*lift*.55;
+      out[z++]=src[Math.round(sy)*384+Math.round(sx)];
+    }
+  }
+  const c=stanceContext(208,256);
+  c.putImageData(data,0,0);
+  return frames[phase]=c.canvas;
+}
 function setAnim(ps,anim,once){
   if(ps===Stage.pose.p)ps.previous=ps.anim;
   ps.anim=anim;ps.a0=Stage.t;ps.once=!!once;}
@@ -189,7 +215,8 @@ function drawSprite(c,L,x,y,dir,ps,t){
   const leaving=player&&ps.previous==='idle'&&(ps.anim==='run'||ps.anim.startsWith('atk'))&&t-ps.a0<.07;
   const returning=ps.previous==='run'||ps.previous?.startsWith('atk');
   const weight=ps.anim==='idle'&&returning?ez((t-ps.a0)/.12):1;
-  const stance=player&&(ps.anim==='idle'||leaving)&&stanceFrame(L,im,t+(ps.ph||0),weight);
+  const bossIdle=ps.bossIdle&&ps.anim==='idle'&&!ps.dead&&!ps.calm&&f===384;
+  const stance=bossIdle?bossStanceFrame(ps,im,t+ps.ph):player&&(ps.anim==='idle'||leaving)&&stanceFrame(L,im,t+(ps.ph||0),weight);
   c.save();c.translate(x,y);if(!stance&&ps.anim==='idle'&&!ps.dead){const b=Math.sin((t+(ps.ph||0))*Math.PI*2*(ps.calm?.6:.85)),am=ps.calm?.4:1;c.scale(1-.007*b*am,1+.014*b*am);}c.scale(dir*sc,sc);
   let flt=L.filter&&L.filter!=='none'?L.filter:'';
   if(ps.flash>.55)flt+=' brightness(2.4)';
@@ -221,6 +248,9 @@ const Stage={cv:null,c:null,t:0,last:0,q:[],parts:[],texts:[],stains:[],embers:[
   init(){try{document.fonts.load('30px "Rubik Mono One"',TX.t('stage.Stage.init'));}catch(e){}this.cv=document.createElement('canvas');this.cv.className='stage';this.cv.setAttribute('aria-label',TX.t('stage.Stage.init.2'));this.c=this.cv.getContext('2d');},
   reset(e){this.q=[];this.parts=[];this.texts=[];this.stains=[];this.embers=[];this.shake=0;this.zoom=1;this.zA=0;this.zT=0;this.slow=0;this.dim=0;this.wflash=0;this.excite=0;
     this.pose={p:mkPose(),e:mkPose()};this.L={p:look(p,'p'),e:look(e,'e')};this.onDone=null;
+    // Сюжетні боси, зокрема Безликий, не завжди мають бойовий прапорець boss.
+    const spr=RES(this.L.e.spr);
+    this.pose.e.bossIdle=!spr.startsWith('herox')&&!!(e.boss||e.bossIdle||spr.startsWith('b_')||STORY_LOOK[e.name]);
     const sq=e.story&&MAIN.find(x=>x.id===e.story),q=sq&&BGS[sq.act]?sq:null;const pb=!q&&(PLACE_BG[p.loc+':'+e.place]||PLACE_BG[e.place]);this.bg=q?BGS[q.act]:bgPath(pb||dist().rbg||dist().bg);this.bgk=q?String(BGS[q.act]).split('/').pop().replace(/\..*$/,''):(pb||dist().rbg||dist().bg);this.bgf=((q?(ACT_F[q.act]||''):pb?'':(dist().flt==='none'?'':dist().flt))+TOD_F[todK()]).trim();img(this.bg);
     this.crowd=[];
     for(const s of ['p','e']){ANIMS.forEach(a=>sheet(this.L[s].spr,a));[...(this.L[s].ov||[]),...(this.L[s].ovb||[])].forEach(o=>img(`assets/lpc/ov_${o}.png`));(this.L[s].lay||[]).forEach(o=>layImg(o));}},

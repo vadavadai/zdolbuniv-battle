@@ -121,7 +121,7 @@ const kiaGapOk=S=>!S.gap||kiaDay()>=(kiaSt().d||0)+S.gap;
 // чи можна просунути історію просто зараз (для позначки на вкладці)
 function kiaReady(){if(!kiaOn())return false;const S=kiaCur();return !!S&&kiaGapOk(S)&&(!S.loc||S.loc===p.loc)&&(!S.when||S.when===curPeriod());}
 function kiaFoe(S){const Z=kiaSt(),D=kiaFoes(S)[Z.f],L=Math.max(25,p.lvl)+(D.boss?4:3);
-  const e=makeEnemy(L,false,{name:D.name,arch:D.arch,say:D.say,look:D.look,hpMul:D.boss?2.2:1.5,pts:Math.round(L*(D.boss?1.2:.7))});e.kia=S.id;e.place=S.place;return e;}
+  const e=makeEnemy(L,false,{name:D.name,arch:D.arch,say:D.say,look:D.look,hpMul:D.boss?2.2:1.5,pts:Math.round(L*(D.boss?1.2:.7))});e.kia=S.id;e.bossIdle=!!D.boss;e.place=S.place;return e;}
 function kiaFinish(S,c){const Z=kiaSt();if(c)Z.fl[S.id]=c.k;if(S.after)S.after();if(S.rw)giveRw(S.rw);Z.cq=(c&&c.cut)||S.cut;Z.rw=S.rw?rwText(S.rw):'';Z.s++;Z.f=0;Z.ch=null;Z.d=kiaDay();}
 function kiaAfter(F,res){const Z=kiaSt(),S=kiaCur();if(!S||S.id!==F.enemy.kia)return null;
   if(res!=='win'){Z.f=0;return{lost:1};}

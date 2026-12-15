@@ -75,7 +75,7 @@ function waitNext(){const h=gHour(),i=PERIODS.findIndex(x=>x[0]===curPeriod()),n
 function sabSt(){const Z=p.sab=p.sab||{i:0,f:0,st:0,got:[],act:null,v:2};if(!Z.v){if(Z.i>=7){Z.i+=2;Z.old=1;}Z.v=2;}return Z;}
 function sabFoe(S,i){const D=S.foes[i],L=Math.max(S.lvl,p.lvl)+(S.boss?2:1);
   const e=makeEnemy(L,false,{name:D.name,arch:D.arch,say:D.say,look:SAB_LOOK(D.spr),hpMul:S.boss?1.35:1.1,pts:S.boss?Math.round(L*.8):Math.round(L*.3)});
-  e.sab=S.id;e.place=S.place;return e;}
+  e.sab=S.id;e.bossIdle=!!S.boss;e.place=S.place;return e;}
 function givePatch(k){const Z=sabSt();if(Z.got.includes(k))return null;Z.got.push(k);if(!Z.act)Z.act=k;return k;}
 function sabAfter(F,res){const Z=sabSt(),S=SAB[Z.i];if(!S||S.id!==F.enemy.sab)return null;
   if(res!=='win'){Z.st=0;return{lost:1};}
