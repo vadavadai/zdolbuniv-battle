@@ -452,9 +452,9 @@ function comicExpression(id){
   const turn=id==='kliuchnyk:question'||(comicLooksLeft.has(key)&&!['bulat:smile','zyuzik:smirk','hero6:question'].includes(id));
   return `<span class="cf-emotion ${turn?'cf-turn':'cf-forward'}" style="${comicFaceStyle(cell)}"></span>`;
 }
-const comicStandins={'Боржник':'gop','Тип на Харлєї':'nekroz','Старий боксер':28};
+const comicStandins={'Ромка Амнезія':'romka','Боржник':'gop','Тип на Харлєї':'nekroz','Старий боксер':28};
 // Перелік готових файлів запобігає запитам до відсутніх портретів.
-const comicHD=new Set(["nazarchik:neutral","nazarchik:smirk","nazarchik:serious","toha:neutral","toha:shock","toha:smile","toha:serious","toha:angry","toha:sad"]);
+const comicHD=new Set(["romka:neutral","nazarchik:neutral","nazarchik:smirk","nazarchik:serious","toha:neutral","toha:shock","toha:smile","toha:serious","toha:angry","toha:sad"]);
 const comicBefore=location.hostname.match(/^(localhost|127\.0\.0\.1)$/)&&new URLSearchParams(location.search).get('before')==='1';
 function comicSource(id){return 'assets/cf/'+id.replace(':','_')+'.webp?v=1'}
 function comicId(who,emo,appearance){
@@ -466,13 +466,14 @@ function comicId(who,emo,appearance){
 function comicHDImage(id,fallback,review=false){
   if(!comicHD.has(id))return fallback;
   const turn=/\b(cf-turn|fl)\b/.test(fallback)?'cf-turn':'cf-forward';
-  const src=comicBefore?'mockups/cf-before/'+id.replace(':','_')+'.png':comicSource(id);
+  const src=comicBefore&&id!=='romka:neutral'?'mockups/cf-before/'+id.replace(':','_')+'.png':comicSource(id);
   return `<img class="cf-hd ${turn}" ${review?'loading="lazy"':'fetchpriority="high"'} src="${src}" alt=""><template class="cf-reserve">${fallback}</template>`;
 }
 document.addEventListener('error',e=>{
   const img=e.target,reserve=img.nextElementSibling;
   if(img.classList?.contains('cf-hd')&&reserve?.matches('template.cf-reserve')){
-    img.replaceWith(reserve.content.cloneNode(true));
+    img.replaceWith(reserve.content);
+    reserve.remove();
   }
 },true);
 function comicPortrait(who,emo,appearance){
@@ -498,10 +499,10 @@ function comicAtlasPortrait(who,emo,appearance){
     const j=look%4,i=(look>=4?HERO_PT_F:HERO_PT)[j];
     return `<span class="npt ph cpt ${RPT_FR.includes(i)?'fr':RPT_FL.includes(i)?'fl':''}" style="background-position:${j/3*100}% ${look>=4?100:0}%"></span>`;
   }
+  if(key==='romka')return '<img class="cf-hd cf-forward" src="assets/cf/romka_small.webp" alt="">';
   if(fixed!=null)return fixPt(fixed,'cpt');
-  if(key)return ptImg(key,key==='serij'?'cpt cf-turn':'cpt');
-  const k=Object.keys(NPC_LOOK).find(x=>who.includes(x));
-  return sprBox(k?NPC_LOOK[k]:{spr:'gop',filter:'none'},280);
+  // Нові репліки без прив’язаного обличчя теж використовують портретний атлас.
+  return ptImg(key||'gop',key==='serij'?'cpt cf-turn':'cpt');
 }
 
 // Розмітка за сюжетом. Значення з самого кадру мають пріоритет.
@@ -728,12 +729,12 @@ if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(lo
       const names={neutral:'Базовий',question:TX.t('story.names.question'),smile:TX.t('story.names.smile'),smirk:TX.t('story.names.smirk'),serious:TX.t('story.names.serious'),shout:TX.t('story.names.shout'),angry:TX.t('story.names.angry'),shock:TX.t('story.names.shock'),sad:TX.t('story.names.sad'),cash:TX.t('story.names.cash')};
       
       const gallery=mode==='faces'?[...comicHD,...(params.has('hd')?[]:comicExpressions.filter(id=>!comicHD.has(id)))]:comicLocations;
-      host.innerHTML='<nav><a href="?cinema=1">Сцени</a> · <a href="?cinema=faces">Міміка</a> · <a href="?cinema=places">Локації</a> · <a href="?cinema=faces&compare=1">До / Після</a> · <a href="?cinema=faces&hd=1">Назарчік і Тоха · HD</a> · <a href="?cinema=faces&hd=1&before=1">Оригінали</a></nav>'+(mode==='faces'&&params.has('compare')?pairs():'')+gallery.map(item=>{
+      host.innerHTML='<nav><a href="?cinema=1">Сцени</a> · <a href="?cinema=faces">Міміка</a> · <a href="?cinema=places">Локації</a> · <a href="?cinema=faces&compare=1">До / Після</a> · <a href="?cinema=faces&hd=1">Портрети · HD</a> · <a href="?cinema=faces&hd=1&before=1">Оригінали</a></nav>'+(mode==='faces'&&params.has('compare')?pairs():'')+gallery.map(item=>{
         const [key,emo]=item.split(':');
         const look=+key.slice(4);
         const name=key.startsWith('hero')?(look<4?TX.t('story.name'):TX.t('story.name.2'))+(look%4+1):
-          ({boxer:TX.t('story.name.boxer'),gop:TX.t('story.name.gop')})[key]||Object.keys({...PTN,...FIX_PT}).find(k=>(FIX_PT[k]??PTN[k])===key);
-        return emo?`<figure>${comicHDImage(item,emo==='neutral'?ptImg(key,'cpt'):comicExpression(item),true)}<figcaption>${name} · ${names[emo]}</figcaption></figure>`:
+          ({boxer:TX.t('story.name.boxer'),gop:TX.t('story.name.gop')})[key]||Object.keys({...PTN,...FIX_PT,...comicStandins}).find(k=>(FIX_PT[k]??PTN[k]??comicStandins[k])===key);
+        return emo?`<figure>${comicHDImage(item,emo==='neutral'?comicAtlasPortrait(name,emo):comicExpression(item),true)}<figcaption>${name} · ${names[emo]}</figcaption></figure>`:
           `<figure><img loading="lazy" src="assets/bg/comic/${key}.webp" alt=""><figcaption>${key}</figcaption></figure>`;
       }).join('');
       return;
