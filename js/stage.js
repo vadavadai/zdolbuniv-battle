@@ -31,7 +31,16 @@ const SPR_H=new Proxy({},{get:(t,k)=>(k=RES(k),/^heroxf/.test(k)?.64:/^herox/.te
 const ANIMS=['idle','run','atk1','atk2','hit','death'];
 const IMG={};
 function img(src){if(!IMG[src]){const i=new Image();i.src=src;IMG[src]=i;}return IMG[src];}
-const SPRV=k=>6;
+// У бойових аркушах цих серій зменшено голови. Компенсуємо втрату висоти
+// в стійці (базовий зріст 220 px), зберігаючи ту саму опору під ногами.
+const battleScale={
+  majy:220/(220-59*.23),ity:220/(220-62*.18),kachy:220/(220-57*.14),
+  gopg:220/(220-57*.19),majg:220/(220-57*.17),majf:220/(220-56*.15)
+};
+for(const [family,scale] of Object.entries(battleScale)){
+  for(let i=0;i<6;i++)SPR[family+(i||'')].battleScale=scale;
+}
+const SPRV=k=>SPR[k]?.battleScale?7:6;
 const sheet=(spr,anim)=>img(`assets/lpc/${RES(spr)}.webp?v=${SPRV(RES(spr))}`);
 const BGS={arena:'assets/bg/center.png',1:'assets/bg/center.png',2:'assets/bg/pidval.png',3:'assets/bg/garages.png',4:'assets/bg/rail.png',5:'assets/bg/bosoffice.png',6:'assets/bg/baraky.png'};
 const BANNER={1:'assets/bg/center.png',2:'assets/bg/pidval.png',3:'assets/bg/garages.png',4:'assets/bg/rail.png',5:'assets/bg/bosoffice.png',6:'assets/bg/baraky.png',7:'assets/bg/pidmostom.png',8:'assets/bg/gazotron.png',9:'assets/bg/soborna.png'};
@@ -46,11 +55,11 @@ const NPC_LOOK={'Сєрий':{spr:'n_serij',filter:'none'},'Блат':{spr:'n_bu
   'Некроз':{spr:'b_nekroz',filter:'none'},'Мякіш':{spr:'b_myakish',filter:'none'},'Юра':{spr:'b_zhora',filter:'none'},
   'Кабан':{spr:'b_kaban',filter:'none'},'Закон':{spr:'b_shnyr',filter:'none'},'Форсунка':{spr:'b_rivne',filter:'none'}};
 NPC_LOOK['Хорват']=NPC_LOOK['Зюзік'];
-const STORY_LOOK={'Сєрьога':{...NPC_LOOK['Сєрьога'],k:1.15},'Дімон':{...NPC_LOOK['Дімон'],k:1.1},'Загон':{...NPC_LOOK['Загон'],k:1.05},'Вампір':{...NPC_LOOK['Вампір'],k:1.15},
-  'Безликий':{spr:'b_faceless',filter:'none',k:1},'Лумич і Скевич':{...NPC_LOOK['Лумич'],k:1.05},'Бос':{...NPC_LOOK['Бос'],k:1.25},'Кум':{...NPC_LOOK['Кум'],k:1.12},
-  'Ілюха':{...NPC_LOOK['Ілюха'],k:1.05},'Михал':{...NPC_LOOK['Михал'],k:1.1},'Зюзік':{...NPC_LOOK['Зюзік'],k:1.05},'Дикій':{...NPC_LOOK['Дикій'],k:1.1},
-  'Розсіяний Некроз':{...NPC_LOOK['Некроз'],k:1.2},'Льоха Мякіш':{...NPC_LOOK['Мякіш'],k:1.12},'Хорват':{...NPC_LOOK['Зюзік'],k:1.1},'Юра':{...NPC_LOOK['Юра'],k:1.05},
-  'Кабан':{...NPC_LOOK['Кабан'],k:1.2},'Закон':{...NPC_LOOK['Закон'],k:1.1},'Міша Форсунка':{...NPC_LOOK['Форсунка'],k:1.05}};
+const STORY_LOOK={'Сєрьога':{...NPC_LOOK['Сєрьога'],k:1.075},'Дімон':{...NPC_LOOK['Дімон'],k:1.05},'Загон':{...NPC_LOOK['Загон'],k:1.025},'Вампір':{...NPC_LOOK['Вампір'],k:1.075},
+  'Безликий':{spr:'b_faceless',filter:'none',k:1},'Лумич і Скевич':{...NPC_LOOK['Лумич'],k:1.025},'Бос':{...NPC_LOOK['Бос'],k:1.125},'Кум':{...NPC_LOOK['Кум'],k:1.06},
+  'Ілюха':{...NPC_LOOK['Ілюха'],k:1.025},'Михал':{...NPC_LOOK['Михал'],k:1.05},'Зюзік':{...NPC_LOOK['Зюзік'],k:1.025},'Дикій':{...NPC_LOOK['Дикій'],k:1.05},
+  'Розсіяний Некроз':{...NPC_LOOK['Некроз'],k:1.1},'Льоха Мякіш':{...NPC_LOOK['Мякіш'],k:1.06},'Хорват':{...NPC_LOOK['Зюзік'],k:1.05},'Юра':{...NPC_LOOK['Юра'],k:1.025},
+  'Кабан':{...NPC_LOOK['Кабан'],k:1.1},'Закон':{...NPC_LOOK['Закон'],k:1.05},'Міша Форсунка':{...NPC_LOOK['Форсунка'],k:1.025}};
 const FEM_SPR={'Гопнік':'gopf','Мажор':'majf','Айтішнік':'itf','Качок':'kachf'};
 const ARCH_SPR={'Гопнік':'gopx','Качок':'kachx','Мажор':'majx','Айтішнік':'itx','Авторитет':'kachx'};
 function gearOv(f){return{};}
@@ -173,7 +182,8 @@ function drawSprite(c,L,x,y,dir,ps,t){
   if(ps.once){if(i>=n){if(ps.anim==='death')i=n-1;else{setAnim(ps,'idle');i=0;}}}else i=((i%n)+n)%n;
   if(ps.calm&&ps.anim==='idle')i=0;
   const im=sheet(L.spr,ps.anim);if(!im.complete||!im.naturalWidth)return;
-  const sc=SPR_H[L.spr]*(L.k||1),f=m.f,cx=(m.bb[0]+m.bb[2])/2,fy=m.bb[3];
+  const fit=ps===Stage.pose.e?(m.battleScale||1):1;
+  const sc=SPR_H[L.spr]*(L.k||1)*fit,f=m.f,cx=(m.bb[0]+m.bb[2])/2,fy=m.bb[3];
   // Атака починається розбігом. Переходи змінюють лише малюнок, не час подій.
   const player=ps===Stage.pose.p&&!ps.dead&&!ps.calm&&f===384;
   const leaving=player&&ps.previous==='idle'&&(ps.anim==='run'||ps.anim.startsWith('atk'))&&t-ps.a0<.07;
