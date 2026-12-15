@@ -123,7 +123,49 @@ function look(f,side){
   return{spr:spr+(v||''),filter,k:f.boss?1.12:1,...gearOv(f)};
 }
 const mkPose=()=>({ph:Math.random()*4,ax:0,kx:0,ky:0,flash:0,shield:0,face:1,anim:'idle',a0:0,once:false,dead:false,rage:0});
-function setAnim(ps,anim,once){ps.anim=anim;ps.a0=Stage.t;ps.once=!!once;}
+// Стійка Б. Зводимо кадр і спорядження один раз, потім кешуємо 30 фаз
+// поточного образу (24 кадри/с). Координати прототипу відносно (200,141).
+let stanceCache;
+function stanceContext(w,h){
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  return cv.getContext('2d');
+}
+function stanceFrame(L,im,t,weight){
+  const layers=L.lay||[],key=[L.spr,...layers].join(',');
+  if(stanceCache?.key!==key){
+    if(layers.some(k=>!layImg(k)?.complete||!layImg(k).naturalWidth))return null;
+    const c=stanceContext(384,384);
+    c.drawImage(im,0,0,384,384,0,0,384,384);
+    for(const k of layers)drawLay(c,k,0,0,0,1);
+    stanceCache={key,src:new Uint32Array(c.getImageData(0,0,384,384).data.buffer),frames:[]};
+  }
+  const {src,frames}=stanceCache,phase=Math.round(t*24)%30;
+  if(weight===1&&frames[phase])return frames[phase];
+  const phi=phase*2*Math.PI/30,sway=-6+4*Math.sin(phi),bend=12+2.1*Math.cos(phi),lift=5+3*Math.sin(phi+.9);
+  // Поля охоплюють також головні убори й предмети в руці.
+  const c=weight===1?stanceContext(208,256):(stanceCache.transition??=stanceContext(208,256));
+  const data=stanceCache.data??=c.createImageData(208,256),out=new Uint32Array(data.data.buffer);
+  let z=0;
+  for(let y=-32;y<224;y++){
+    const up=weight*clamp((190-y)/105,0,1),hip=weight*clamp((y-90)/75,0,1)*clamp((199-y)/32,0,1);
+    const arm=weight*clamp((y-48)/14,0,1)*clamp((100-y)/23,0,1);
+    const dx=sway*up,sy=y-bend*up;
+    for(let x=-96;x<112;x++){
+      const side=clamp((x+14)/25,0,1);
+      let sx=x-dx-hip*(side*10-9);
+      sx-=arm*clamp((sx-30)/16,0,1)*9;
+      sx+=arm*clamp((-sx-5)/18,0,1)*6;
+      const yy=sy+arm*side*clamp((sx-30)/15,0,1)*lift;
+      out[z++]=src[Math.round(141+yy)*384+Math.round(200+sx)];
+    }
+  }
+  c.putImageData(data,0,0);
+  if(weight===1)frames[phase]=c.canvas;
+  return c.canvas;
+}
+function setAnim(ps,anim,once){
+  if(ps===Stage.pose.p)ps.previous=ps.anim;
+  ps.anim=anim;ps.a0=Stage.t;ps.once=!!once;}
 function drawSprite(c,L,x,y,dir,ps,t){
   const m=SPR[RES(L.spr)];
   let n=m[ps.anim].n,fps=ps.anim==='idle'?(ps.calm?.9:2.4):ps.anim==='run'?14:ps.anim==='death'?10:ps.anim.startsWith('atk')?n/.38:12;
@@ -132,11 +174,32 @@ function drawSprite(c,L,x,y,dir,ps,t){
   if(ps.calm&&ps.anim==='idle')i=0;
   const im=sheet(L.spr,ps.anim);if(!im.complete||!im.naturalWidth)return;
   const sc=SPR_H[L.spr]*(L.k||1),f=m.f,cx=(m.bb[0]+m.bb[2])/2,fy=m.bb[3];
-  c.save();c.translate(x,y);if(ps.anim==='idle'&&!ps.dead){const b=Math.sin((t+(ps.ph||0))*Math.PI*2*(ps.calm?.6:.85)),am=ps.calm?.4:1;c.scale(1-.007*b*am,1+.014*b*am);}c.scale(dir*sc,sc);
+  // Атака починається розбігом. Переходи змінюють лише малюнок, не час подій.
+  const player=ps===Stage.pose.p&&!ps.dead&&!ps.calm&&f===384;
+  const leaving=player&&ps.previous==='idle'&&(ps.anim==='run'||ps.anim.startsWith('atk'))&&t-ps.a0<.07;
+  const returning=ps.previous==='run'||ps.previous?.startsWith('atk');
+  const weight=ps.anim==='idle'&&returning?ez((t-ps.a0)/.12):1;
+  const stance=player&&(ps.anim==='idle'||leaving)&&stanceFrame(L,im,t+(ps.ph||0),weight);
+  c.save();c.translate(x,y);if(!stance&&ps.anim==='idle'&&!ps.dead){const b=Math.sin((t+(ps.ph||0))*Math.PI*2*(ps.calm?.6:.85)),am=ps.calm?.4:1;c.scale(1-.007*b*am,1+.014*b*am);}c.scale(dir*sc,sc);
   let flt=L.filter&&L.filter!=='none'?L.filter:'';
   if(ps.flash>.55)flt+=' brightness(2.4)';
   if(ps.rage)flt+=' drop-shadow(0 0 2px #ff4a1a)';
   c.filter=flt||'none';c.imageSmoothingEnabled=false;
+  if(stance){
+    if(leaving){
+      // Змішуємо цілі кадри, щоб під одягом не просвічувало тло.
+      const mix=clamp((t-ps.a0)/.07,0,1);
+      const next=stanceCache.next??=stanceContext(f,f),blend=stanceCache.blend??=stanceContext(f,f);
+      next.clearRect(0,0,f,f);
+      next.drawImage(im,i*f,ROW[ps.anim]*f,f,f,0,0,f,f);
+      for(const k of L.lay||[])drawLay(next,k,ROW[ps.anim]*8+i,0,0,1);
+      blend.save();blend.clearRect(0,0,f,f);
+      blend.globalAlpha=1-mix;blend.drawImage(stance,104,109);
+      blend.globalCompositeOperation='lighter';blend.globalAlpha=mix;blend.drawImage(next.canvas,0,0);
+      blend.restore();c.drawImage(blend.canvas,-cx,-fy);
+    }else c.drawImage(stance,104-cx,109-fy);
+    c.restore();return;
+  }
   const ovd=o=>{const oi=img(`assets/lpc/ov_${o}.png`);if(oi.complete&&oi.naturalWidth)c.drawImage(oi,i*192,ROW[ps.anim]*192,192,192,-cx-64,-fy-64,192,192);};
   (L.ovb||[]).forEach(ovd);
   c.drawImage(im,i*f,ROW[ps.anim]*f,f,f,-cx,-fy,f,f);
