@@ -18,7 +18,7 @@ document.addEventListener('click',async ev=>{
       if(!draft.cls){toast(TX.t('events.events.4'));return;}
       p={name:n,lvl:1,xp:0,gold:40,base:{...draft.base},free:0,hp:0,equip:{weapon:null,helmet:null,armor:null,belt:null,boots:null,ring:null,charm:null},bag:[],potions:2,wins:0,losses:0,bossKills:0,streak:0,q:initQ(),talents:[],moves:[],gv:2,talentPts:1,tal3:1,tal4:1,gen:[],evT:0,hideLow:false,seenAct:0,loc:'center',cls:draft.cls,pt:draft.pt||0,fem:draft.fem?1:0};
       p.equip.weapon=Object.values(ITEMS).find(x=>x.slot==='weapon').id;
-      p.hp=maxHp();state.screen='city';state.tab='story';rollOpps();save();render();break;}
+      p.hp=maxHp();recoveryAt=Date.now();state.screen='city';state.tab='story';rollOpps();save();render();break;}
     case'claim':claim(k);break;
     case'dcls':draft.cls=k;render();break;
     case'dpt':draft.pt=+k;render();break;
@@ -113,7 +113,7 @@ document.addEventListener('click',async ev=>{
     case'fnext':{const F=state.fight;if(!F||!F.over)break;const o=F.over;let e=null;
       if(o.ins&&o.ins.next&&p.inst)e=instFoe(p.inst.k,p.inst.stage);else if(o.zs&&o.zs.next){const Z=sabSt(),S=SAB[Z.i];if(S)e=sabFoe(S,Z.f);}else if(o.ks&&o.ks.next){const S=kiaCur();if(S&&kiaFoes(S))e=kiaFoe(S);}
       if(!e)break;if(p.hp<maxHp()*.3&&!e.inst){toast(TX.t('events.events.34'));break;}state.fight=null;save();startFight(e);break;}
-    case'leave':{const F=state.fight;if(F.enemy.story||F.enemy.kia||F.over.qs.length)state.tab='story';if(F.enemy.inst)state.tab='arena';state.screen='city';state.fight=null;rollOpps();state.boss=null;save();render();SCR().scrollTo(0,0);break;}
+    case'leave':{const F=state.fight;if(F.enemy.story||F.enemy.kia||F.over.qs.length)state.tab='story';if(F.enemy.inst)state.tab='arena';recoveryAt=Date.now();state.screen='city';state.fight=null;rollOpps();state.boss=null;save();render();SCR().scrollTo(0,0);break;}
   }
 });
 function placeTip(row){const t=row&&row.querySelector('.tipbox');if(!t)return;t.classList.remove('up');t.style.left='0px';
@@ -132,10 +132,40 @@ document.addEventListener('keydown',ev=>{
   else if('ZXC'.includes(key)&&key.length===1){const k=(p.moves||[])['ZXC'.indexOf(key)];if(k&&state.fight.rage>=mvCost(k)){s.move=s.move===k?null:k;if(s.move&&s.move!=='guard')s.potion=false;render();}}
   else if(key==='ENTER'||key===' '){ev.preventDefault();doRound();}
 });
-setInterval(()=>{if(!GameTab.active()||!p||state.screen==='create'||document.getElementById('cloudm'))return;
-  if(state.screen==='city'){const m=maxHp();if(p.hp<m){regen(1);const f=$('hpFill'),t=$('hpText');if(f)f.style.width=(p.hp/m*100)+'%';if(t)t.textContent=`${Math.floor(p.hp)} / ${m}`;
-    if(state.tab==='arena'&&Math.floor(p.hp-m/90)<m*.3&&p.hp>=m*.3)render();}}
-  if(Date.now()-(p.lastTick||0)>5000)save();},1000);
+// Таймер лише будить гру. Після сну телефона один виклик може охопити години.
+function recoveryTick(){
+  if(!GameTab.active()||!p||state.screen==='create'||$('cloudm'))return;
+  const now=Date.now();
+  if(state.screen==='city'){
+    const hp=p.hp,tired=p.tired||0,penalty=tiredPen();
+    const m=recoverUntil(now);
+    if(p.hp!==hp){
+      const fill=$('hpFill'),text=$('hpText');
+      if(fill)fill.style.width=(p.hp/m*100)+'%';
+      if(text)text.textContent=Math.floor(p.hp)+' / '+m;
+      const heal=document.querySelector('[data-act="heal"]');
+      if(heal){
+        const cost=healCost(m-p.hp);
+        heal.disabled=!cost||p.gold<cost;
+        heal.textContent=cost?TX.t('raids.viewTavern.15',[cost]):TX.t('raids.viewTavern.14');
+      }
+    }
+    if(tired!==(p.tired||0)){
+      const fill=$('tiredFill'),text=$('tiredText'),level=TIRED_W[tiredPen()];
+      if(fill){fill.style.width=p.tired+'%';fill.parentElement.title=level;}
+      if(text)text.textContent=level+' · '+Math.round(p.tired)+'%';
+    }
+    const ready=m!=null&&state.tab==='arena'&&hp<m*.3&&p.hp>=m*.3;
+    const rested=penalty!==tiredPen()||(tired>=1&&p.tired<1)||(tired>0&&!p.tired);
+    if(!state.scene&&!state.travel&&(ready||(rested&&['char','tavern','shop'].includes(state.tab))))render();
+  }
+  if(now-(p.lastTick||0)>5000)save();
+}
+setInterval(recoveryTick,1000);
+document.addEventListener('visibilitychange',recoveryTick);
+addEventListener('pageshow',recoveryTick);
+addEventListener('focus',recoveryTick);
+
 
 // Пряма мова в оповіді: «…» після двокрапки чи на початку речення → новий рядок з тире
 function dlgify(s){const seg=dlgSeg(s);if(!seg)return s;
@@ -159,7 +189,7 @@ if(p&&p.q&&!p.q.v3){
 }
 if(p&&p.gen&&p.pv!==2){for(const g of p.gen){const b=Object.values(ITEMS).find(i=>!i.u&&(i.original||i.name)===g.base);if(b){g.price=Math.round(b.price*(1+(g.rar||0)*.9));if(ITEMS[g.id])ITEMS[g.id].price=g.price;}}p.pv=2;}
 if(p&&!p.gv){p.talents=[];p.moves=[];p.talentOffer=null;p.gv=2;}if(p&&!p.moves)p.moves=[];if(p&&p.talents)talSync();
-if(p){if(p.bag&&p.equip)for(const k in WARD_I){const nw=WARD_I[k],old=WARD_OLD[k];p.bag=p.bag.map(x=>x===old?nw:x);for(const sl in p.equip)if(p.equip[sl]===old){p.equip[sl]=null;if(!p.equip.charm)p.equip.charm=nw;else p.bag.push(nw);}}if(p.sg&&!p.sgv){for(const k in p.sg){const m=STIER[k]?gMax(k):0;while(p.sg[k]>m){p.sg[k]--;const C=FORGE_OLD[p.sg[k]];if(C){p.mat=(p.mat||0)+C.mat;p.gold+=C.gold;}}}p.sgv=1;}applySetGrades(p.sg);if(p.q)skipMain();p.bag=(p.bag||[]).filter(id=>ITEMS[id]||(p.gen||[]).some(g=>g.id===id));for(const k in p.equip){const id=p.equip[k];if(id&&!ITEMS[id]&&!(p.gen||[]).some(g=>g.id===id))p.equip[k]=null;}if(!p.q)p.q=initQ();if(!p.q.taken)p.q.taken=SIDE.filter(s=>/^s\d+$/.test(s.id)&&p.lvl>=s.lvl&&!p.q.done.includes(s.id)).map(s=>s.id);if(!p.qi)p.qi={};if(!p.seen)p.seen=[...p.bag];if(p.streak==null)p.streak=0;if(!p.talents)p.talents=[];if(!p.tal3){p.talents=[];p.talentOffer=null;p.tal3=1;p.tal4=1;}if(!p.tal4){const a=p.talents[3],b=p.talents[4],rest=p.talents.slice(5);if(a){p.talents=p.talents.slice(0,3);if(b)p.talents.push(b,a,...rest);}p.tal4=1;}talSync();if(!p.gen)p.gen=[];p.gen.forEach(it=>{const nb=RENAME[it.base];if(nb){it.name=it.name.replace(it.base,nb);it.base=nb;}ITEMS[it.id]=it;});if(p.seenAct==null)p.seenAct=sceneAct()-1;if(!p.buffs)p.buffs={};retroSets();if(!p.loc||!DIST[p.loc])p.loc='center';regen(Math.max(0,(Date.now()-(p.lastTick||Date.now()))/1000));state.screen='city';rollOpps();}
+if(p){if(p.bag&&p.equip)for(const k in WARD_I){const nw=WARD_I[k],old=WARD_OLD[k];p.bag=p.bag.map(x=>x===old?nw:x);for(const sl in p.equip)if(p.equip[sl]===old){p.equip[sl]=null;if(!p.equip.charm)p.equip.charm=nw;else p.bag.push(nw);}}if(p.sg&&!p.sgv){for(const k in p.sg){const m=STIER[k]?gMax(k):0;while(p.sg[k]>m){p.sg[k]--;const C=FORGE_OLD[p.sg[k]];if(C){p.mat=(p.mat||0)+C.mat;p.gold+=C.gold;}}}p.sgv=1;}applySetGrades(p.sg);if(p.q)skipMain();p.bag=(p.bag||[]).filter(id=>ITEMS[id]||(p.gen||[]).some(g=>g.id===id));for(const k in p.equip){const id=p.equip[k];if(id&&!ITEMS[id]&&!(p.gen||[]).some(g=>g.id===id))p.equip[k]=null;}if(!p.q)p.q=initQ();if(!p.q.taken)p.q.taken=SIDE.filter(s=>/^s\d+$/.test(s.id)&&p.lvl>=s.lvl&&!p.q.done.includes(s.id)).map(s=>s.id);if(!p.qi)p.qi={};if(!p.seen)p.seen=[...p.bag];if(p.streak==null)p.streak=0;if(!p.talents)p.talents=[];if(!p.tal3){p.talents=[];p.talentOffer=null;p.tal3=1;p.tal4=1;}if(!p.tal4){const a=p.talents[3],b=p.talents[4],rest=p.talents.slice(5);if(a){p.talents=p.talents.slice(0,3);if(b)p.talents.push(b,a,...rest);}p.tal4=1;}talSync();if(!p.gen)p.gen=[];p.gen.forEach(it=>{const nb=RENAME[it.base];if(nb){it.name=it.name.replace(it.base,nb);it.base=nb;}ITEMS[it.id]=it;});if(p.seenAct==null)p.seenAct=sceneAct()-1;if(!p.buffs)p.buffs={};retroSets();if(!p.loc||!DIST[p.loc])p.loc='center';recoverUntil(Date.now());state.screen='city';rollOpps();}
 if(p&&!p.rh)p.rh=[];
 if(p&&!p.hide)p.hide={charm:1}; // артефакт за замовчуванням не видно на персонажі
 if(p&&p.qi){if(p.qi.karbkia){delete p.qi.karbkia;p.qi.basswar=1;}if(p.qi.karbcit){delete p.qi.karbcit;p.qi.bassiba=1;}}

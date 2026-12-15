@@ -149,11 +149,33 @@ const spd=()=>(typeof p!=='undefined'&&p&&p.speed)||1;
 let p=null,state={screen:'create',tab:'story',fight:null,opps:[],confirmReset:false};
 let draft={name:'',base:{str:3,agi:3,int:3,end:3},free:6};
 
-function save(){if(!p||!GameTab.active())return false;p.lastTick=Date.now();if(p.gen){const keep=new Set([...p.bag,...Object.values(p.equip),...((p.junk&&p.junk.ids)||[]),p.rare&&p.rare.id,state.tev&&state.tev.id,state.travel&&state.travel.ev&&state.travel.ev.id].filter(Boolean));p.gen=p.gen.filter(g=>keep.has(g.id));}try{localStorage.setItem(KEY,JSON.stringify(p));return true}catch(e){return false}}
+function save(){
+  if(!p||!GameTab.active())return false;
+  const now=Date.now();
+  if(state.screen==='city')recoverUntil(now);
+  p.lastTick=now;
+  if(p.gen){const keep=new Set([...p.bag,...Object.values(p.equip),...((p.junk&&p.junk.ids)||[]),p.rare&&p.rare.id,state.tev&&state.tev.id,state.travel&&state.travel.ev&&state.travel.ev.id].filter(Boolean));p.gen=p.gen.filter(g=>keep.has(g.id));}try{localStorage.setItem(KEY,JSON.stringify(p));return true}catch(e){return false}}
 function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return null}
 
 function maxHp(){return derive(p).maxHp}
-function regen(dt){if(p.tired)p.tired=Math.max(0,p.tired-dt/60);if(p.inst)return;const m=maxHp();if(p.hp<m)p.hp=Math.min(m,p.hp+m/90*dt);}
+// lastTick позначає запис збереження. Між записами час рахуємо від попереднього оновлення.
+let recoveryAt;
+function recoverUntil(now){
+  const from=recoveryAt??p.lastTick;
+  recoveryAt=now;
+  if(!Number.isFinite(from)||from<=0||now<=from)return;
+  // Рахуємо в мілісекундах, щоб після 90 окремих секунд не лишалося 63,999… з 64 HP.
+  const elapsed=now-from;
+  if(p.tired)p.tired=Math.max(0,Math.round(p.tired*60000)-elapsed)/60000;
+  if(!p.inst){
+    const m=maxHp();
+    if(p.hp<m){
+      const hp=p.hp+m*elapsed/90000;
+      p.hp=Math.min(m,Math.abs(hp-Math.round(hp))<1e-9?Math.round(hp):hp);
+    }
+    return m;
+  }
+}
 
 // ---------- Суперники ----------
 function makeEnemy(lvl,boss,o={}){

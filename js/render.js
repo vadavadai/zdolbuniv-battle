@@ -69,7 +69,7 @@ function viewHeader(inFight){
     <div class="bars">
       ${bar('hp',p.hp/d.maxHp*100,TX.t('render.viewHeader.6'),`${Math.floor(p.hp)} / ${d.maxHp}`,'hpText','hpFill')}
       ${bar('xp',p.xp/need*100,TX.t('render.viewHeader.7'),`${p.xp} / ${need}`)}
-      ${bar('tired',p.tired||0,TX.t('render.viewHeader.8'),`${TIRED_W[tiredPen()]} · ${Math.round(p.tired||0)}%`,'','',TIRED_W[tiredPen()])}
+      ${bar('tired',p.tired||0,TX.t('render.viewHeader.8'),`${TIRED_W[tiredPen()]} · ${Math.round(p.tired||0)}%`,'tiredText','tiredFill',TIRED_W[tiredPen()])}
     </div>
     <div class="mtop"><b class="mnm">${esc(p.name)}</b><span class="lvlb">${p.lvl}</span>${p.cls?clsTag(p.cls,p.cls,1,p.fem):''}<span class="mres"><b class="coin">${p.gold}</b> ${TX.t('render.viewHeader')} <b>${p.potions}</b> ${TX.t('render.viewHeader.2')} <b>${p.wins}/${p.losses}</b></span></div>
     ${inFight?'':`<div class="mfoot"><span class="mloc">${dist().n} · ${clockTxt()}</span><span class="cbtns"><button class="btn sm" data-act="wait">${TX.t('render.viewHeader.9')}</button><button class="btn sm thbtn" data-act="theme" title="Світла чи темна тема">${document.documentElement.dataset.th==='dark'?'☀':'☾'}</button></span></div>`}

@@ -101,7 +101,7 @@ const sleepFree=()=>{const d=new Date().toDateString();return !p.fs||p.fs.d!==d|
 const sleepCost=()=>sleepFree()?0:Math.round((20+p.lvl*8+p.lvl*p.lvl)*(hasT('night')?.5:1));
 const healCost=miss=>Math.ceil(Math.max(0,miss)*(.35+p.lvl*.025));
 function viewTavern(){
-  const m=maxHp(),miss=Math.ceil(m-p.hp),cost=healCost(miss),bet=Math.min(state.bet||25,Math.max(p.gold,0));
+  const m=maxHp(),miss=m-p.hp,cost=healCost(miss),bet=Math.min(state.bet||25,Math.max(p.gold,0));
   const dice=n=>'⚀⚁⚂⚃⚄⚅'[n-1],D=state.dice,B=state.bout||(state.bout=makeBout());
   const betRow=`<div class="row" style="gap:6px"><span class="lbl">${TX.t('raids.viewTavern')}</span>${[10,25,50,100,250].map(v=>`<button class="btn sm ${(state.bet||25)===v?'on':''}" data-act="bet" data-k="${v}" ${p.gold<v?'disabled':''}>${v}</button>`).join('')}</div>`;
   const ev=state.tev;
@@ -114,7 +114,7 @@ function viewTavern(){
     <p class="muted">${TX.t('raids.viewTavern.2')}</p>
     <button class="btn main" data-act="heal" ${miss<=0||p.gold<cost?'disabled':''}>${miss<=0?TX.t('raids.viewTavern.14'):TX.t('raids.viewTavern.15', [cost])}</button>
     <p class="muted" style="margin:0">${p.tired>=1?TX.t('raids.viewTavern.16', [TIRED_W[tiredPen()],esc(dist().host)]):TX.t('raids.viewTavern.17')}</p>
-    <button class="btn" data-act="sleep" ${p.tired<1||p.gold<sleepCost()?'disabled':''}>${sleepCost()?TX.t('raids.viewTavern.18', [sleepCost()]):TX.t('raids.viewTavern.19')}</button>
+    <button class="btn" data-act="sleep" ${(p.tired||0)<1||p.gold<sleepCost()?'disabled':''}>${sleepCost()?TX.t('raids.viewTavern.18', [sleepCost()]):TX.t('raids.viewTavern.19')}</button>
    </div>
    <div class="panel" style="display:flex;flex-direction:column;gap:12px">
     <h2>${TX.t('raids.viewTavern.3')}</h2>
