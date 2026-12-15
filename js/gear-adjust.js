@@ -70,3 +70,23 @@ function drawGearTile(c,k,cell,dx,dy,sc,li,adjust){
  }
  c.drawImage(tile,left,top,w*sc,h*sc);
 }
+// У двох кадрах стійки чоловічої моделі атлас обривається на плечі.
+// Продовжуємо піксельний малюнок по обидва боки долоні, не перекриваючи її.
+function drawFireaxeIdle(c,li,q,cell,dx,dy,sc){
+  const [x,y,w,,left,top]=q;
+  c.save();
+  c.translate(dx,dy);
+  c.scale(sc,sc);
+  // У другій клітинці нижче предмета є зайві пікселі біля взуття.
+  c.drawImage(li,x,y,w,42,left,top,w,42);
+  const colors=['#321011','#7e4c38','#bb8150','#c68e58','#321011'];
+  for(let row=0;row<18;row++){
+    if(row>=4+cell&&row<9+cell)continue;
+    const start=189+row*3;
+    for(let j=0;j<Math.min(5,20-row);j++){
+      c.fillStyle=row===17||j===3&&row===16?colors[0]:colors[j];
+      c.fillRect(start+j*3,180+row*3,3,3);
+    }
+  }
+  c.restore();
+}

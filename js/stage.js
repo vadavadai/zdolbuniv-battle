@@ -83,6 +83,7 @@ function drawMissingBelt(c,k,cell,dx,dy,sc,li){
   }
 }
 function drawLay(c,k,cell,dx,dy,sc){const li=layImg(k),q=layFr(k,cell);if(!li||!li.complete||!li.naturalWidth)return;sc=sc||1;
+  if(k==="w_fireaxe"&&cell<2&&q)return drawFireaxeIdle(c,li,q,cell,dx,dy,sc);
   if(k.startsWith("b_")&&(!q||(cell===44&&k==="b_praporg_f")))return drawMissingBelt(c,k,cell,dx,dy,sc,li);
   const adjust=gearAdjust[k]?.[cell];if(adjust)return drawGearTile(c,k,cell,dx,dy,sc,li,adjust);if(!q)return;c.drawImage(li,q[0],q[1],q[2],q[3],dx+q[4]*sc,dy+q[5]*sc,q[2]*sc,q[3]*sc);}
 // для sprBox: шари, зведені в один малий аркуш 1024×768 (як lpc_s), кешуються як blob-URL
