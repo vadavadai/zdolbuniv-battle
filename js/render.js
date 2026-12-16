@@ -221,7 +221,7 @@ function arenaQuests(){const A=activeQuests().filter(q=>q.loc&&['win','crits','b
 function viewArena(){
   if(!state.opps.length)rollOpps();
   const bOff=Math.max(dist().off,activeQuests().some(q=>q.goal&&q.goal.boss&&q.goal.higher&&(!q.goal.at||q.goal.at===p.loc)&&!qDone(q))?0:-9);
-  if(!state.boss||state.boss.loc!==p.loc||state.boss.lvl!==p.lvl+bOff){{const U=state.oppFaces||new Set(state.opps.map(faceKey));state.boss=makeEnemy(p.lvl+bOff,true);for(let i=0;i<20&&U.has(faceKey(state.boss));i++)state.boss=makeEnemy(p.lvl+bOff,true);}state.boss.loc=p.loc;state.boss.place=pick(dist().places);}
+  if(!state.boss||state.boss.loc!==p.loc||state.boss.lvl!==p.lvl+bOff){{const U=state.oppFaces||new Set(state.opps.map(faceKey));state.boss=makeArenaEnemy(p.lvl+bOff,true);for(let i=0;i<20&&U.has(faceKey(state.boss));i++)state.boss=makeArenaEnemy(p.lvl+bOff,true);}state.boss.loc=p.loc;state.boss.place=pick(dist().places);}
   const low=p.hp<maxHp()*.3&&!p.inst;preloadFighters([...state.opps,state.boss]);
   return `<div class="row" style="margin-bottom:12px"><h2 class="grow">${TX.t('render.viewArena')} ${dist().ring}</h2><button class="btn sm" data-act="reroll">${TX.t('render.viewArena.2')}</button></div>
   ${low?`<p class="panel" style="border-color:#6e2e27">${TX.t('render.viewArena.3')}</p>`:''}

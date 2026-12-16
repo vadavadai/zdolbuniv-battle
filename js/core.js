@@ -180,6 +180,7 @@ function recoverUntil(now){
 }
 
 // ---------- Суперники ----------
+const makeArenaEnemy=(lvl,boss=false,opts={})=>makeEnemy(lvl,boss,{...opts,arena:true});
 function makeEnemy(lvl,boss,o={}){
   lvl=Math.max(1,lvl);
   const archName=o.arch||pick(Object.keys(ARCH));
@@ -199,7 +200,7 @@ function makeEnemy(lvl,boss,o={}){
     equip[slot]=pick(c).id;
   }
   const e={name:o.name||(boss?bossName():freshName()),
-    lvl,base,equip,boss:!!boss,arch:o.name?(o.mirror?'Дзеркало':'Сюжет'):boss?'Авторитет':archName,hpMul:(o.hpMul||(boss?1.2:1))*(o.name?1:1+late*.08),
+    lvl,base,equip,boss:!!boss,arch:o.name?(o.mirror?'Дзеркало':'Сюжет'):boss?'Авторитет':archName,hpMul:(o.hpMul||(boss?1.2:1))*(o.name?1:1+late*(o.arena ? .06 : .08)),
     hue:o.name==='Бос'?8:rndi(360),ai:o.ai||null,critB:o.critB||0,dodgeB:o.dodgeB||0,rage:!!o.rage,bond:!!o.bond,ally:o.ally||'',story:o.story||null,cls:o.mirror?null:archName,say:o.say||null,liar:!!o.liar,look:o.look||null,inst:o.inst||null};
   if(!o.name&&FEM_SPR[e.arch]&&Math.random()<.2){e.fem=1;e.name=freshName(1);}
   e.hp=derive(e).maxHp;return e;

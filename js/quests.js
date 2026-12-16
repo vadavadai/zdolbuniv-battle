@@ -205,11 +205,11 @@ const COLIAD=()=>{const d=new Date(),m=d.getMonth(),day=d.getDate();return (m===
 // обличчя суперника: щоб у четвірці не було двох однакових портретів чи спрайтів
 const faceKey=e=>{const ch=champOf(e);if(ch!=null)return 'c'+ch;const r2=rpt2Of(e);if(r2!=null)return 'b'+r2;const r=rptOf(e);return r!=null?'a'+r:'s'+look(e,'e').spr;};
 function rollOpps(){const l=p.lvl,D=dist(),used=new Set(),uniq=f=>{let e=f();for(let i=0;i<20&&used.has(faceKey(e));i++)e=f();used.add(faceKey(e));return e;},
-  mk=o=>{const e=uniq(()=>makeEnemy(Math.max(1,l+o+D.off),false,D.arch?{arch:pick(D.arch)}:{}));e.place=pick(D.places);return e;};
-  state.opps=[l===1&&D.off<=0?uniq(()=>makeEnemy(1)):mk(-1),mk(0),mk(1)];state.oppFaces=used;
-  if(COLIAD()&&p.loc==='center'&&p.lvl>=8&&!(p.eggs||[]).includes('coliad')&&Math.random()<.5){const e=makeEnemy(l+1,true,{name:'Колядник на Харлєї',arch:'Гопнік',say:[TX.t('quests.rollOpps.say'),TX.t('quests.rollOpps.say.2'),TX.t('quests.rollOpps.say.3')],look:{spr:'gop4',filter:'grayscale(.3) hue-rotate(-30deg) brightness(1.1)',k:1.15}});e.arch=TX.t('quests.rollOpps');e.coliad=1;e.place=TX.t('quests.rollOpps.2');state.opps[0]=e;}
+  mk=o=>{const e=uniq(()=>makeArenaEnemy(Math.max(1,l+o+D.off),false,D.arch?{arch:pick(D.arch)}:{}));e.place=pick(D.places);return e;};
+  state.opps=[l===1&&D.off<=0?uniq(()=>makeArenaEnemy(1)):mk(-1),mk(0),mk(1)];state.oppFaces=used;
+  if(COLIAD()&&p.loc==='center'&&p.lvl>=8&&!(p.eggs||[]).includes('coliad')&&Math.random()<.5){const e=makeArenaEnemy(l+1,true,{name:'Колядник на Харлєї',arch:'Гопнік',say:[TX.t('quests.rollOpps.say'),TX.t('quests.rollOpps.say.2'),TX.t('quests.rollOpps.say.3')],look:{spr:'gop4',filter:'grayscale(.3) hue-rotate(-30deg) brightness(1.1)',k:1.15}});e.arch=TX.t('quests.rollOpps');e.coliad=1;e.place=TX.t('quests.rollOpps.2');state.opps[0]=e;}
   const tq=SIDE.find(s=>p.q.thief&&p.q.thief[s.id]&&s.goal.to===p.loc&&p.q.taken.includes(s.id)&&!p.q.done.includes(s.id));
-  if(tq){const e=makeEnemy(l,false,{});e.name=p.q.thief[tq.id];e.thief=tq.id;e.place=TX.t('quests.rollOpps.3');state.opps[0]=e;}
+  if(tq){const e=makeArenaEnemy(l,false,{});e.name=p.q.thief[tq.id];e.thief=tq.id;e.place=TX.t('quests.rollOpps.3');state.opps[0]=e;}
   const rv=RIVALS.filter(r=>l>=r.lvl&&!owned(SETI[r.drop])&&RIV_LOC[r.drop]===p.loc);
-  if(rv.length&&Math.random()<(p.loc==='negry'?.5:.35)){const r=pick(rv),e=makeEnemy(Math.max(l,r.lvl),true,{name:r.name,arch:r.arch});e.arch=TX.t('quests.rollOpps.4');e.drop=SETI[r.drop];e.place=pick(D.places);state.opps[2]=e;}}
+  if(rv.length&&Math.random()<(p.loc==='negry'?.5:.35)){const r=pick(rv),e=makeArenaEnemy(Math.max(l,r.lvl),true,{name:r.name,arch:r.arch});e.arch=TX.t('quests.rollOpps.4');e.drop=SETI[r.drop];e.place=pick(D.places);state.opps[2]=e;}}
 
