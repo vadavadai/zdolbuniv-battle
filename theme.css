@@ -647,3 +647,29 @@ body:has(.scene.cf) #godb{top:10px;bottom:auto}
 .ecol:last-child .eyeb::after{left:auto;right:calc(100% + 7px)}
 @media (hover:hover){.eyeb:hover::after{display:block}}
 .eyeb:focus-visible::after{display:block}
+
+.cf-panel.cf-loading > :not(.cf-bg){visibility:hidden;animation-play-state:paused}
+
+/* Підсумок завдання після катсцени */
+.qmsg.qbg{background:linear-gradient(rgba(8,6,5,.5),rgba(8,6,5,.68)),var(--qbg) center/cover no-repeat;backdrop-filter:none}
+.qmsgp{display:flex;flex-direction:column;gap:12px;width:100%;max-width:460px;max-height:100%;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.qmsgp .btn.main{align-self:flex-start}
+
+/* Комплекти речей */
+.kitrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kit{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--line);border-radius:8px;min-width:0}
+.kit.on{border-color:var(--brass)}
+.kit.empty{align-items:flex-start;justify-content:space-between;border-style:dashed}
+.kit>b{font:700 12px var(--f-mono,monospace);color:var(--muted)}
+.kitic{display:flex;flex-wrap:wrap;gap:3px}
+.kitic .ic{width:26px;height:26px;padding:0}
+.kitic .ilvl{display:none}
+.kitic .miss{opacity:.3}
+.kitst{display:flex;flex-direction:column;font-size:12px;line-height:1.35}
+.kitst small{margin-left:4px;font-size:11px}.kup{color:#8fd27a}.kdown{color:#e08a6f}
+.kit .btn.sm{padding:4px 8px;font-size:12px}
+@media (max-width:640px){.kitrow{grid-template-columns:1fr}.kit{flex-direction:row;flex-wrap:wrap;align-items:center}.kitst{flex-direction:row;gap:8px}}
+.kitt{all:unset;cursor:pointer;font:700 13px var(--f-head,inherit);color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.kitt span{color:var(--muted);font-size:11px}.kitt:hover span,.kitt:focus-visible span{color:var(--brass)}
+.kitt:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.kitnm{display:flex;gap:4px}.kitnm input{min-width:0;flex:1;font-size:13px;padding:3px 6px}

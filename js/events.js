@@ -63,6 +63,11 @@ document.addEventListener('click',async ev=>{
     case'mtitle':{state.mt=(state.mt||0)+1;if(state.mt>=7){state.mt=0;if(!egg('map',TX.t('egg.map.title'),TX.t('egg.map.text'),{item:EGGI.card})){toast(TX.t('events.events.18'));}render();}break;}
     case'inst':instStart(k);break;case'instgo':instGo();break;case'instquit':instQuit();break;case'instpot':instPot();break;
     case'equipset':state.sel=null;equipSet(k);break;
+    case'kitwear':wearKit(+k);break;
+    case'kitname':state.kitEdit=+k;render();setTimeout(()=>{const f=$('kitnm');if(f){f.focus();f.select();}},0);break;
+    case'kitnameok':{const n=+k,f=$('kitnm'),v=f?f.value.trim().slice(0,24):'';if(p.kits&&p.kits[n]){if(v)p.kits[n].name=v;else delete p.kits[n].name;}state.kitEdit=null;save();render();break;}
+    case'kitsave':{const n=+k;p.kits=p.kits||[null,null,null];if(p.kits[n]&&state.kitAsk!==n){state.kitAsk=n;render();break;}
+      state.kitAsk=null;p.kits[n]={...p.equip,name:p.kits[n]?.name};toast('Комплект '+(n+1)+' збережено');save();render();break;}
     case'sel':{const [t,...r]=k.split(':'),key=r.join(':');state.sel=state.sel&&state.sel.t===t&&state.sel.k===key?null:{t,k:key};if(t==='b'){p.seen=p.seen||[];if(!p.seen.includes(key))p.seen.push(key);}
       closePops();b.classList.add('nohov');b.addEventListener('mouseleave',()=>b.classList.remove('nohov'),{once:true});if(state.sel){b.classList.add('on');const nw=b.querySelector('.bnew');if(nw)nw.remove();b.insertAdjacentHTML('beforeend',`<div class="epop ${t==='b'||t==='q'?'bpop':''}" data-act="pop">${selDetail()}</div>`);placePop();}break;}
     case'bagf':state.bagF=k;state.sel=null;render();break;
@@ -90,9 +95,9 @@ document.addEventListener('click',async ev=>{
     case'cons':{const c=CONS[k],pr=c.pr(p.lvl),fx=c.now?[]:(c.fx||[k]);p.buffs=p.buffs||{};if(p.gold<pr||(c.now?!(p.tired>0):fx.every(x=>p.buffs[x])))return;p.gold-=pr;fx.forEach(x=>p.buffs[x]=1);if(c.tired)addTired(-c.tired);toast(c.now?TX.t('events.events.25', [c.n]):TX.t('events.events.26', [c.n]));save();render();break;}
     case'buyrare':{const R=p.rare&&ITEMS[p.rare.id];if(!R||p.rare.sold)return;const pr=Math.round(R.price*1.5);if(p.gold<pr)return;p.gold-=pr;p.bag.push(R.id);p.rare.sold=true;toast(TX.t('events.events.27', [R.name]));save();render();break;}
     case'scnext':{const sc=state.scene;if(!sc)break;const frs=scFr(sc);
-      if(sc.i<frs.length-1){const from=sc.i++;if(!comicStep($('app'),sc,from))render();}else{if(!sc.frames)p.seenAct=sc.act;state.scene=null;save();render();}break;}
+      if(sc.i<frs.length-1){const from=sc.i++;if(!comicStep($('app'),sc,from))render();}else{if(!sc.frames)p.seenAct=sc.act;if(p.q.msg)p.q.msg.bg=sceneEndBg(sc);state.scene=null;save();render();}break;}
     case'scskip':if(state.scene){const sc=state.scene;if(!sc.frames)p.seenAct=sc.act;
-      else if(sc.ending&&!scFr(sc)[sc.i].end){sc.i=scFr(sc).length-1;render();break;}state.scene=null;save();render();}break;
+      else if(sc.ending&&!scFr(sc)[sc.i].end){sc.i=scFr(sc).length-1;render();break;}if(p.q.msg)p.q.msg.bg=sceneEndBg(sc);state.scene=null;save();render();}break;
     case'replayend':state.scene={cut:'end',i:0,frames:endingCut(),act:9,ending:1};render();break;
     case'chest':if(state.fight&&!state.fight.chestOpen){const F0=state.fight;F0.chestShow=true;if(REDUCED){F0.chestOpen=true;F0.chestFx=1;render();break;}F0.chestOpen='shake';render();setTimeout(()=>{if(state.fight===F0&&F0.chestOpen==='shake'){F0.chestOpen=true;render();if(navigator.vibrate)try{navigator.vibrate(F0.over&&ITEMS[F0.over.loot].rar==2?[60,40,120]:40)}catch(e){}setTimeout(()=>{F0.chestFx=1;},1700);}},950);}break;
     case'chestclose':if(state.fight){state.fight.chestShow=false;state.fight.chestFx=1;render();}break;
@@ -109,7 +114,7 @@ document.addEventListener('click',async ev=>{
     case'newbout':state.bout=makeBout();render();break;
     case'ev':evAct(+i);break;
     case'evok':state.tev=null;render();break;
-    case'flee':if(!state.fight.over){finish('lose');Stage.q=[];Stage.onDone=null;state.fight.shown=true;render();save();}break;
+    case'flee':if(!state.fight.over){state.fight.fled=1;finish('lose');Stage.q=[];Stage.onDone=null;state.fight.shown=true;render();save();}break;
     case'fnext':{const F=state.fight;if(!F||!F.over)break;const o=F.over;let e=null;
       if(o.ins&&o.ins.next&&p.inst)e=instFoe(p.inst.k,p.inst.stage);else if(o.zs&&o.zs.next){const Z=sabSt(),S=SAB[Z.i];if(S)e=sabFoe(S,Z.f);}else if(o.ks&&o.ks.next){const S=kiaCur();if(S&&kiaFoes(S))e=kiaFoe(S);}
       if(!e)break;if(p.hp<maxHp()*.3&&!e.inst){toast(TX.t('events.events.34'));break;}state.fight=null;save();startFight(e);break;}
@@ -125,6 +130,7 @@ document.addEventListener('mouseover',ev=>{if(matchMedia('(hover:none)').matches
 document.addEventListener('click',ev=>{if(!matchMedia('(hover:none)').matches)return;const r=ev.target.closest&&ev.target.closest('.irow');const was=r&&r.classList.contains('tipon');document.querySelectorAll('.irow.tipon').forEach(x=>x.classList.remove('tipon'));if(!r||was||r.matches('.etile,.btile')||!r.querySelector('.tipbox')||ev.target.closest('button,[data-act]:not(.irow)'))return;r.classList.add('tipon');placeTip(r);});
 document.addEventListener('focusin',ev=>{const w=ev.target.closest&&ev.target.closest('.icw');if(w)placeTip(w.closest('.irow'));});
 document.addEventListener('keydown',ev=>{
+  if(ev.target&&ev.target.id==='kitnm'){if(ev.key==='Enter'){ev.preventDefault();document.querySelector('[data-act="kitnameok"]')?.click();}else if(ev.key==='Escape'){state.kitEdit=null;render();}return;}
   if(state.screen!=='fight'||!state.fight||state.fight.over||Stage.busy()||ev.target.tagName==='INPUT')return;
   const s=state.fight.sel,key=ev.key.toUpperCase();
   if(/^[1-5]$/.test(key)){s.atk=+key-1;s.potion=false;render();}
@@ -191,6 +197,7 @@ if(p&&p.gen&&p.pv!==2){for(const g of p.gen){const b=Object.values(ITEMS).find(i
 if(p&&!p.gv){p.talents=[];p.moves=[];p.talentOffer=null;p.gv=2;}if(p&&!p.moves)p.moves=[];if(p&&p.talents)talSync();
 if(p){if(p.bag&&p.equip)for(const k in WARD_I){const nw=WARD_I[k],old=WARD_OLD[k];p.bag=p.bag.map(x=>x===old?nw:x);for(const sl in p.equip)if(p.equip[sl]===old){p.equip[sl]=null;if(!p.equip.charm)p.equip.charm=nw;else p.bag.push(nw);}}if(p.sg&&!p.sgv){for(const k in p.sg){const m=STIER[k]?gMax(k):0;while(p.sg[k]>m){p.sg[k]--;const C=FORGE_OLD[p.sg[k]];if(C){p.mat=(p.mat||0)+C.mat;p.gold+=C.gold;}}}p.sgv=1;}applySetGrades(p.sg);if(p.q)skipMain();p.bag=(p.bag||[]).filter(id=>ITEMS[id]||(p.gen||[]).some(g=>g.id===id));for(const k in p.equip){const id=p.equip[k];if(id&&!ITEMS[id]&&!(p.gen||[]).some(g=>g.id===id))p.equip[k]=null;}if(!p.q)p.q=initQ();if(!p.q.taken)p.q.taken=SIDE.filter(s=>/^s\d+$/.test(s.id)&&p.lvl>=s.lvl&&!p.q.done.includes(s.id)).map(s=>s.id);if(!p.qi)p.qi={};if(!p.seen)p.seen=[...p.bag];if(p.streak==null)p.streak=0;if(!p.talents)p.talents=[];if(!p.tal3){p.talents=[];p.talentOffer=null;p.tal3=1;p.tal4=1;}if(!p.tal4){const a=p.talents[3],b=p.talents[4],rest=p.talents.slice(5);if(a){p.talents=p.talents.slice(0,3);if(b)p.talents.push(b,a,...rest);}p.tal4=1;}talSync();if(!p.gen)p.gen=[];p.gen.forEach(it=>{const nb=RENAME[it.base];if(nb){it.name=it.name.replace(it.base,nb);it.base=nb;}ITEMS[it.id]=it;});if(p.seenAct==null)p.seenAct=sceneAct()-1;if(!p.buffs)p.buffs={};retroSets();if(!p.loc||!DIST[p.loc])p.loc='center';recoverUntil(Date.now());state.screen='city';rollOpps();}
 if(p&&!p.rh)p.rh=[];
+if(p&&!p.kits)p.kits=[null,null,null];
 if(p&&!p.hide)p.hide={charm:1}; // артефакт за замовчуванням не видно на персонажі
 if(p&&p.qi){if(p.qi.karbkia){delete p.qi.karbkia;p.qi.basswar=1;}if(p.qi.karbcit){delete p.qi.karbcit;p.qi.bassiba=1;}}
 if(p&&!p.kia)p.kia={s:0,f:0,ch:null,fl:{},d:0};

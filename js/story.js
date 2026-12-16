@@ -395,10 +395,23 @@ function outroFrames(q){const t=tx(q.outro);if(!t||t.indexOf('«')<0)return [];c
     if(/блокнот|повідомлен|переписк|логах|записк|напис/.test(ls)){fr.push({t:'«'+s+'»'});return;}
     const me=/(?:^|[.!?…—]\s*)Я ([А-ЯІЇЄҐ][а-яіїєґ’]+)/.exec(TX.canonical(s)),self=me&&NM.find(n=>n===me[1]);
     let who=self||findIn(ls,1)||(/(^|\s)Ти\s/.test(ls)?'Ти':null)||OUTRO_WHO[q.id]||findIn(prev,0)||last||foe||q.who;who=NM.find(n=>who.includes(n))||who;
-    last=who;fr.push({who,t:s});});
+    last=who;
+    // Ремарка всередині репліки («Питання? — хлопець поправляє пучок. — Далі»): окремий кадр оповіді.
+    const rm=/^(.+?[.!?…]) — ([^«»]+?[.!?…]) — (.+)$/.exec(s);
+    if(rm){fr.push({who,t:rm[1]},{t:rm[2][0].toUpperCase()+rm[2].slice(1)},{who,t:rm[3]});return;}
+    fr.push({who,t:s});});
   if(!fr.some(f=>f.who))return [];
   return ['m1','m2','m27h'].includes(q.id)?comicBeats(q.id,fr):fr;}
-function cutAfter(q,fight){const of=fight?outroFrames(q):[];if(of.length&&p.q.msg)p.q.msg.text='';let fr=of.concat(CUTS[q.id]?CUTS[q.id]():[]);const fin=storyDone()&&!p.endSeen;if(fin){fr=fr.concat(endingCut());p.endSeen=1;p.seenAct=9;}
+// Фінал завдання й окрема катсцена показують ту саму мить. Зшиваємо їх в одну сцену,
+// інакше маска чи сейф з'являються двічі. o — кадри фіналу, c — кадри з CUTS.
+const CUT_MIX={
+  m20:{n:[2,3],mix:(o,c)=>[c[0],o[0],c[1],c[2],o[1]]},
+  m23:{n:[3,4],mix:(o,c)=>[{...o[0],bg:c[0].bg,in:c[0].in},o[1],c[0],c[1],c[2],c[3],o[2]]},
+  m35:{n:[3,3],mix:(o,c)=>[c[0],o[0],c[1],c[2],o[1],o[2]]},
+};
+function cutFrames(q,of){const c=CUTS[q.id]?CUTS[q.id]():[],M=CUT_MIX[q.id];
+  return M&&of.length===M.n[0]&&c.length===M.n[1]?M.mix(of,c):of.concat(c);}
+function cutAfter(q,fight){const of=fight?outroFrames(q):[];if(of.length&&p.q.msg)p.q.msg.text='';let fr=cutFrames(q,of);const fin=storyDone()&&!p.endSeen;if(fin){fr=fr.concat(endingCut());p.endSeen=1;p.seenAct=9;}
   if(fr.length)state.scene={cut:q.id,i:0,frames:fr,act:fin?9:q.act,ending:fin};}
 function creditsView(){const a=Object.keys(FLAG_TXT).filter(k=>p.q.flags[k]&&FLAG_TXT[k][p.q.flags[k]]).map(k=>FLAG_TXT[k][p.q.flags[k]]);
   return `<div class="scene cine credits${state.scene&&state.scene.sh?' still':''}" role="dialog" aria-label="Кінець"><div class="scbg">${actImg(9)}</div><div class="crin">
@@ -485,7 +498,8 @@ function comicPreload(sc){
   const {f,emo}=comicSetup({...sc,i}),who=f.who||f.focus;
   if(!who||f.plate)return '';
   const id=comicId(who,emo,sc.appearance);
-  return comicHD.has(id)?`<img class="cf-preload" hidden fetchpriority="low" src="${comicSource(id)}" alt="">`:'';
+  if(!comicHD.has(id))return `<template class="cf-preload"><div hidden class="cf-actor">${comicAtlasPortrait(who,emo,sc.appearance)}</div></template>`;
+  return `<img class="cf-preload" hidden fetchpriority="auto" src="${comicSource(id)}" alt="">`;
 }
 function comicAtlasPortrait(who,emo,appearance){
   const hero=who==='Ти', fixed=FIX_PT[who]??comicStandins[who];
@@ -521,19 +535,19 @@ const comicCues={
   m7:['','smile','serious'],m8:['neutral','','serious'],a3:['serious','smirk'],m9:['','serious'],m11z:['','serious'],
   a4:['serious','smirk'],m12:['','serious'],m14:['shout'],
   a5:['serious','smirk'],m18:['serious'],m19:['sad','sad'],
-  m20:['','serious','','shock','serious'],a6:['serious','serious'],
+  m20:['','','shock','serious','serious'],a6:['serious','serious'],
   m21:['','serious'],m21w:['serious'],m22r:['','angry'],
-  m23:['','smirk','','','smirk','question','angry'],a7:['smirk','question'],
+  m23:['','smirk','','smirk','question','angry',''],a7:['smirk','question'],
   m24:['','serious'],m25f:['','serious'],m27h:['serious','serious','serious'],m27w:['','serious'],
   m28:['','','smirk'],m29:['smirk','serious'],m30r:['','shout'],
   a8:['smile','smirk','shout'],m30j:['','serious'],m31r:['','smirk'],
-  m32:['','smile'],m33:['','serious'],m34:['','shout'],m35:['','neutral','','','question','serious'],
+  m32:['','smile'],m33:['','serious'],m34:['','shout'],m35:['','','question','serious','neutral',''],
   m36r:['','serious'],m37b:['','serious'],a9:['smile','smile']
 };
 const comicFocus={
   m4:{0:'Сєрьога'},m5:{0:'Едік'},m6a:{0:'Боржник'},m6b:{2:'Юра'},m9:{0:'Назарчік'},
   m19:{0:'Сєрий'},m22r:{0:'Кум'},m23:{0:'Бос'},m25f:{0:'Кабан'},m27h:{0:'Тоха'},
-  m33:{0:'Анатоліч'},m34:{0:'Мякіш'},m35:{0:'Некроз'}
+  m33:{0:'Анатоліч'},m34:{0:'Мякіш'},m35:{1:'Некроз'}
 };
 function comicDirect(sc,frames,n){
   const f=frames[n],key=sc.cut||'a'+sc.act;
@@ -635,14 +649,19 @@ function comicStep(root,sc,from){
   fitComic(scene);
   return true;
 }
+function comicBgSrc(sc,f,preview=false){
+  const place=f.location;
+  const art=place==='gazotron-am'?place:f.art&&!f.bg?f.art:preview&&comicLocations.includes(place)?place:({pidval:'gym',malva:'malva'})[place];
+  return art?'assets/bg/comic/'+art+'.webp':place?bgPath(place):BANNER[sc.act]||BANNER[1];
+}
+// Фон, на якому закінчилась катсцена завдання: під ним покажемо вікно з нагородою.
+function sceneEndBg(sc){try{return sc.cut&&sc.cut!=='end'?comicBgSrc(sc,comicSetup(sc).f):null}catch(e){return null}}
 function comicFrame(sc,preview=false){
   const frames=scFr(sc),last=sc.i===frames.length-1;
   const {f,first,series,alt,plan,emo}=comicSetup(sc);
   const {shot,side,impact}=plan;
   const subject=f.who||f.focus;
-  const place=f.location;
-  const art=place==='gazotron-am'?place:f.art&&!f.bg?f.art:preview&&comicLocations.includes(place)?place:({pidval:'gym',malva:'malva'})[place];
-  const bg={in:f.in,src:art?'assets/bg/comic/'+art+'.webp':place?bgPath(place):BANNER[sc.act]||BANNER[1]};
+  const bg={in:f.in,src:comicBgSrc(sc,f,preview)};
   const title=sc.lbl || (sc.cut?MAIN.find(q=>q.id===sc.cut)?.title:null) || ACTS[sc.act] || TX.t('story.comicFrame');
   const actor=subject&&!f.plate?`<div class="cf-actor" role="img" aria-label="${esc(subject)}">${comicPortrait(subject,emo,sc.appearance)}</div>`:'';
   const key=preview?'data-demo':'data-act';
@@ -666,6 +685,20 @@ function comicOutline(svg){
   const w=svg.clientWidth,h=svg.clientHeight;
   if(!w||!h)return;
   const right=!!svg.closest('.cf-r'), mobile=matchMedia('(max-width:760px) and (orientation:portrait), (max-aspect-ratio:1/1)').matches;
+  // Прив’язка до портрета без урахування анімації входу.
+  const line=svg.parentElement,panel=line.closest('.cf-panel'),actor=panel?.querySelector('.cf-actor');
+  if(actor&&!mobile){
+    const W=panel.clientWidth,H=panel.clientHeight,S=actor.offsetWidth;
+    const center=actor.offsetLeft+S/2;
+    const gap=S*.29+Math.min(44,W*.04);
+    const left=right?center-gap-w:center+gap;
+    const top=actor.offsetTop+S*.35-h*.62;
+    line.style.left=Math.round(Math.max(.04*W,Math.min(W*.96-w,left)))+'px';
+    line.style.top=Math.round(Math.max(.055*H,Math.min(.91*H-h,top)))+'px';
+  }else{
+    line.style.removeProperty('left');
+    line.style.removeProperty('top');
+  }
   const r=Math.min(h*.38,w*.18,parseFloat(getComputedStyle(svg).fontSize)*1.15);
   const l=Math.min(38,innerWidth*(mobile?.063:.037),h*.36);
   const b=Math.min(l*.32,(h-2*r)*.43), y=Math.min(h-r-b,h*.62), x=Math.min(w-r-l*.32,w*.69);
@@ -678,11 +711,62 @@ function comicOutline(svg){
   path.setAttribute('stroke-width',mobile?2.8:3.6);
   path.setAttribute('transform',right?'translate('+w+' 0) scale(-1 1)':'');
 }
-const comicObserver=new ResizeObserver(entries=>entries.forEach(e=>comicOutline(e.target)));
+const comicObserver=new ResizeObserver(entries=>{
+  for(const e of entries){
+    const svg=e.target.matches('svg')?e.target:e.target.querySelector('.cf-say:not(.cf-leaving) svg');
+    if(svg)comicOutline(svg);
+  }
+});
+// Використовуємо саме URL атласу з CSS, включно з версією кешу.
+function comicAtlasImage(face){
+  const bg=getComputedStyle(face).backgroundImage;
+  if(!bg.startsWith('url("'))return null;
+  const image=new Image();
+  image.src=bg.slice(5,-2);
+  return image;
+}
+function comicReady(root){
+  const panel=root.querySelector('.cf-panel'),actor=panel?.querySelector('.cf-actor');
+  const preload=root.querySelector('template.cf-preload')?.content.firstElementChild;
+  if(preload&&panel){
+    panel.append(preload);
+    comicAtlasImage(preload.firstElementChild);
+    preload.remove();
+  }
+  const face=actor?.firstElementChild;
+  if(!face||face.dataset.checked)return;
+  panel.classList.remove('cf-loading');
+  face.dataset.checked='1';
+  const hd=face.matches('img.cf-hd'),image=hd?face:comicAtlasImage(face);
+  if(!image||image.complete)return;
+  const token=Symbol();
+  panel.comicLoad=token;
+  panel.classList.add('cf-loading');
+  function show(){
+    if(panel.comicLoad===token)panel.classList.remove('cf-loading');
+  }
+  // Помилка мережі не повинна блокувати читання репліки.
+  const limit=setTimeout(show,4000);
+  const ready=()=>{clearTimeout(limit);show()};
+  image.addEventListener('load',ready,{once:true});
+  image.addEventListener('error',ready,{once:true});
+  if(hd)setTimeout(()=>{
+    if(!face.isConnected||image.complete)return;
+    const fallback=face.nextElementSibling?.content?.firstElementChild?.cloneNode(true);
+    if(!fallback)return;
+    fallback.setAttribute('aria-hidden','true');
+    actor.append(fallback);
+    const atlas=comicAtlasImage(fallback);
+    if(atlas)atlas.decode().then(ready,()=>{});
+    image.addEventListener('load',()=>fallback.remove(),{once:true});
+    image.addEventListener('error',()=>fallback.remove(),{once:true});
+  },90);
+}
 function fitComic(root=document){
   comicObserver.disconnect();
   const svg=root.querySelector('.cf-say:not(.cf-leaving) svg');
-  if(svg){comicOutline(svg);comicObserver.observe(svg);}
+  comicReady(root);
+  if(svg){comicOutline(svg);comicObserver.observe(svg);comicObserver.observe(svg.closest('.cf-panel'));}
 }
 // Перегляд лише на локальному сервері. Варіанти не змінюють прапорці гравця.
 function comicReel(){

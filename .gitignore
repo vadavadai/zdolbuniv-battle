@@ -4,6 +4,7 @@ Thumbs.db
 # робочі файли (промпти, референси, превʼю) — тільки локально
 *.md
 !README.md
+!AGENTS.md
 icons_order.json
 icon_style_ref.png
 fix_icons.png

@@ -32,7 +32,8 @@ const TX=(()=>{
 })();
 // Кожен розділ зберігається одним документом. Історію гра не читає.
 const TextStore=(()=>{
- const cacheKey='zdolbuniv.texts.v1',groups=['story','quests','items','other','words'];
+ // v1 тримав повну копію текстів і ховав нові тексти з коду. v2 тримає лише правки.
+ const cacheKey='zdolbuniv.texts.v2',groups=['story','quests','items','other','words'];
  const base={...TX_BASE};
  for(const [key,forms] of Object.entries(TX_WORDS))for(const [c,v] of Object.entries(forms))base['word.'+key+'.'+c]=v;
  function group(id){
@@ -89,7 +90,7 @@ const TextStore=(()=>{
    if(groups.some(k=>!docs[k].rev))return false;
    const values=merge(docs);
    apply(values);
-   try{if(typeof GameTab!=="undefined"&&!GameTab.active())return false;localStorage.setItem(cacheKey,JSON.stringify(values))}catch{}
+   try{if(typeof GameTab!=="undefined"&&!GameTab.active())return false;localStorage.setItem(cacheKey,JSON.stringify(Object.assign({},...groups.map(k=>docs[k].values))));localStorage.removeItem('zdolbuniv.texts.v1')}catch{}
    return true;
   }catch{return false}
  }

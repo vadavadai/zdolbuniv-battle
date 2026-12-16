@@ -185,6 +185,8 @@ function finish(res){
     if(!setDrop&&e.boss&&!e.story&&!e.drop&&e.league==null&&p.loc==='negry'&&afterGucal()){const miss=[SETI.crownHelm,SETI.crownWeapon,SETI.crownArmor].filter(id=>!owned(id));if(miss.length&&Math.random()<.12){const c=pick(miss);p.bag.push(c);setDrop=c;}}
     if(!setDrop&&!e.story&&e.boss&&p.loc==='tsshk'&&p.lvl>=9&&!owned(SETI.kachTank)&&Math.random()<.15){p.bag.push(SETI.kachTank);setDrop=SETI.kachTank;}
     if(!setDrop&&!e.story){const c=p.loc==='posyolok'?SETI.secondHat:p.loc==='bazar'?SETI.secondSweater:null;if(c&&!owned(c)&&p.lvl>=2&&Math.random()<.08){p.bag.push(c);setDrop=c;}}}
+  // Хто здається, той іде побитим і втомленим, без досвіду.
+  else if(F.fled){p.losses++;p.streak=0;}
   else{xp=Math.max(1,Math.round((25+12*e.lvl)*mult*.02));p.losses++;p.streak=0;p.lstreak=(p.lstreak||0)+1;
     if(p.lstreak>=5){p.buffs=p.buffs||{};p.buffs.rage=1;p.buffs.whet=1;egg('loser',TX.t('egg.loser.title'),TX.t('egg.loser.text'),{potions:2});}}
   if(res==='win')p.lstreak=0;
@@ -196,9 +198,11 @@ function finish(res){
   const zs=e.sab?sabAfter(F,res):null,ks=e.kia?kiaAfter(F,res):null;
   if(hasT('scholar'))xp=Math.round(xp*1.15);if(hasT('gold'))gold=Math.round(gold*1.5);if(hasT('local')&&p.loc!=='center'&&!e.inst)gold=Math.round(gold*1.2);
   let stolen=0;if(res==='win'&&F.lfx&&F.lfx.steal&&gold>0){stolen=Math.max(1,Math.round(gold*F.lfx.steal));gold-=stolen;}
+  let fleeHp=0,fleeTired=0;
+  if(F.fled){const was=Math.max(0,p.hp),t0=p.tired||0;p.hp=Math.max(1,Math.min(was,was-Math.round(derive(p).maxHp*.35)));fleeHp=Math.round(was-p.hp);addTired(15);fleeTired=Math.round((p.tired||0)-t0);}
   addTired(7);advT(30);p.hp=Math.max(0,p.hp);p.gold+=gold;
   const qs=questEvents(F,res);
   const ups=gainXp(xp);
-  F.over={res,xp,gold,stolen,ups,qs,loot,setDrop,forged,fgd,matDrop,lg,ins,qiF,del,zs,ks,trialLost:res!=='win'&&!!e.trial};
+  F.over={res,xp,gold,fleeHp,fleeTired,fled:!!F.fled,stolen,ups,qs,loot,setDrop,forged,fgd,matDrop,lg,ins,qiF,del,zs,ks,trialLost:res!=='win'&&!!e.trial};
 }
 

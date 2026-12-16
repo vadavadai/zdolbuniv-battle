@@ -8,7 +8,7 @@ if(location.hostname==='127.0.0.1'){
 }
 </script>
 <title>Тексти · Битва за Здолбунів</title>
-<link rel="stylesheet" href="style.css?v=44"><link rel="stylesheet" href="theme.css?v=91">
+<link rel="stylesheet" href="style.css?v=44"><link rel="stylesheet" href="theme.css?v=95">
 <link rel="stylesheet" href="admin.css?v=1"></head>
 <body id="studio">
 <header><strong>ЗДОЛБУНІВ <i>/</i> Тексти</strong><span id="status" role="status">Підключення…</span><button id="logout" hidden>Вийти</button></header>
@@ -20,7 +20,7 @@ if(location.hostname==='127.0.0.1'){
 <label><input type="checkbox" id="changed"> Лише змінені</label>
 <div id="tree"></div></aside>
 <article>
-<div class="line"><small id="path"></small><button id="export">Експорт JSON</button></div>
+<div class="line"><small id="path"></small><span><button id="clean">Прибрати копії вбудованих</button> <button id="export">Експорт JSON</button></span></div>
 <button id="seed" hidden>Опублікувати відсутні розділи</button>
 <h2 id="title"></h2>
 <div class="grid"><section>
@@ -28,26 +28,26 @@ if(location.hostname==='127.0.0.1'){
 <textarea id="input" rows="6" spellcheck="true"></textarea>
 <details><summary>Як вставляти змінні</summary><p>Наприклад, {toha.р} або {г:готовий|готова}. Форми слова за відмінками — н, р, д, з, о, м, к. Числа у фігурних дужках гра заповнює під час події.</p><select id="variables"></select><button id="insert">Вставити</button></details>
 <p id="error" role="alert"></p>
-<div class="line"><button class="primary" id="save">Зберегти</button><button id="undo">Скасувати</button></div>
+<div class="line"><button class="primary" id="save">Зберегти</button><button id="undo">Скасувати</button><button id="builtin">Вбудований текст</button></div>
 <hr><h3>Історія версій</h3><div id="history"></div></section>
 <section><div id="preview"></div>
 <small>Герой</small><p id="male"></p><small>Героїня</small><p id="female"></p>
 </section></div></article>
 </main>
-<script src="js/texts-base.js?v=8"></script>
-<script src="js/texts.js?v=2"></script>
+<script src="js/texts-base.js?v=10"></script>
+<script src="js/texts.js?v=3"></script>
 <script src="js/data.js?v=30"></script>
-<script src="js/story.js?v=54"></script>
+<script src="js/story.js?v=57"></script>
 <script src="js/core.js?v=19"></script>
-<script src="js/quests.js?v=26"></script>
-<script src="js/render.js?v=109"></script>
+<script src="js/quests.js?v=27"></script>
+<script src="js/render.js?v=112"></script>
 <script src="js/raids.js?v=18"></script>
-<script src="js/fight.js?v=16"></script>
+<script src="js/fight.js?v=18"></script>
 <script src="js/laymap.js?v=8"></script>
 <script src="js/gear-adjust.js?v=4"></script>
 <script src="js/stage.js?v=87"></script>
-<script src="js/icons.js?v=29"></script>
+<script src="js/icons.js?v=31"></script>
 <script src="js/kia.js?v=18"></script>
 <script src="js/firebase-config.js?v=1"></script>
-<script src="js/admin.js?v=2"></script>
+<script src="js/admin.js?v=3"></script>
 </body></html>

@@ -33,7 +33,7 @@ function render(){applySetGrades(p&&p.sg);if(p)document.documentElement.classNam
   if(state.screen==='create')a.innerHTML=viewCreate();
   else if(state.screen==='fight'){a.innerHTML=viewHeader(true)+viewFight()+chestOverlay();Stage.attach($('stageHost'));fitStage();}
   else{if(!state.scene&&p.kia&&p.kia.cq)kiaPlay();if(!state.scene&&!p.q.msg&&sceneAct()>(p.seenAct||0))state.scene={act:sceneAct(),i:0};
-    checkEggs();a.innerHTML=viewHeader(false)+viewTabs()+`<div class="citybody">${(MBAR='',viewCity())}</div>`+MBAR+(state.travel?viewTravel():state.scene?viewScene():'')+(!p.cls&&!state.scene&&!state.travel?viewClassModal():'')+(p.cls&&!state.scene&&!state.travel&&!p.q.msg?viewGrowModal():'')+(state.egg&&!state.scene&&!state.travel?viewEgg():'')+(state.eggs&&!state.egg&&!state.scene&&!state.travel?viewEggs():'');if($('doll'))ensureLoop();if(state.scene){fitComic();state.scene.sh=1;}}
+    checkEggs();a.innerHTML=viewHeader(false)+viewTabs()+`<div class="citybody">${(MBAR='',viewCity())}</div>`+MBAR+(state.travel?viewTravel():state.scene?viewScene():'')+(!p.cls&&!state.scene&&!state.travel?viewClassModal():'')+(p.cls&&!state.scene&&!state.travel&&!p.q.msg?viewGrowModal():'')+(p.cls&&!state.scene&&!state.travel&&p.q.msg?viewQuestMsg():'')+(state.egg&&!state.scene&&!state.travel&&!p.q.msg?viewEgg():'')+(state.eggs&&!state.egg&&!state.scene&&!state.travel&&!p.q.msg?viewEggs():'');if($('doll'))ensureLoop();if(state.scene){fitComic();state.scene.sh=1;}}
 }
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600);}
 
@@ -130,11 +130,13 @@ function storyWait(m){
   return LOCK_SAY[[...m.id].reduce((a,c)=>a+c.charCodeAt(0),0)%LOCK_SAY.length];
 }
 const LOCK_SAY=TX.list([()=>TX.t('render.LOCK_SAY'),()=>TX.t('render.LOCK_SAY.2'),()=>TX.t('render.LOCK_SAY.3'),()=>TX.t('render.LOCK_SAY.4')],[0,1,2,3]);
+// Підсумок завдання: вікно поверх кадру, на якому скінчилась катсцена, або поверх затемненого міста.
+function viewQuestMsg(){const m=p.q.msg,bg=m.bg&&/^assets\/[\w\/.-]+$/.test(m.bg)?m.bg:'';
+  return `<div class="modal qmsg${bg?' qbg':''}" role="dialog" aria-label="${esc(m.title||'')}"${bg?` style="--qbg:url('${bg}')"`:''}>
+    <div class="panel pop qmsgp"><div class="lbl">${m.lbl?esc(m.lbl):TX.t('render.viewStory.2')+esc(m.title)}</div>
+      ${m.text?`<p class="say">${m.text}</p>`:''}${m.rw?`<p class="coin">${m.rw}</p>`:''}<button class="btn main" data-act="msgok">${TX.t('render.viewStory')}</button></div></div>`;}
 function viewStory(){
   let h='';
-  if(p.q.msg){const m=p.q.msg;
-    return `<div class="panel pop" style="display:flex;flex-direction:column;gap:12px"><div class="lbl">${m.lbl?esc(m.lbl):TX.t('render.viewStory.2')+esc(m.title)}</div>
-      ${m.text?`<p class="say">${m.text}</p>`:''}${m.rw?`<p class="coin">${m.rw}</p>`:''}<button class="btn main" data-act="msgok" style="align-self:flex-start">${TX.t('render.viewStory')}</button></div>`;}
   const m=curMain();
   if(!m){h+=`<div class="actban">${actImg(9)}<span class="acap">${TX.t('render.viewStory.3')}</span><div class="actt"><h2>${TX.t('render.viewStory.4')}</h2></div></div>${kiaPanel()}
     <div class="panel pop" style="display:flex;flex-direction:column;gap:10px"><p class="say">${TX.t('render.viewStory.5')}</p>
@@ -310,7 +312,7 @@ function viewChar(){
    <div class="ccol" style="display:flex;flex-direction:column;gap:16px;min-width:0"><div class="panel cheq"><h2 style="margin-bottom:8px">${TX.t('render.viewChar')}</h2>
     <div class="eqdoll"><div class="ecol">${['helmet','armor','belt'].map(eqTile).join('')}</div><canvas id="doll" class="doll" aria-label="Твій боєць у поточному спорядженні"></canvas><div class="ecol">${['weapon','ring','boots'].map(eqTile).join('')}</div></div><div class="charmrow">${eqTile('charm')}${patchTile()}</div>
     ${d.wc?`<p class="help" style="margin:8px 0 0;text-align:center">${WC[d.wc].name} ${TX.t('render.viewChar.5')} ${WC[d.wc].desc}</p>`:''}
-    </div><div class="panel chstat"><div class="row" style="margin:0 0 6px"><h2 class="grow">${TX.t('render.viewChar.2')}</h2>${p.free?`<span class="pts">${TX.t('render.viewChar.6')} ${left}</span>`:''}</div>${p.free&&p.cls&&CLS_SAY[p.cls]?`<p class="help" style="margin:0 0 8px"><i>${CLS_SAY[p.cls]}</i></p>`:''}
+    </div>${kitsPanel()}<div class="panel chstat"><div class="row" style="margin:0 0 6px"><h2 class="grow">${TX.t('render.viewChar.2')}</h2>${p.free?`<span class="pts">${TX.t('render.viewChar.6')} ${left}</span>`:''}</div>${p.free&&p.cls&&CLS_SAY[p.cls]?`<p class="help" style="margin:0 0 8px"><i>${CLS_SAY[p.cls]}</i></p>`:''}
     ${Object.keys(STATS).map(k=>`<div class="statline ${p.free?'alloc':''}"><div><div>${STATS[k]} <span class="muted num">(${p.base[k]}${(()=>{const tp=k==='str'||k==='agi'?tiredPen():0,b=d.s[k]-AL[k]-p.base[k]+tp;return (b?` ${b>0?'+':'−'}${Math.abs(b)}`:'')+(tp?` <span class="tpen" title="Втома">−${tp}</span>`:'');})()})</span>${AL[k]?` <span class="pend num">+${AL[k]}</span>`:''}</div><div class="desc">${STAT_DESC[k]}</div></div>
       <b class="num ${AL[k]?'pendv':''}">${d.s[k]}</b>${p.free?`<button class="btn sm" data-act="dec" data-k="${k}" ${AL[k]?'':'disabled'} aria-label="Забрати очко">−</button><button class="btn sm" data-act="inc" data-k="${k}" ${left?'':'disabled'} aria-label="Додати очко">+</button>`:''}</div>`).join('')}
     ${p.free?`<div class="row" style="margin-top:10px;gap:8px"><button class="btn main" data-act="applyst" ${used?'':'disabled'}>${TX.t('render.viewChar.7')}</button><button class="btn" data-act="resetst" ${used?'':'disabled'}>${TX.t('render.viewChar.8')}</button><span class="muted grow" style="font-size:13px">${used?TX.t('render.viewChar.9'):TX.t('render.viewChar.10')}</span></div>`:''}
@@ -327,6 +329,33 @@ function viewChar(){
    </div></div>`;
 }
 
+// Комплекти: збережені набори речей, щоб швидко перевдягатись і порівнювати білди.
+const KIT_SL=['weapon','helmet','armor','belt','boots','ring','charm'];
+const kitEq=kit=>Object.fromEntries(Object.keys(p.equip).map(sl=>[sl,kit[sl]&&ITEMS[kit[sl]]&&owned(kit[sl])?kit[sl]:null]));
+const kitSame=kit=>Object.keys(p.equip).every(sl=>(kit[sl]||null)===(p.equip[sl]||null));
+function kitStats(eq){const old=p.equip;p.equip=eq;try{return derive(p)}finally{p.equip=old}}
+function kitSets(eq){const n={};for(const id of Object.values(eq))if(id&&ITEMS[id].set)n[ITEMS[id].set]=(n[ITEMS[id].set]||0)+1;
+  return Object.entries(n).filter(([,c])=>c>=2).map(([k,c])=>`${SETS[k].n} ${c}/4`).join(', ');}
+function kitsPanel(){const cur=derive(p),arm=d=>d.arm.reduce((a,b)=>a+b,0),kits=p.kits||[];
+  const dv=(a,b)=>a===b?'':`<small class="${a>b?'kup':'kdown'}">${a>b?'+':'−'}${Math.abs(a-b)}</small>`;
+  return `<div class="panel kits"><h2 style="margin-bottom:8px">Комплекти</h2><div class="kitrow">${[0,1,2].map(i=>{const kit=kits[i];
+    if(!kit)return `<div class="kit empty"><b>${i+1}</b><span class="muted">Порожньо</span><button class="btn sm" data-act="kitsave" data-k="${i}">Зберегти вдягнене</button></div>`;
+    const eq=kitEq(kit),same=kitSame(kit),d=same?cur:kitStats(eq),sets=kitSets(eq),ask=state.kitAsk===i;
+    const avg=x=>Math.round((x.dmgMin+x.dmgMax)/2);
+    return `<div class="kit${same?' on':''}">${kitTitle(kit,i)}
+      <div class="kitic">${KIT_SL.map(sl=>`<span class="${kit[sl]&&!eq[sl]?'miss':''}">${eq[sl]?icon(ITEMS[eq[sl]],true):'<span class="ic empty"></span>'}</span>`).join('')}</div>
+      <div class="kitst num"><span>HP ${d.maxHp}${same?'':dv(d.maxHp,cur.maxHp)}</span><span>${TX.t('render.viewChar.4')} ${d.dmgMin}–${d.dmgMax}${same?'':dv(avg(d),avg(cur))}</span><span>Броня ${arm(d)}${same?'':dv(arm(d),arm(cur))}</span></div>
+      ${sets?`<div class="item-meta">${sets}</div>`:''}
+      <div class="row" style="gap:6px">${same?'<span class="pts">Вдягнено</span>':`<button class="btn sm main" data-act="kitwear" data-k="${i}">Вдягнути</button>`}
+      <button class="btn sm${ask?' main':''}" data-act="kitsave" data-k="${i}">${ask?'Точно перезаписати?':'Перезаписати'}</button></div></div>`;}).join('')}</div></div>`;}
+function kitTitle(kit,i){
+  if(state.kitEdit===i)return `<div class="kitnm"><input id="kitnm" maxlength="24" value="${esc(kit.name||'')}" placeholder="Комплект ${i+1}" aria-label="Назва комплекту"><button class="btn sm main" data-act="kitnameok" data-k="${i}">OK</button></div>`;
+  return `<button class="kitt" data-act="kitname" data-k="${i}" title="Перейменувати">${esc(kit.name||'Комплект '+(i+1))} <span aria-hidden="true">✎</span></button>`;}
+function wearKit(i){const kit=(p.kits||[])[i];if(!kit)return;const before=maxHp();
+  for(const sl of Object.keys(p.equip)){const id=kit[sl]||null;if(p.equip[sl]===id)continue;
+    if(id){if(!ITEMS[id]||!owned(id))continue;const bi=p.bag.indexOf(id);if(bi<0)continue;p.bag.splice(bi,1);}
+    bagBack(p.equip[sl]);p.equip[sl]=id;}
+  p.hp=Math.min(maxHp(),p.hp+Math.max(0,maxHp()-before));state.sel=null;state.kitAsk=null;save();render();}
 function setsPanel(){return `<div class="panel"><h2 style="margin-bottom:4px">${TX.t('render.setsPanel')}</h2>${p.mat?`<p class="muted" style="margin:0 0 8px">${TX.t('render.setsPanel.2')} <b class="num">${p.mat}</b></p>`:''}
   ${(a=>a.length?a:[['',null]])(Object.entries(SETS).filter(([k])=>setOwnedIds(k).length)).map(([k,S])=>{if(!S)return '<p class="muted">Поки порожньо.</p>';const pcs=Object.values(ITEMS).filter(i=>i.set===k),n=setN(k),own=pcs.filter(i=>owned(i.id)).length;
   return `<div class="setb"><div class="row" style="gap:8px"><b class="rarS${sTier(k)} grow">${S.n} <small class="muted">· ${TIER_N[sTier(k)].toLowerCase()}</small></b><span class="muted num">${own}/4</span></div>${setWearBtn(k)}

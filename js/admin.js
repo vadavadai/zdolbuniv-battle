@@ -103,7 +103,7 @@ async function history(k){
 async function save(seed=false){
  if(busy||auth.currentUser?.uid!==owner)return;
  const k=id,v=$('input').value,group=S.group(k),now=Date.now();
- if(seed&&!confirm('Опублікувати вбудовані тексти у відсутніх розділах Firestore?'))return;
+ if(seed&&!confirm('Створити відсутні розділи у Firestore? Поки там немає правок, гра бере вбудовані тексти.'))return;
  busy=true;$('input').disabled=true;$('save').disabled=true;status('Збереження…');
  try{
   if(!seed)S.validate(k,v);
@@ -114,7 +114,9 @@ async function save(seed=false){
    targets.forEach((g,i)=>{
     const prev=S.unpack(snaps[i],g);
     if(prev.rev!==docs[g].rev)throw Error('Конфлікт версій. Скопіюй правку й онови сторінку.');
-    const next=seed?Object.fromEntries(Object.entries(S.base).filter(([key])=>S.group(key)===g)):{...prev.values,[k]:v};
+    // У Firestore лежать лише правки. Текст, рівний вбудованому, просто прибираємо.
+    const next=seed?{}:{...prev.values,[k]:v};
+    if(!seed&&v===S.base[k])delete next[k];
     const rev=prev.rev+1,data=JSON.stringify(next);
     if(new Blob([data]).size>850000)throw Error('Розділ завеликий');
     if(!seed)tx.set(db.collection('textHistory').doc(k).collection('versions').doc(String(rev)),{rev,time:now,old:prev.values[k]??S.base[k]});
@@ -125,6 +127,49 @@ async function save(seed=false){
   Object.assign(docs,committed);values=S.merge(docs);S.apply(values);status('Збережено');select(k,true);
  }catch(e){fail(e)}finally{busy=false;$('input').disabled=false;if(values)preview()}
 }
+// Колись розділи заповнили повною копією вбудованих текстів, і вона перекриває нові тексти з коду.
+// Справжня правка завжди має історію версій, а копія — ні. Лишаємо тільки правки.
+async function clean(){
+ if(busy||auth.currentUser?.uid!==owner||!discard())return;
+ busy=true;$('clean').disabled=true;status('Перевірка правок…');
+ try{
+  const stale=[],keep=[],odd=[];
+  for(const g of S.groups)for(const [k,v] of Object.entries(docs[g].values)){
+   if(!Object.hasOwn(S.base,k)){odd.push(k);continue}
+   if(v===S.base[k])stale.push(k);else keep.push(k);
+  }
+  const edited=new Set(),queue=[...keep];
+  await Promise.all(Array.from({length:12},async()=>{
+   for(let k;(k=queue.shift());){
+    const snap=await db.collection('textHistory').doc(k).collection('versions').limit(1).get();
+    if(!snap.empty)edited.add(k);
+   }
+  }));
+  const copies=keep.filter(k=>!edited.has(k));
+  status('Знайдено копій: '+(stale.length+copies.length));
+  if(!stale.length&&!copies.length&&!odd.length){alert('Копій вбудованих текстів немає. У Firestore лише правки: '+edited.size+'.');return}
+  if(!confirm('Прибрати з Firestore '+(stale.length+copies.length+odd.length)+' копій вбудованих текстів?\n'
+   +copies.length+' з них зараз перекривають новіші тексти з коду.\n'
+   +'Лишаться твої правки з історією версій: '+edited.size+'.'))return;
+  status('Очищення…');
+  const committed=await db.runTransaction(async tx=>{
+   const refs=S.groups.map(g=>S.ref(db,g)),snaps=await Promise.all(refs.map(r=>tx.get(r))),result={};
+   S.groups.forEach((g,i)=>{
+    const prev=S.unpack(snaps[i],g);
+    if(prev.rev!==docs[g].rev)throw Error('Конфлікт версій. Онови сторінку й спробуй ще раз.');
+    const next=Object.fromEntries(Object.entries(prev.values).filter(([k])=>edited.has(k)));
+    const rev=prev.rev+1;tx.set(refs[i],{rev,data:JSON.stringify(next)});result[g]={rev,values:next};
+   });
+   return result;
+  });
+  // Прибрані ключі в TX ще мають старі значення: повертаємо вбудовані.
+  Object.assign(docs,committed);values=S.merge(docs);S.apply(values);
+  status('Прибрано копій: '+(stale.length+copies.length+odd.length)+'. Правок лишилось: '+edited.size);
+  select(id,true);
+ }catch(e){fail(e)}finally{busy=false;$('clean').disabled=false;if(values)preview()}
+}
+$('clean').onclick=clean;
+$('builtin').onclick=()=>{$('input').value=S.base[id];preview();$('input').focus()};
 $('search').oninput=tree;$('changed').onchange=tree;
 $('texts').onclick=()=>select('main.m1.title');$('words').onclick=()=>select('word.toha.н');
 $('input').oninput=preview;$('save').onclick=()=>save();$('seed').onclick=()=>save(true);

@@ -1987,6 +1987,7 @@ const TX_BASE={
  "raids.INST.basiv.foes.n.2": "Льоха {myakish.н}",
  "raids.INST.basiv.foes.n.3": "Розсіяний {nekroz.н}",
  "raids.instStart": "Не вистачає грошей на вхід",
+ "fight.fleeHurt": "Поки ти тікав, ще й наздогнали: −{0} HP, втома +{1}%.",
  "raids.instQuit": "«{0}»: ти здаєшся і йдеш додому з порожніми руками",
  "raids.instPot": "+{0} здоров’я",
  "raids.instPanel": "Бій",
