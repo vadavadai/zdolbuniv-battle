@@ -50,7 +50,7 @@ document.addEventListener('click',async ev=>{
     case'unequip':bagBack(p.equip[k]);p.equip[k]=null;p.hp=Math.min(p.hp,maxHp());save();render();break;
     case'sell':{const id=p.bag[+i];p.gold+=sellPr(ITEMS[id]);p.bag.splice(+i,1);toast(TX.t('events.events.12', [ITEMS[id].name]));
       if(id[0]==='g'&&!p.bag.includes(id)&&!Object.values(p.equip).includes(id))p.gen=p.gen.filter(g=>g.id!==id);save();render();break;}
-    case'buy':{const it=ITEMS[k],M=MERCH[state.shopM];if(!it||!M||!dist().merch.includes(state.shopM)||!shopSells(M,it)||owned(it.id))return;const pr=shopPrice(M,it);if(p.gold<pr)return;p.gold-=pr;p.bag.push(it.id);toast(TX.t('events.events.13', [it.name]));save();render();break;}
+    case'buy':{const it=ITEMS[k],M=MERCH[state.shopM];if(!it||!M||!dist().merch.includes(state.shopM)||!shopSells(M,it)||owned(it.id))return;const pr=shopPrice(M,it);if(p.gold<pr)return;p.gold-=pr;ACH_ST().sp+=pr;p.bag.push(it.id);toast(TX.t('events.events.13', [it.name]));save();render();break;}
     case'potion':{const M=MERCH[k],pr=M&&M.pot?potPrice(M):0;if(pr&&p.gold>=pr){p.gold-=pr;p.potions++;toast(TX.t('events.events.14'));save();render();}}break;
     case'buyqi':{const q=QI[k];if(!q||p.gold<q.pr||p.qi[k]||!qiNeeded(state.shopM).includes(k))return;p.gold-=q.pr;p.qi[k]=1;toast(TX.t('events.events.15', [q.n]));save();render();break;}
     case'take':take(k);break;
@@ -59,7 +59,7 @@ document.addEventListener('click',async ev=>{
     case'eggs':state.eggs=1;render();break;
     case'hidegear':p.hide=p.hide||{};p.hide[k]=!p.hide[k];save();render();break;
     case'eggsx':state.eggs=0;render();break;
-    case'rename':{const v=($('rn')&&$('rn').value||'').trim();if(v.length<2){toast(TX.t('events.events.16'));break;}if(p.gold<RENAME_COST())break;p.gold-=RENAME_COST();p.name=v;toast(TX.t('events.events.17', [v]));save();render();break;}
+    case'rename':{const v=($('rn')&&$('rn').value||'').trim();if(v.length<2){toast(TX.t('events.events.16'));break;}if(p.gold<RENAME_COST())break;p.gold-=RENAME_COST();p.name=v;ACH_ST().rn++;toast(TX.t('events.events.17', [v]));save();render();break;}
     case'mtitle':{state.mt=(state.mt||0)+1;if(state.mt>=7){state.mt=0;if(!egg('map',TX.t('egg.map.title'),TX.t('egg.map.text'),{item:EGGI.card})){toast(TX.t('events.events.18'));}render();}break;}
     case'inst':instStart(k);break;case'instgo':instGo();break;case'instquit':instQuit();break;case'instpot':instPot();break;
     case'equipset':state.sel=null;equipSet(k);break;
@@ -90,7 +90,7 @@ document.addEventListener('click',async ev=>{
     case'tev':travelAct(+i);break;
     case'arrive':arrive();break;
     case'buyset':{const it=ITEMS[k];if(!it||!it.set||owned(k))return;const pr=Math.round(it.price*2.5);if(p.gold<pr)return;p.gold-=pr;p.bag.push(k);toast(TX.t('events.events.23', [it.name]));save();render();break;}
-    case'buyjunk':{const J=p.junk,it=J&&ITEMS[J.ids[+i]];if(!it||J.sold.includes(+i))return;const pr=Math.round(it.price*(p.loc==='negry'?.9:.75));if(p.gold<pr)return;p.gold-=pr;p.bag.push(it.id);J.sold.push(+i);toast(TX.t('events.events.24', [it.name]));save();render();break;}
+    case'buyjunk':{const J=p.junk,it=J&&ITEMS[J.ids[+i]];if(!it||J.sold.includes(+i))return;const pr=Math.round(it.price*(p.loc==='negry'?.9:.75));if(p.gold<pr)return;p.gold-=pr;ACH_ST().sp+=pr;p.bag.push(it.id);J.sold.push(+i);toast(TX.t('events.events.24', [it.name]));save();render();break;}
     case'merch':state.shopM=k;render();break;
     case'cons':{const c=CONS[k],pr=c.pr(p.lvl),fx=c.now?[]:(c.fx||[k]);p.buffs=p.buffs||{};if(p.gold<pr||(c.now?!(p.tired>0):fx.every(x=>p.buffs[x])))return;p.gold-=pr;fx.forEach(x=>p.buffs[x]=1);if(c.tired)addTired(-c.tired);toast(c.now?TX.t('events.events.25', [c.n]):TX.t('events.events.26', [c.n]));save();render();break;}
     case'buyrare':{const R=p.rare&&ITEMS[p.rare.id];if(!R||p.rare.sold)return;const pr=Math.round(R.price*1.5);if(p.gold<pr)return;p.gold-=pr;p.bag.push(R.id);p.rare.sold=true;toast(TX.t('events.events.27', [R.name]));save();render();break;}
@@ -107,7 +107,7 @@ document.addEventListener('click',async ev=>{
     case'hidelow':p.hideLow=b.checked;save();render();break;
     case'bet':state.bet=+k;render();break;
     case'dice':{const bet=state.bet||25;if(p.gold<bet)return;const r6=()=>1+rndi(6),a=[r6(),r6()],c=[r6(),r6()],res=Math.sign(a[0]+a[1]-c[0]-c[1]);
-      p.gold+=res*bet;state.dice={a,b:c,res,bet,fresh:true};if(a[0]===1&&a[1]===1)egg('dice',TX.t('egg.dice.title'),TX.t('egg.dice.text'),{potions:3,gold:111});if(a[0]===6&&a[1]===6&&p.lvl>=5&&!owned(SETI.wolfFang)){p.bag.push(SETI.wolfFang);state.dice.jack=true;}if(res>0&&p.lvl>=2&&!owned(SETI.secondBelt)&&Math.random()<.06){p.bag.push(SETI.secondBelt);state.dice.belt=true;}save();render();state.dice.fresh=false;break;}
+      if(res<0)ACH_ST().dl+=bet;p.gold+=res*bet;state.dice={a,b:c,res,bet,fresh:true};if(a[0]===1&&a[1]===1)egg('dice',TX.t('egg.dice.title'),TX.t('egg.dice.text'),{potions:3,gold:111});if(a[0]===6&&a[1]===6&&p.lvl>=5&&!owned(SETI.wolfFang)){p.bag.push(SETI.wolfFang);state.dice.jack=true;}if(res>0&&p.lvl>=2&&!owned(SETI.secondBelt)&&Math.random()<.06){p.bag.push(SETI.secondBelt);state.dice.belt=true;}save();render();state.dice.fresh=false;break;}
     case'bout':{const B=state.bout,bet=state.bet||25;if(!B||B.win||p.gold<bet)return;const r=simBout(B.a,B.b);B.win=r.win;
       const won=r.win===k,pay=Math.round(bet*B.odds[k])-bet;p.gold+=won?pay:-bet;let hood='';if(won&&B.odds[k]>=2&&p.lvl>=13&&!owned(SETI.moonHood)){p.bag.push(SETI.moonHood);hood=' <span class="pts">Букмекер, скривившись, додає до виграшу «Капюшон-гребінь».</span>';}
       B.text=`${esc(B[r.win].name)} ${TX.t('events.events.29')} ${r.rounds} ${TX.t('events.events.30')} ${won?`<span class="pts">${TX.t('events.events.31')}${pay} ${TX.t('events.events.32')}</span>`:`<span class="foe">${TX.t('events.events.33')}${bet}.</span>`}`+hood;save();render();break;}

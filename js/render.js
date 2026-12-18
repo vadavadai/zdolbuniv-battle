@@ -1,8 +1,45 @@
 // ---------- Рендер ----------
 function syncWorld(){if(!p)return;const h=p.q.flags.horvat,N=DIST.negry;
   if(h&&h!=='joined'&&h!=='stayed'){N.host=TX.t('render.syncWorld');N.tav=TX.t('render.syncWorld.2');}else{N.host=TX.t('render.syncWorld.3');N.tav=TX.t('render.syncWorld.4');}}
-const EGGS=7;const RENAME_COST=()=>50*p.lvl;
+const RENAME_COST=()=>50*p.lvl;
+// ---------- Ачівки (колишні великодки): ключі лежать у p.eggs, лічильники в p.as ----------
+const ACH_ST=()=>p.as=Object.assign({loc:[],tod:[],dl:0,sp:0,rn:0,f:{}},p.as||{});
+const achF=k=>{ACH_ST().f[k]=1;};
+const setKeys=()=>Object.keys(SETS),setPcs=k=>Object.keys(SBASE).filter(id=>ITEMS[id].set===k);
+const ACH=[
+  {k:'patches',rw:{gold:1000},c:()=>sabSt().got.includes('kraken')},
+  {k:'sets',rw:{gold:1500},c:()=>setKeys().every(k=>setPcs(k).every(owned))},
+  {k:'forge1',rw:{potions:3},c:()=>setKeys().some(k=>sGrade(k)>0&&sTier(k)>=TMAX)},
+  {k:'forgeAll',rw:{gold:5000},c:()=>setKeys().every(k=>sTier(k)>=TMAX)},
+  {k:'wards',rw:{gold:500},c:()=>Object.values(WARD_I).every(owned)},
+  {k:'story',rw:{potions:3},c:()=>storyDone()},
+  {k:'kia',rw:{gold:1000},c:()=>typeof KIA!=='undefined'&&kiaSt().s>=KIA.length},
+  {k:'sides',rw:{gold:800},c:()=>SIDE.filter(s=>s.loc&&s.goal).every(s=>p.q.done.includes(s.id))},
+  {k:'raids',rw:{potions:3},c:()=>Object.keys(INST).every(k=>p.instDone&&p.instDone[k])},
+  {k:'nopot',rw:{gold:300},c:()=>ACH_ST().f.nopot},
+  {k:'close',rw:{potions:2},c:()=>ACH_ST().f.close},
+  {k:'clean',rw:{gold:300},c:()=>ACH_ST().f.clean},
+  {k:'fast',rw:{gold:200},c:()=>ACH_ST().f.fast},
+  {k:'crit5',rw:{gold:300},c:()=>ACH_ST().f.crit5},
+  {k:'streak',rw:{potions:2},c:()=>(p.streak||0)>=10},
+  {k:'david',rw:{gold:500},c:()=>ACH_ST().f.david},
+  {k:'w100',rw:{gold:300},c:()=>p.wins>=100},
+  {k:'w500',rw:{gold:1000},c:()=>p.wins>=500},
+  {k:'w1000',rw:{gold:3000},c:()=>p.wins>=1000},
+  {k:'dist',rw:{gold:300},c:()=>Object.keys(DIST).every(d=>ACH_ST().loc.includes(d))},
+  {k:'tod',rw:{potions:2},c:()=>ACH_ST().tod.length>=PERIODS.length},
+  {k:'gamble',x:'dice',rw:{potions:1},c:()=>ACH_ST().dl>=1000},
+  {k:'rich',rw:{potions:3},c:()=>p.gold>=30000},
+  {k:'shop',rw:{gold:1000},c:()=>ACH_ST().sp>=50000},
+  {k:'rename',rw:{gold:100},c:()=>ACH_ST().rn>=3},
+  // секретні: видно лише підказку, поки не знайдеш
+  {k:'map',sec:1},{k:'dice',x:'dice2',sec:1},{k:'klima',sec:1},{k:'loser',sec:1},{k:'name',sec:1},{k:'cowboy',sec:1},{k:'coliad',sec:1}];
+const EGGS=ACH.length;
+const achT=A=>A.sec?EGG_T[A.k]:TX.t('ach.'+(A.x||A.k)+'.t'),achD=A=>A.sec?EGG_D[A.k]:TX.t('ach.'+(A.x||A.k)+'.d'),achH=A=>TX.t('ach.'+(A.x||A.k)+'.h');
 function egg(k,t,txt,rw){if(!p||(p.eggs=p.eggs||[]).includes(k))return false;p.eggs.push(k);(p.eggT=p.eggT||{})[k]=[t,txt];if(rw)giveRw(rw);state.egg={t,txt,rw:rw?rwText(rw):'',n:p.eggs.length};save();return true;}
+// перевіряємо лише несекретні; за раз — одна, решта вискочить наступним рендером
+function checkAch(){if(!p||!p.cls||state.egg||state.scene||state.travel||state.fight)return;const S=ACH_ST();if(!S.loc.includes(p.loc))S.loc.push(p.loc);
+  for(const A of ACH){if(A.sec||(p.eggs||[]).includes(A.k))continue;let ok=false;try{ok=!!A.c();}catch(e){}if(ok){egg(A.k,achT(A),achD(A),A.rw);return;}}}
 const EGG_T={get map(){return TX.t('egg.title.map')},get dice(){return TX.t('egg.title.dice')},get klima(){return TX.t('egg.title.klima')},get loser(){return TX.t('egg.title.loser')},name:'Знайоме ім’я',get cowboy(){return TX.t('egg.title.cowboy')},get coliad(){return TX.t('egg.title.coliad')}};
 const EGG_D={
   get map(){return TX.t('egg.desc.map')},
@@ -15,10 +52,12 @@ const EGG_D={
 };
 function viewEggs(){
   const got=p.eggs||[],T=p.eggT||{};
-  const li=got.map(k=>`<li><b>${esc(T[k]?.[0]||EGG_T[k]||k)}</b>${EGG_D[k]?`<small class="muted">${esc(EGG_D[k])}</small>`:''}</li>`).join('')+'<li class="egg-x">???</li>'.repeat(Math.max(0,EGGS-got.length));
-  return `<div class="modal" role="dialog" aria-label="Великодки"><div class="panel egg pop" style="max-width:520px;width:100%;max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:10px">
-  <div class="lbl">${TX.t('render.viewEggs')} ${got.length} ${TX.t('render.viewEggs.2')} ${EGGS}</div><ol class="egg-l">${li}</ol><button class="btn main" data-act="eggsx" style="align-self:flex-start">${TX.t('render.viewEggs.3')}</button></div></div>`;}
-function viewEgg(){const E=state.egg;return `<div class="modal" role="dialog" aria-label="Великодка"><div class="panel egg pop" style="max-width:480px;width:100%;display:flex;flex-direction:column;gap:10px">
+  const li=ACH.map(A=>{const g=got.includes(A.k);
+    if(g)return `<li class="ach-ok"><b>${esc(T[A.k]?.[0]||achT(A))}</b><small class="muted">${esc(achD(A))}</small></li>`;
+    return `<li class="ach-no"><b>${A.sec?TX.t('ach.secret'):esc(achT(A))}</b><small class="muted">${esc(achH(A))}</small></li>`;}).join('');
+  return `<div class="modal" role="dialog" aria-label="Ачівки"><div class="panel egg pop" style="max-width:520px;width:100%;max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:10px">
+  <div class="lbl">${TX.t('render.viewEggs')} ${got.length} ${TX.t('render.viewEggs.2')} ${EGGS}</div><ul class="egg-l ach-l">${li}</ul><button class="btn main" data-act="eggsx" style="align-self:flex-start">${TX.t('render.viewEggs.3')}</button></div></div>`;}
+function viewEgg(){const E=state.egg;return `<div class="modal" role="dialog" aria-label="Ачівка"><div class="panel egg pop" style="max-width:480px;width:100%;display:flex;flex-direction:column;gap:10px">
   <div class="lbl">${TX.t('render.viewEgg')} ${E.n} ${TX.t('render.viewEgg.2')} ${EGGS}</div><h2>${E.t}</h2><p class="say">${E.txt}</p>${E.rw?`<p class="coin">${E.rw}</p>`:''}<button class="btn main" data-act="eggok" style="align-self:flex-start">${TX.t('render.viewEgg.3')}</button></div></div>`;}
 const NAME_EGG={'тоха':TX.list([()=>TX.t('egg.name.тоха'),()=>TX.t('egg.name.тоха.2'),{potions:2}],[0,1]),
   'бос':TX.list([()=>TX.t('egg.name.бос'),()=>TX.t('egg.name.бос.2'),{gold:150}],[0,1]),
@@ -33,7 +72,7 @@ function render(){applySetGrades(p&&p.sg);if(p)document.documentElement.classNam
   if(state.screen==='create')a.innerHTML=viewCreate();
   else if(state.screen==='fight'){a.innerHTML=viewHeader(true)+viewFight()+chestOverlay();Stage.attach($('stageHost'));fitStage();}
   else{if(!state.scene&&p.kia&&p.kia.cq)kiaPlay();if(!state.scene&&!p.q.msg&&sceneAct()>(p.seenAct||0))state.scene={act:sceneAct(),i:0};
-    checkEggs();a.innerHTML=viewHeader(false)+viewTabs()+`<div class="citybody">${(MBAR='',viewCity())}</div>`+MBAR+(state.travel?viewTravel():state.scene?viewScene():'')+(!p.cls&&!state.scene&&!state.travel?viewClassModal():'')+(p.cls&&!state.scene&&!state.travel&&!p.q.msg?viewGrowModal():'')+(p.cls&&!state.scene&&!state.travel&&p.q.msg?viewQuestMsg():'')+(state.egg&&!state.scene&&!state.travel&&!p.q.msg?viewEgg():'')+(state.eggs&&!state.egg&&!state.scene&&!state.travel&&!p.q.msg?viewEggs():'');if($('doll'))ensureLoop();if(state.scene){fitComic();state.scene.sh=1;}}
+    checkEggs();checkAch();a.innerHTML=viewHeader(false)+viewTabs()+`<div class="citybody">${(MBAR='',viewCity())}</div>`+MBAR+(state.travel?viewTravel():state.scene?viewScene():'')+(!p.cls&&!state.scene&&!state.travel?viewClassModal():'')+(p.cls&&!state.scene&&!state.travel&&!p.q.msg?viewGrowModal():'')+(p.cls&&!state.scene&&!state.travel&&p.q.msg?viewQuestMsg():'')+(state.egg&&!state.scene&&!state.travel&&!p.q.msg?viewEgg():'')+(state.eggs&&!state.egg&&!state.scene&&!state.travel&&!p.q.msg?viewEggs():'');if($('doll'))ensureLoop();if(state.scene){fitComic();state.scene.sh=1;}}
 }
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600);}
 
@@ -237,7 +276,7 @@ function bonusSummary(d){const dm=(setN('ash')>=2?18:0)+(setN('adidas')>=2?15:0)
   return `<h3 style="margin:16px 0 4px">${TX.t('render.bonusSummary')}</h3>
   <dl class="kv bsum">${row(TX.t('render.bonusSummary.2'),'+'+d.critB+'%')}${row(TX.t('render.bonusSummary.3'),'≈'+sideCh(1,1,d.critB,75)+'%')}${row(TX.t('render.bonusSummary.4'),'+'+d.dodgeB+'%')}${row(TX.t('render.bonusSummary.5'),'≈'+sideCh(1,1,d.dodgeB,60)+'%')}${row(TX.t('render.bonusSummary.6'),d.vamp+'%',TX.t('render.bonusSummary.7'))}${row(TX.t('render.bonusSummary.8'),d.thorns+'%',TX.t('render.bonusSummary.9'))}
   ${dm?row(TX.t('render.bonusSummary.10'),'+'+dm+'%'):''}${row(TX.t('render.bonusSummary.11'),TX.t('render.bonusSummary.12'),TX.t('render.bonusSummary.13'))}${wall?row(TX.t('render.bonusSummary.14'),'−'+wall+'%'):''}${d.wc?row(TX.t('render.bonusSummary.15'),WC[d.wc].name,WC[d.wc].desc):''}
-  ${p.cls?row(TX.t('render.bonusSummary.16'),p.cls,PERK_P[p.cls].d):''}${(p.eggs||[]).length?row(TX.t('render.bonusSummary.17'),`<button class="btn sm" data-act="eggs">${p.eggs.length} ${TX.t('render.bonusSummary.18')} ${EGGS}</button>`):''}</dl>
+  ${p.cls?row(TX.t('render.bonusSummary.16'),p.cls,PERK_P[p.cls].d):''}${row(TX.t('render.bonusSummary.17'),`<button class="btn sm" data-act="eggs">${(p.eggs||[]).length} ${TX.t('render.bonusSummary.18')} ${EGGS}</button>`)}</dl>
   ${sets.length?`<div style="margin-top:8px">${sets.map(([k,n])=>`<div class="item-meta"><b class="rarS${sTier(k)}">${SETS[k].n}</b> ${n}/4: ${SETS[k].b2}${n>=4?'; '+SETS[k].b4:''}</div>`).join('')}</div>`:''}`;}
 const SLOT_PH={get weapon(){return TX.t('render.SLOT_PH.weapon')},get helmet(){return TX.t('render.SLOT_PH.helmet')},get armor(){return TX.t('render.SLOT_PH.armor')},get belt(){return TX.t('render.SLOT_PH.belt')},get boots(){return TX.t('render.SLOT_PH.boots')},get ring(){return TX.t('render.SLOT_PH.ring')},get charm(){return TX.t('render.SLOT_PH.charm')}};
 const tierCls=it=>it.set?'tS'+(it.st||1):'t'+(it.rar||0);

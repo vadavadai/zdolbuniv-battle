@@ -475,6 +475,13 @@ html{-webkit-tap-highlight-color:transparent}
 .egg-l li b{display:block}
 .egg-l .say{margin:4px 0 0;font-size:13px}
 .egg-l .egg-x{color:var(--muted,#888);letter-spacing:2px}
+.ach-l{list-style:none;padding-left:0}
+.ach-l li{position:relative;padding-left:26px}
+.ach-l li small{display:block}
+.ach-l .ach-ok::before{content:'✓';position:absolute;left:4px;top:0;color:var(--brass,#e0b252);font-weight:700}
+.ach-l .ach-no::before{content:'·';position:absolute;left:8px;top:0;color:var(--muted,#888)}
+.ach-l .ach-no{opacity:.62}
+.ach-l .ach-no small{font-style:italic}
 
 /* катсцени: спрайт стоїть, без анімації */
 .cspr .spr{animation:none!important}

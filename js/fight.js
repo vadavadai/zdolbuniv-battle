@@ -174,7 +174,8 @@ function finish(res){
   const mult=clamp(1+diff*.25,.4,2)*(e.boss?2.5:1)*(e.story?2:1);
   let xp=0,gold=0,loot=null,setDrop=null,forged=null,fgd=null,matDrop=0,lg=null;
   if(res==='win'){xp=Math.round((25+12*e.lvl)*mult);gold=Math.round((8+e.lvl*6)*(e.boss?3:1)*(.8+Math.random()*.4)*(e.story?1:dist().gold)*(setN('second')>=2?1.2:1));p.wins++;p.streak=(p.streak||0)+1;
-    if(e.boss)p.bossKills=(p.bossKills||0)+1;if(Math.random()<.15){p.potions++;F.potionDrop=true}
+    if(e.boss)p.bossKills=(p.bossKills||0)+1;
+    {const S=ACH_ST(),hp=Math.max(0,p.hp)/maxHp();if(hp<.05)achF('close');if(!F.stats.taken&&e.lvl>=F.pLvl)achF('clean');if(F.round<=2)achF('fast');if(F.stats.crits>=5)achF('crit5');if(e.lvl-F.pLvl>=5)achF('david');const t=curPeriod();if(!S.tod.includes(t))S.tod.push(t);}if(Math.random()<.15){p.potions++;F.potionDrop=true}
     const dc=e.story?1:Math.min(1,(e.boss?.45:e.drunk?.25:.12)*dist().loot);if(Math.random()<dc){loot=makeLoot(e.lvl,(e.story||e.boss)?1:0);p.bag.push(loot);}
     if(e.coliad)egg('coliad',TX.t('egg.coliad.title'),TX.t('egg.coliad.text'),{item:EGGI.seed});
     if(e.drop&&!owned(e.drop)){p.bag.push(e.drop);setDrop=e.drop;}
@@ -195,7 +196,7 @@ function finish(res){
     else{L.rank=Math.max(0,L.rank-1);lg={win:0,rank:L.rank,season:L.season};}}
   let qiF=null;if(res==='win'&&!e.inst){const k=Object.keys(QI).find(k=>QI[k].drop===p.loc&&qiWanted(k));if(k&&Math.random()<(hasT('sniff')?.6:.3)){(p.qi=p.qi||{})[k]=1;qiF=k;}}
   let del=null;if(res==='win'&&e.thief&&p.q.thief&&p.q.thief[e.thief]){delete p.q.thief[e.thief];p.q.prog[e.thief]=1;const s=SIDE.find(x=>x.id===e.thief);del=s?TX.t('fight.finish', [s.who,DIST[s.loc].n]):TX.t('fight.finish.2');}
-  let ins=null;if(e.inst&&p.inst&&p.inst.k===e.inst){if(res==='win'){if(p.inst.stage<2){p.inst.stage++;const m=derive(p).maxHp,h=Math.max(0,Math.min(Math.round(m*.25),m-Math.floor(Math.max(0,p.hp))));p.hp=Math.max(0,p.hp)+h;ins={next:INST[e.inst].foes[p.inst.stage].n,stage:p.inst.stage,h};}else{p.inst=null;ins={done:1,rw:instReward(e.inst),n:INST[e.inst].n};}}else{p.inst=null;ins={fail:1,n:INST[e.inst].n};}}
+  let ins=null;if(e.inst&&p.inst&&p.inst.k===e.inst&&F.stats.pots)p.inst.pot=1;if(e.inst&&p.inst&&p.inst.k===e.inst){if(res==='win'){if(p.inst.stage<2){p.inst.stage++;const m=derive(p).maxHp,h=Math.max(0,Math.min(Math.round(m*.25),m-Math.floor(Math.max(0,p.hp))));p.hp=Math.max(0,p.hp)+h;ins={next:INST[e.inst].foes[p.inst.stage].n,stage:p.inst.stage,h};}else{if(!p.inst.pot)achF('nopot');p.inst=null;ins={done:1,rw:instReward(e.inst),n:INST[e.inst].n};}}else{p.inst=null;ins={fail:1,n:INST[e.inst].n};}}
   const zs=e.sab?sabAfter(F,res):null,ks=e.kia?kiaAfter(F,res):null;
   if(hasT('scholar'))xp=Math.round(xp*1.15);if(hasT('gold'))gold=Math.round(gold*1.5);if(hasT('local')&&p.loc!=='center'&&!e.inst)gold=Math.round(gold*1.2);
   let stolen=0;if(res==='win'&&F.lfx&&F.lfx.steal&&gold>0){stolen=Math.max(1,Math.round(gold*F.lfx.steal));gold-=stolen;}

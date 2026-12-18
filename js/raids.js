@@ -22,7 +22,7 @@ function instStart(k){const I=INST[k];if(!I||p.inst||p.loc!==I.loc||p.lvl<I.lvl|
   p.gold-=c;p.inst={k,stage:0};save();render();}
 function instGo(){const S=p.inst;if(!S)return;startFight(instFoe(S.k,S.stage));}
 function instQuit(){if(!p.inst)return;const I=INST[p.inst.k];p.inst=null;toast(TX.t('raids.instQuit', [I.n]));save();render();}
-function instPot(){if(!p.inst||!p.potions)return;const m=maxHp(),h=Math.min(Math.round(m*((hasT('potion')||hasT('thick'))?.6:.4)),m-Math.floor(p.hp));if(h<=0)return;p.potions--;p.hp+=h;toast(TX.t('raids.instPot', [h]));save();render();}
+function instPot(){if(!p.inst||!p.potions)return;const m=maxHp(),h=Math.min(Math.round(m*((hasT('potion')||hasT('thick'))?.6:.4)),m-Math.floor(p.hp));if(h<=0)return;p.potions--;p.hp+=h;p.inst.pot=1;toast(TX.t('raids.instPot', [h]));save();render();}
 function instReward(k){const I=INST[k],L=p.lvl+1,items=[makeLoot(L,1),makeLoot(L,1),makeLoot(L,2)];let set=null;
   const miss=Object.values(ITEMS).filter(i=>i.set===I.set&&!owned(i.id)).map(i=>i.id);if(miss.length&&Math.random()<.6){set=pick(miss);}
   items.forEach(id=>p.bag.push(id));if(set)p.bag.push(set);const gold=Math.round(40*p.lvl*(1+Math.random()*.5)),mat=p.lvl>=6?1+(Math.random()<.4?1:0):0;
