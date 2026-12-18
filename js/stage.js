@@ -4,7 +4,7 @@ const ZY=[-150,-120,-100,-82,-32];
 const SCR=()=>document.getElementById('scr')||window;
 /* iPad/WebKit: після прокрутки чи зміни висоти вікна інколи не домальовує вміст — штовхаємо перемальовування.
    Не чіпаємо закріплені елементи (нижнє меню, панель району): transform на предкові зриває position:fixed, і меню блимає */
-(function(){if(!matchMedia('(hover:none)').matches)return;let t=0;const nudge=()=>{clearTimeout(t);t=setTimeout(()=>{const a=document.getElementById('app');if(!a||document.querySelector('.chov,.modal,.scene'))return;const els=[...a.children].filter(c=>getComputedStyle(c).position!=='fixed');els.forEach(c=>c.style.transform='translateZ(0)');requestAnimationFrame(()=>requestAnimationFrame(()=>{els.forEach(c=>c.style.transform='');}));},90);};
+(function(){if(!matchMedia('(hover:none)').matches)return;let t=0;const nudge=()=>{clearTimeout(t);t=setTimeout(()=>{const a=document.getElementById('app');if(!a||document.querySelector('.chov,.modal,.scene,.epop'))return;const els=[...a.children].filter(c=>getComputedStyle(c).position!=='fixed');els.forEach(c=>c.style.transform='translateZ(0)');requestAnimationFrame(()=>requestAnimationFrame(()=>{els.forEach(c=>c.style.transform='');}));},90);};
   addEventListener('DOMContentLoaded',()=>{const sc=document.getElementById('scr');if(sc)sc.addEventListener('scroll',nudge,{passive:true});});
   addEventListener('resize',nudge);if(window.visualViewport)visualViewport.addEventListener('resize',nudge);document.addEventListener('visibilitychange',nudge);})();
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;

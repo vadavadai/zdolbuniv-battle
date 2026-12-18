@@ -293,11 +293,12 @@ function chestOpenFx(it){const r=it.rar||0,n=[10,18,28][r],cols=['var(--rc)','#f
   return `<div class="cstage open r${r}"><div class="cflash"></div><div class="rays"></div>${Array.from({length:n},(_,i)=>`<i class="pt" style="--a:${Math.round(i*360/n+Math.random()*12)}deg;--d:${70+Math.round(Math.random()*70)}px;--t:${(.55+Math.random()*.5).toFixed(2)}s;background:${cols[i%3]}"></i>`).join('')}
     <div class="chest open">${CHEST}</div><div class="lootrise">${icon(it)}</div><div class="rarban r${r}">${['Звичайна','Рідкісна!','ЛЕГЕНДАРНА!!!'][r]}</div></div>`;}
 function closePops(){document.querySelectorAll('.epop').forEach(e=>e.remove());document.querySelectorAll('.etile.on,.btile.on,.pslot.on').forEach(e=>e.classList.remove('on'));}
+// Сторінку не прокручуємо: як картка не влазить донизу (чи лягає під нижнє меню), відкриваємо її вгору.
 function placePop(){const e=document.querySelector('.epop');if(!e)return;e.style.setProperty('--px','0px');const r=e.getBoundingClientRect(),W=document.documentElement.clientWidth;
-  let dx=0;if(!e.classList.contains('bpop')){const o=r.bottom-(window.innerHeight-8);if(o>0)SCR().scrollBy({top:o+70,behavior:REDUCED?'auto':'smooth'});return;}if(r.left<8)dx=8-r.left;else if(r.right>W-8)dx=W-8-r.right;e.style.setProperty('--px',dx+'px');
   const nav=document.querySelector('.hub'),nb=nav&&getComputedStyle(nav).position==='fixed'?nav.offsetHeight:0,over=r.bottom-(window.innerHeight-nb-8);
-  if(over>0&&e.parentElement.matches(".pslot")&&e.parentElement.getBoundingClientRect().top>=r.height+14){e.classList.add("above");return;}
-  if(over>0)SCR().scrollBy({top:over,behavior:REDUCED?'auto':'smooth'});}
+  if(!e.classList.contains('bpop')){if(over>0&&r.top-over>=8)e.classList.add('up');return;}
+  let dx=0;if(r.left<8)dx=8-r.left;else if(r.right>W-8)dx=W-8-r.right;e.style.setProperty('--px',dx+'px');
+  if(over>0&&e.parentElement.getBoundingClientRect().top>=r.height+14)e.classList.add('above');}
 const respecBase=()=>({str:3,agi:3,int:3+(p.q.flags.mavra==='blood'?2:0),end:3});
 const respecRefund=()=>{const B=respecBase();return Object.keys(B).reduce((a,k)=>a+Math.max(0,p.base[k]-B[k]),0);};
 const respecCost=()=>{const n=p.respec||0;return n?Math.round(150*p.lvl*n):0;};
@@ -440,8 +441,9 @@ function startTravel(to,walk){const D=DIST[to];if(!D||p.lvl<D.lvl||to===p.loc||s
         res:[TX.t('render.startTravel.res.3'),'+'+(5*p.lvl)+TX.t('render.startTravel.res.4'),TX.t('render.startTravel.res.5')][k]};if(k===1)p.gold+=5*p.lvl;else p.potions++;}
     else{arrive();return;}
     save();render();},REDUCED?300:1700);}
-function autoCharm(){if(!hasT('auto'))return null;const L=LOC_FX[p.loc];if(!L)return null;const cur=p.equip.charm&&ITEMS[p.equip.charm];if(cur&&cur.ward===L.w)return null;
-  const i=p.bag.findIndex(id=>ITEMS[id]&&ITEMS[id].slot==='charm'&&ITEMS[id].ward===L.w);if(i<0)return null;const id=p.bag[i];p.bag.splice(i,1);if(p.equip.charm)p.bag.push(p.equip.charm);p.equip.charm=id;return ITEMS[id].name;}
+// «Свій на районі»: артефакт району вдягається сам — при приїзді, перед боєм і після завантаження. Знятий іде в торбу як уже бачений.
+function autoCharm(){if(!p||!hasT('auto'))return null;const L=LOC_FX[p.loc];if(!L)return null;if(Object.values(p.equip).some(id=>id&&ITEMS[id]&&ITEMS[id].ward===L.w))return null;
+  const i=p.bag.findIndex(id=>ITEMS[id]&&ITEMS[id].slot==='charm'&&ITEMS[id].ward===L.w);if(i<0)return null;const id=p.bag[i];p.bag.splice(i,1);const old=p.equip.charm;p.equip.charm=id;bagBack(old);return ITEMS[id].name;}
 function arrive(){const T=state.travel;if(!T)return;advT(tripMin(p.loc,T.to)*(T.bus?1:3));p.loc=T.to;state.travel=null;state.mapSel=null;state.boss=null;rollOpps();state.tev=null;const ac=autoCharm();toast(`${DIST[p.loc].n}: ${pick(DIST[p.loc].places)}${ac?` · вдягнуто: ${ac}`:''}`);markVisit();save();render();}
 function travelAct(i){const T=state.travel,ev=T&&T.ev;if(!ev||ev.res)return;
   if(ev.k==='ambush'){if(i===0){advT(tripMin(p.loc,T.to)*(T.bus?1:3));p.loc=T.to;autoCharm();state.travel=null;rollOpps();markVisit();startFight(ev.e);if(state.screen!=='fight'){toast(TX.t('render.travelAct'));render();}return;}

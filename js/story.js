@@ -656,6 +656,14 @@ function comicBgSrc(sc,f,preview=false){
 }
 // Фон, на якому закінчилась катсцена завдання: під ним покажемо вікно з нагородою.
 function sceneEndBg(sc){try{return sc.cut&&sc.cut!=='end'?comicBgSrc(sc,comicSetup(sc).f):null}catch(e){return null}}
+// Той самий фон у сусідньому кадрі продовжує наїзд камери, а не починає його знову.
+let comicBgRun={sc:null,src:'',t:0};
+function comicBgDelay(sc,src){
+  const now=performance.now();
+  if(comicBgRun.sc===sc&&comicBgRun.src===src)return ` style="animation-delay:-${Math.round(now-comicBgRun.t)}ms"`;
+  comicBgRun={sc,src,t:now};
+  return '';
+}
 function comicFrame(sc,preview=false){
   const frames=scFr(sc),last=sc.i===frames.length-1;
   const {f,first,series,alt,plan,emo}=comicSetup(sc);
@@ -668,7 +676,7 @@ function comicFrame(sc,preview=false){
   const layout=f.message?' cf-phone':f.plate?' cf-plate':series?' cf-dialogue':!first.who&&subject?' cf-action':'';
   return `<div class="scene cf cf-${shot} cf-${side}${layout}${impact?' cf-hit':''}${bg.in?' cf-indoor':''}" role="dialog" aria-label="${esc(title)}" data-emo="${esc(emo)}">
     <div class="cf-panel" ${key}="scnext">
-      <img class="cf-bg" src="${esc(bg.src)}" alt="">${actor}
+      <img class="cf-bg" src="${esc(bg.src)}" alt=""${comicBgDelay(sc,bg.src)}>${actor}
       ${f.detail?`<div class="cf-detail" style="background-image:url(${esc(bg.src)});background-position:${esc(f.detail)}"></div>`:''}
       ${f.sfx?`<strong class="cf-fx">${esc(f.sfx)}</strong>`:''}
       ${comicLine(f,alt)}

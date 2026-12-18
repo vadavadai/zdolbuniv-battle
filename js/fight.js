@@ -23,6 +23,7 @@ const LOC_FX={
 function locFx(e){const L=LOC_FX[p.loc];if(!L||e.inst)return null;if(Object.values(p.equip).some(id=>id&&ITEMS[id]&&ITEMS[id].ward===L.w))return null;if(!hasT('local'))return L;const h={...L};['crit','fall','steal','bite','dodge'].forEach(k=>{if(h[k])h[k]/=2;});if(h.train)h.train*=2;if(h.edmg)h.edmg=1+(h.edmg-1)/2;return h;}
 function startFight(e){
   if(p.hp<maxHp()*.3&&!e.inst){toast(TX.t('fight.startFight'));return;}
+  if(!e.inst){const ac=autoCharm();if(ac)toast('Вдягнуто: '+ac);}
   e.hp=derive(e).maxHp;
   state.fight={enemy:e,round:0,log:[],sel:{atk:null,blk:null,potion:false,move:null},mem:{patk:[0,0,0,0,0],pblk:[0,0,0,0,0]},
     stats:{dealt:0,taken:0,crits:0,blocks:0,pots:0},over:null,shown:false,lastP:null,pLvl:p.lvl,pMax:maxHp(),rage:0,erage:0,fx:{p:{},e:{}},firstDone:false};
